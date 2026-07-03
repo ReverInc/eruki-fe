@@ -1,0 +1,115 @@
+<script lang="ts">
+	import { CaretLeft, CaretRight, Play } from 'phosphor-svelte';
+	import { slugify } from '$lib/domain/slug';
+	import { humanizeFormat } from '$lib/domain/status';
+	import { stripHtml } from '$lib/domain/text';
+	import Chip from '$lib/ui/Chip.svelte';
+	import type { TrendingAnime } from '$lib/api/schemas/anime';
+
+	let { items }: { items: TrendingAnime[] } = $props();
+
+	let activeIndex = $state(0);
+	let hovered = $state(false);
+	let focused = $state(false);
+
+	let active = $derived(items[activeIndex]);
+	let genresLine = $derived(active?.genres.slice(0, 3).join(' · ') ?? '');
+	let studio = $derived(active?.studios[0] ?? '');
+
+	function next(): void {
+		if (items.length === 0) return;
+		activeIndex = (activeIndex + 1) % items.length;
+	}
+
+	function prev(): void {
+		if (items.length === 0) return;
+		activeIndex = (activeIndex - 1 + items.length) % items.length;
+	}
+
+	$effect(() => {
+		if (items.length <= 1) return;
+		if (hovered || focused) return;
+		if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const id = setInterval(() => {
+			activeIndex = (activeIndex + 1) % items.length;
+		}, 8000);
+		return () => clearInterval(id);
+	});
+</script>
+
+{#if items.length > 0 && active}
+	<div
+		class="relative h-[460px] w-full overflow-hidden rounded-[var(--radius-md)] md:h-[380px]"
+		onmouseenter={() => (hovered = true)}
+		onmouseleave={() => (hovered = false)}
+		onfocusin={() => (focused = true)}
+		onfocusout={() => (focused = false)}
+		role="group"
+		aria-roledescription="carousel"
+	>
+		{#if active.bannerImage || active.coverImage}
+			<img
+				src={active.bannerImage || active.coverImage}
+				alt={active.title}
+				loading={activeIndex === 0 ? 'eager' : 'lazy'}
+				referrerpolicy="no-referrer"
+				class="absolute inset-0 h-full w-full object-cover"
+			/>
+		{:else}
+			<div class="absolute inset-0 bg-[var(--color-bg-elevated)]"></div>
+		{/if}
+		<div class="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-base)] to-transparent"></div>
+		<div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent"></div>
+
+		<div class="absolute right-3 top-3 flex items-center gap-2">
+			<button
+				type="button"
+				class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-black/40 text-[var(--color-text-primary)] transition hover:bg-black/60"
+				aria-label="Previous slide"
+				onclick={prev}
+			>
+				<CaretLeft size={16} />
+			</button>
+			<span class="font-mono text-xs text-[var(--color-text-secondary)]">
+				{activeIndex + 1} / {items.length}
+			</span>
+			<button
+				type="button"
+				class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-black/40 text-[var(--color-text-primary)] transition hover:bg-black/60"
+				aria-label="Next slide"
+				onclick={next}
+			>
+				<CaretRight size={16} />
+			</button>
+		</div>
+
+		<div class="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 md:p-6">
+			<Chip>{humanizeFormat(active.type)}</Chip>
+			<h2 class="line-clamp-2 text-xl font-extrabold text-[var(--color-text-primary)] md:text-[28px]">
+				{active.title}
+			</h2>
+			<p class="text-[13px] text-[var(--color-text-secondary)]">
+				{genresLine}{genresLine && studio ? ' · ' : ''}{studio}
+			</p>
+			<p class="max-md:hidden line-clamp-2 max-w-xl text-sm text-[var(--color-text-secondary)]">
+				{stripHtml(active.description)}
+			</p>
+			<div class="flex items-center gap-2 pt-1">
+				<a
+					href="/watch/{active.id}/{slugify(active.title)}"
+					class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
+				>
+					<Play size={16} weight="fill" />
+					Watch now
+				</a>
+				<a
+					href="/info/{active.id}/{slugify(active.title)}"
+					class="rounded-[var(--radius-md)] px-4 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-white/10"
+					style="border: var(--border-hairline);"
+				>
+					Details
+				</a>
+			</div>
+		</div>
+	</div>
+{/if}

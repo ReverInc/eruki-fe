@@ -1,44 +1,39 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { getTrending } from '$lib/api/endpoints/anime';
+	import { slugify } from '$lib/domain/slug';
 	import { List, MagnifyingGlass, Shuffle, User } from 'phosphor-svelte';
+	import CommandPalette from '$lib/features/search/CommandPalette.svelte';
 	import { addToast } from './toasts.svelte';
 
 	let { onmenu }: { onmenu: () => void } = $props();
 
-	let searchValue = $state('');
-	let searchInput: HTMLInputElement | undefined = $state();
+	let randomInFlight = $state(false);
 
-	function isTypingTarget(target: EventTarget | null): boolean {
-		if (!(target instanceof HTMLElement)) return false;
-		return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
-	}
-
-	function handleWindowKeydown(event: KeyboardEvent): void {
-		if (isTypingTarget(event.target)) return;
-		const isSlash = event.key === '/';
-		const isCmdK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
-		if (isSlash || isCmdK) {
-			event.preventDefault();
-			searchInput?.focus();
+	async function handleRandom(): Promise<void> {
+		if (randomInFlight) return;
+		randomInFlight = true;
+		try {
+			const ctx = { fetch: window.fetch };
+			const page = 1 + Math.floor(Math.random() * 5);
+			const res = await getTrending(ctx, { sort: 'POPULARITY_DESC', page, perPage: 20 });
+			if (res.items.length === 0) {
+				addToast('Random pick failed, try again', 'error');
+				return;
+			}
+			const pick = res.items[Math.floor(Math.random() * res.items.length)];
+			goto(`/watch/${pick.id}/${slugify(pick.title)}`);
+		} catch {
+			addToast('Random pick failed, try again', 'error');
+		} finally {
+			randomInFlight = false;
 		}
-	}
-
-	function handleSearchKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Enter') {
-			goto('/search?q=' + encodeURIComponent(searchValue));
-		}
-	}
-
-	function handleRandom(): void {
-		addToast('Random jump arrives with the home page checkpoint');
 	}
 
 	function handleAvatar(): void {
 		addToast('Accounts arrive in a later checkpoint');
 	}
 </script>
-
-<svelte:window onkeydown={handleWindowKeydown} />
 
 <header
 	class="sticky top-0 z-40 flex h-16 items-center gap-4 px-4"
@@ -58,20 +53,7 @@
 
 	<div class="flex flex-1 justify-center">
 		<div class="hidden w-full max-w-md md:block">
-			<div class="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-2">
-				<MagnifyingGlass size={16} class="shrink-0 text-[var(--color-text-muted)]" />
-				<input
-					bind:this={searchInput}
-					bind:value={searchValue}
-					type="text"
-					placeholder="Search anime"
-					class="min-w-0 flex-1 bg-transparent text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]"
-					onkeydown={handleSearchKeydown}
-				/>
-				<kbd class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1.5 py-0.5 text-xs text-[var(--color-text-muted)]">
-					⌘K
-				</kbd>
-			</div>
+			<CommandPalette />
 		</div>
 		<a
 			href="/search"
@@ -85,8 +67,9 @@
 	<div class="flex items-center gap-2">
 		<button
 			type="button"
-			class="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)]"
+			class="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)] disabled:opacity-50"
 			aria-label="Random anime"
+			disabled={randomInFlight}
 			onclick={handleRandom}
 		>
 			<Shuffle size={20} />
