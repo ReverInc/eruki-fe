@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { autoView, episodeRanges, prevNext, rangeForEpisode } from './episodes';
+
+describe('episodeRanges', () => {
+	it('empty for zero or negative', () => {
+		expect(episodeRanges(0)).toEqual([]);
+		expect(episodeRanges(-5)).toEqual([]);
+	});
+	it('single range when count <= size', () =>
+		expect(episodeRanges(37)).toEqual([{ start: 1, end: 37, label: '1-37' }]));
+	it('buckets of 100 with remainder', () => {
+		const r = episodeRanges(201);
+		expect(r).toHaveLength(3);
+		expect(r[0]).toEqual({ start: 1, end: 100, label: '1-100' });
+		expect(r[2]).toEqual({ start: 201, end: 201, label: '201' });
+	});
+	it('custom size', () =>
+		expect(episodeRanges(30, 12).map((r) => r.label)).toEqual(['1-12', '13-24', '25-30']));
+});
+
+describe('rangeForEpisode', () => {
+	const ranges = episodeRanges(250);
+	it('finds containing bucket', () => expect(rangeForEpisode(ranges, 150)?.label).toBe('101-200'));
+	it('null when outside', () => expect(rangeForEpisode(ranges, 999)).toBeNull());
+});
+
+describe('autoView', () => {
+	const titled = (n: number) => Array.from({ length: n }, (_, i) => ({ number: i + 1, title: `Ep ${i + 1}` }));
+	const untitled = (n: number) => Array.from({ length: n }, (_, i) => ({ number: i + 1, title: '' }));
+	it('rows for short titled lists', () => expect(autoView(titled(24))).toBe('rows'));
+	it('grid for long lists even when titled', () => expect(autoView(titled(500))).toBe('grid'));
+	it('grid when mostly untitled', () => expect(autoView(untitled(40))).toBe('grid'));
+	it('rows for empty list', () => expect(autoView([])).toBe('rows'));
+});
+
+describe('prevNext', () => {
+	const eps = [{ number: 1 }, { number: 2 }, { number: 4 }];
+	it('middle', () => expect(prevNext(eps, 2)).toEqual({ prev: 1, next: 4 }));
+	it('first has no prev', () => expect(prevNext(eps, 1)).toEqual({ prev: null, next: 2 }));
+	it('last has no next', () => expect(prevNext(eps, 4)).toEqual({ prev: 2, next: null }));
+	it('unknown current', () => expect(prevNext(eps, 3)).toEqual({ prev: null, next: null }));
+});
