@@ -145,69 +145,73 @@
 </svelte:head>
 
 <div
-	class="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[1fr_380px] lg:items-start"
+	class="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[1fr_380px] lg:items-start lg:gap-6"
 >
-	<div class="order-1 lg:col-start-1 lg:row-start-1">
-		<VideoPlayer
-			{stream}
-			{animeId}
-			episodeNumber={ep}
-			{category}
-			title={data.info.anime.title.romaji}
-			coverImage={data.info.anime.coverImage}
-			durationHint={data.info.anime.durationMin ? data.info.anime.durationMin * 60 : null}
-			{startAt}
-			{serverIndex}
-			autoplay={autoplayOn}
-			autoskip={autoskipOn}
-			autonext={autonextOn}
-			onEnded={handleEnded}
-			onPrev={prevEp !== null ? () => goToEpisode(prevEp) : undefined}
-			onNext={nextEp !== null ? () => goToEpisode(nextEp) : undefined}
-		/>
-	</div>
-
-	<div class="order-2 lg:col-start-1 lg:row-start-2">
-		<Toolbar
-			{prevEp}
-			{nextEp}
-			onNavigate={goToEpisode}
-			onToggle={handleToolbarToggle}
-			onTheater={handleTheaterToggle}
-		/>
-	</div>
-
-	{#if currentEpisode}
-		<div class="order-3 lg:col-start-1 lg:row-start-3">
-			<EpisodeHeader
-				episode={currentEpisode}
+	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+		<div class="order-1">
+			<VideoPlayer
+				{stream}
+				{animeId}
+				episodeNumber={ep}
 				{category}
-				{serverIndex}
-				serverCount={stream?.sources.length ?? 0}
-				onCategoryChange={handleCategoryChange}
-				onServerChange={handleServerChange}
 				title={data.info.anime.title.romaji}
+				coverImage={data.info.anime.coverImage}
+				durationHint={data.info.anime.durationMin ? data.info.anime.durationMin * 60 : null}
+				{startAt}
+				{serverIndex}
+				autoplay={autoplayOn}
+				autoskip={autoskipOn}
+				autonext={autonextOn}
+				onEnded={handleEnded}
+				onPrev={prevEp !== null ? () => goToEpisode(prevEp) : undefined}
+				onNext={nextEp !== null ? () => goToEpisode(nextEp) : undefined}
 			/>
 		</div>
-	{/if}
 
-	<div class="order-4 lg:col-start-2 lg:row-start-1">
-		<EpisodePanel {episodes} current={ep} {watchedUpTo} coverFallback={data.info.anime.coverImage} onselect={goToEpisode} />
+		<div class="order-2">
+			<Toolbar
+				{prevEp}
+				{nextEp}
+				onNavigate={goToEpisode}
+				onToggle={handleToolbarToggle}
+				onTheater={handleTheaterToggle}
+			/>
+		</div>
+
+		{#if currentEpisode}
+			<div class="order-3">
+				<EpisodeHeader
+					episode={currentEpisode}
+					{category}
+					{serverIndex}
+					serverCount={stream?.sources.length ?? 0}
+					onCategoryChange={handleCategoryChange}
+					onServerChange={handleServerChange}
+					title={data.info.anime.title.romaji}
+				/>
+			</div>
+		{/if}
+
+		<div class="order-5 lg:mt-2">
+			<InfoBlock info={data.info.anime} />
+		</div>
 	</div>
 
-	<div class="order-5 lg:col-start-1 lg:row-start-4">
-		<InfoBlock info={data.info.anime} />
-	</div>
+	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+		<div class="order-4">
+			<EpisodePanel {episodes} current={ep} {watchedUpTo} coverFallback={data.info.anime.coverImage} onselect={goToEpisode} />
+		</div>
 
-	<div class="order-6 lg:col-start-2 lg:row-start-2">
-		<NextEpCountdown next={data.info.anime.nextAiringEpisode ?? null} />
-	</div>
+		<div class="order-6">
+			<NextEpCountdown next={data.info.anime.nextAiringEpisode ?? null} />
+		</div>
 
-	<div class="order-7 lg:col-start-2 lg:row-start-3">
-		<RelatedRail seasons={data.info.seasons} currentId={animeId} />
-	</div>
+		<div class="order-7">
+			<RelatedRail seasons={data.info.seasons} currentId={animeId} />
+		</div>
 
-	<div class="order-8 lg:col-start-2 lg:row-start-4">
-		<RecsRail excludeId={animeId} />
+		<div class="order-8">
+			<RecsRail excludeId={animeId} />
+		</div>
 	</div>
 </div>
