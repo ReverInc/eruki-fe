@@ -4,11 +4,15 @@
 	import { slugify } from '$lib/domain/slug';
 	import { List, MagnifyingGlass, Shuffle, User } from 'phosphor-svelte';
 	import CommandPalette from '$lib/features/search/CommandPalette.svelte';
+	import { openAuthModal, session } from '$lib/features/auth/session.svelte';
 	import { addToast } from './toasts.svelte';
 
 	let { onmenu }: { onmenu: () => void } = $props();
 
 	let randomInFlight = $state(false);
+	let avatarInitial = $derived(
+		session.user ? (session.user.name || session.user.email).charAt(0).toUpperCase() : ''
+	);
 
 	async function handleRandom(): Promise<void> {
 		if (randomInFlight) return;
@@ -28,10 +32,6 @@
 		} finally {
 			randomInFlight = false;
 		}
-	}
-
-	function handleAvatar(): void {
-		addToast('Accounts arrive in a later checkpoint');
 	}
 </script>
 
@@ -74,13 +74,23 @@
 		>
 			<Shuffle size={20} />
 		</button>
-		<button
-			type="button"
-			class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)]"
-			aria-label="Account"
-			onclick={handleAvatar}
-		>
-			<User size={18} />
-		</button>
+		{#if session.user}
+			<a
+				href="/profile"
+				class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)] text-sm font-bold text-[var(--color-on-accent)]"
+				aria-label="Profile"
+			>
+				{avatarInitial}
+			</a>
+		{:else}
+			<button
+				type="button"
+				class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)]"
+				aria-label="Account"
+				onclick={openAuthModal}
+			>
+				<User size={18} />
+			</button>
+		{/if}
 	</div>
 </header>

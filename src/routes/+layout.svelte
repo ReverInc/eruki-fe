@@ -1,6 +1,10 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import favicon from '$lib/assets/favicon.svg';
+	import AuthModal from '$lib/features/auth/AuthModal.svelte';
+	import { checkSession } from '$lib/features/auth/session.svelte';
+	import SettingsModal from '$lib/features/settings/SettingsModal.svelte';
 	import Drawer from '$lib/ui/Drawer.svelte';
 	import Footer from '$lib/ui/Footer.svelte';
 	import Toasts from '$lib/ui/Toasts.svelte';
@@ -9,6 +13,10 @@
 	let { children } = $props();
 
 	let drawerOpen = $state(false);
+
+	onMount(() => {
+		void checkSession();
+	});
 
 	function openDrawer(): void {
 		drawerOpen = true;
@@ -33,3 +41,5 @@
 </div>
 
 <Toasts />
+<AuthModal />
+<SettingsModal />

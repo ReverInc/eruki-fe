@@ -21,7 +21,7 @@
 	import type { StreamResponse, SubtitleTrack } from '$lib/api/schemas/stream';
 	import { getPref, setPref } from '$lib/features/watch/prefs';
 	import { formatClock } from '$lib/domain/progress';
-	import { upsertLocalHistory } from '$lib/features/history/local-history';
+	import { recordProgress } from '$lib/features/history/history-service';
 
 	// Deviation from the plan's compact prop list: `serverIndex`, `onPrev` and `onNext`
 	// are added because the task's own Controls/Source bullets require per-server
@@ -379,7 +379,7 @@
 		if (!videoEl) return;
 		const durationSec = videoEl.duration || durationHint || 0;
 		if (!durationSec || durationSec < 30) return;
-		upsertLocalHistory({
+		recordProgress({
 			animeId,
 			episodeNumber,
 			progressSec: Math.floor(videoEl.currentTime),

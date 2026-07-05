@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { ArrowSquareOut, Heart, Play, X } from 'phosphor-svelte';
+	import { ArrowSquareOut, Play, X } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { humanizeFormat, statusLabel } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import { addToast } from '$lib/ui/toasts.svelte';
+	import FavoriteButton from '$lib/features/auth/FavoriteButton.svelte';
 	import type { AnimeInfo } from '$lib/api/schemas/anime';
 
 	let { info }: { info: AnimeInfo } = $props();
@@ -172,15 +172,7 @@
 				Trailer
 			</button>
 		{/if}
-		<button
-			type="button"
-			class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)]"
-			style="border: var(--border-hairline);"
-			onclick={() => addToast('Sign in arrives in a later checkpoint')}
-		>
-			<Heart size={14} />
-			Favorite
-		</button>
+		<FavoriteButton animeId={info.id} />
 		<a
 			href="https://anilist.co/anime/{info.id}"
 			target="_blank"

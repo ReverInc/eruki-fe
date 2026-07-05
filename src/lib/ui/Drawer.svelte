@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { CalendarBlank, ClockCounterClockwise, GearSix, House, TrendUp } from 'phosphor-svelte';
-	import { addToast } from './toasts.svelte';
+	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
 
 	let { open, onclose }: { open: boolean; onclose: () => void } = $props();
 
@@ -27,7 +27,8 @@
 	}
 
 	function handleSettings(): void {
-		addToast('Settings modal arrives in a later checkpoint');
+		openSettingsModal();
+		onclose();
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
