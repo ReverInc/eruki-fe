@@ -21,7 +21,7 @@
 	<div class="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_340px] lg:items-start">
 		<div class="flex flex-col gap-8">
 			<TabbedGrid initial={data.newest} />
-			<div class="grid gap-6 md:grid-cols-2">
+			<div class="grid items-start gap-6 md:grid-cols-2">
 				<SidePanel title="Just finished" items={data.justFinished} to="watch" />
 				<SidePanel title="Top movies" items={data.topMovies} to="watch" />
 			</div>
