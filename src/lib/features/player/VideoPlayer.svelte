@@ -584,14 +584,15 @@
 		{/if}
 
 		<div
-			class="pointer-events-none absolute inset-0 z-[1] flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition-opacity duration-300"
+			class="pointer-events-none absolute inset-0 z-[1] flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/10 to-transparent transition-opacity duration-300"
 			class:opacity-100={showControls}
-			class:pointer-events-auto={showControls}
+			class:opacity-0={!showControls}
 		>
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="group/seek relative mx-4 mb-3 h-1.5 cursor-pointer rounded-full bg-white/15 transition-all hover:h-2"
+				class:pointer-events-auto={showControls}
 				onclick={handleSeekClick}
 			>
 				<div class="absolute inset-y-0 left-0 rounded-full bg-white/20" style={`width:${bufferedPct}%`}></div>
@@ -602,7 +603,7 @@
 				></div>
 			</div>
 
-			<div class="flex items-center justify-between gap-2 px-3 pb-2.5">
+			<div class="flex items-center justify-between gap-2 px-3 pb-2.5" class:pointer-events-auto={showControls}>
 				<div class="flex items-center gap-1">
 					<button
 						type="button"
@@ -681,7 +682,7 @@
 		{#if !playing && !buffering}
 			<button
 				type="button"
-				class="absolute inset-0 z-[2] flex items-center justify-center bg-black/10 transition hover:bg-black/25"
+				class="absolute inset-0 z-0 flex items-center justify-center bg-black/10 transition hover:bg-black/25"
 				onclick={togglePlay}
 				aria-label="Play"
 			>
