@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { openAuthModal, session } from '$lib/features/auth/session.svelte';
+	import { checkSession, openAuthModal, session } from '$lib/features/auth/session.svelte';
 	import { loadMergedHistory } from '$lib/features/history/history-service';
 	import { removeLocalHistory } from '$lib/features/history/local-history';
 	import { formatAbsolute } from '$lib/domain/airing';
@@ -15,7 +15,8 @@
 
 	const continuing = $derived(entries.filter((e) => !e.completed));
 
-	onMount(() => {
+	onMount(async () => {
+		await checkSession();
 		loadMergedHistory().then((result) => {
 			entries = result;
 			loaded = true;

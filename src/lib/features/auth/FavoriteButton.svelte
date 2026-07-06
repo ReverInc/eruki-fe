@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { HeartIcon } from 'phosphor-svelte';
 	import { getFavorite, toggleFavorite } from '$lib/api/endpoints/user';
 	import { addToast } from '$lib/ui/toasts.svelte';
@@ -10,9 +9,11 @@
 	let isFavorite = $state(false);
 	let pending = $state(false);
 
-	onMount(() => {
+	$effect(() => {
 		if (session.user) {
 			void loadFavorite();
+		} else {
+			isFavorite = false;
 		}
 	});
 

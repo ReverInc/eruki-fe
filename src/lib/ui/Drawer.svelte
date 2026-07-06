@@ -66,6 +66,7 @@
 						href={item.href}
 						class={itemClass(isActive(item.href))}
 						aria-current={isActive(item.href) ? 'page' : undefined}
+						onclick={onclose}
 					>
 						<item.icon size={18} />
 						{item.label}
@@ -91,6 +92,7 @@
 				<a
 					href="/profile"
 					class="flex h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm text-[var(--color-text-primary)]"
+					onclick={onclose}
 				>
 					Profile
 				</a>

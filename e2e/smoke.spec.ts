@@ -53,6 +53,52 @@ test('watch deep-link opens the requested episode', async ({ page }) => {
 	await expect(currentRow.getByText('Now playing')).toBeVisible();
 });
 
+test('player controls respond to trusted pointer input', async ({ page }) => {
+	// Regression guard: player controls were once unclickable for real pointer
+	// input due to a CSS hit-testing bug that page.evaluate()-driven clicks
+	// never surfaced. Every click below must be a trusted Playwright
+	// locator.click() so hit-testing is actually exercised.
+	await page.goto('/watch/1535/death-note?ep=2');
+
+	const video = page.locator('video');
+	const muteButton = page.locator('button[aria-label="Mute"]');
+	const unavailableToast = page.getByText('Stream unavailable');
+
+	const deadline = Date.now() + 20_000;
+	let ready = false;
+	while (Date.now() < deadline) {
+		if ((await video.count()) > 0 && (await muteButton.count()) > 0) {
+			ready = true;
+			break;
+		}
+		if ((await unavailableToast.count()) > 0) break;
+		await page.waitForTimeout(250);
+	}
+	test.skip(!ready, 'stream did not resolve');
+
+	// Controls auto-hide 3s after the last mousemove while playing, so wake
+	// them with a hover immediately before every trusted click below.
+	await video.hover();
+	await expect(muteButton).toBeVisible();
+
+	await muteButton.click();
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
+
+	await video.hover();
+	await page.getByRole('button', { name: 'Unmute' }).click();
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(false);
+
+	const theaterButton = page.locator('button[aria-label="Theater mode"]');
+
+	await video.hover();
+	await theaterButton.click();
+	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('true');
+
+	await video.hover();
+	await theaterButton.click();
+	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
+});
+
 test('trending renders season tabs and info-linked cards', async ({ page }) => {
 	await page.goto('/trending');
 
