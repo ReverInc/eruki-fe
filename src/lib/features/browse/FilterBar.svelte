@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { SEASONS, type Season } from '$lib/domain/season';
+
 	interface FilterChange {
 		sort?: string;
 		format?: string;
@@ -49,12 +51,14 @@
 		{ value: 'NOT_YET_RELEASED', label: 'Upcoming' }
 	];
 
-	const SEASON_OPTIONS = [
-		{ value: 'WINTER', label: 'Winter' },
-		{ value: 'SPRING', label: 'Spring' },
-		{ value: 'SUMMER', label: 'Summer' },
-		{ value: 'FALL', label: 'Fall' }
-	];
+	const SEASON_LABELS: Record<Season, string> = {
+		WINTER: 'Winter',
+		SPRING: 'Spring',
+		SUMMER: 'Summer',
+		FALL: 'Fall'
+	};
+
+	const SEASON_OPTIONS = SEASONS.map((value) => ({ value, label: SEASON_LABELS[value] }));
 
 	const currentYear = new Date().getFullYear();
 	const YEAR_OPTIONS = Array.from({ length: currentYear + 1 - 1980 + 1 }, (_, i) => currentYear + 1 - i);

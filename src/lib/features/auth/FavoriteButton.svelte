@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Heart } from 'phosphor-svelte';
+	import { HeartIcon } from 'phosphor-svelte';
 	import { getFavorite, toggleFavorite } from '$lib/api/endpoints/user';
 	import { addToast } from '$lib/ui/toasts.svelte';
 	import { openAuthModal, session } from './session.svelte';
@@ -58,6 +58,6 @@
 	aria-pressed={isFavorite}
 	onclick={handleClick}
 >
-	<Heart size={14} weight={isFavorite ? 'fill' : 'regular'} />
+	<HeartIcon size={14} weight={isFavorite ? 'fill' : 'regular'} />
 	Favorite
 </button>

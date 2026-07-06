@@ -5,7 +5,7 @@
 	import Skeleton from '$lib/ui/Skeleton.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import { addToast } from '$lib/ui/toasts.svelte';
-	import { CaretLeft, CaretRight } from 'phosphor-svelte';
+	import { CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
 
 	let { initial }: { initial: { items: TrendingAnime[]; hasMore: boolean } } = $props();
 
@@ -105,7 +105,7 @@
 				disabled={pageNum <= 1 || loading}
 				onclick={prevPage}
 			>
-				<CaretLeft size={16} />
+				<CaretLeftIcon size={16} />
 			</button>
 			<input
 				bind:value={pageInput}
@@ -120,7 +120,7 @@
 				disabled={!hasMore || loading}
 				onclick={nextPage}
 			>
-				<CaretRight size={16} />
+				<CaretRightIcon size={16} />
 			</button>
 		</div>
 	</div>

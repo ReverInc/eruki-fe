@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CaretLeft, CaretRight, Play } from 'phosphor-svelte';
+	import { CaretLeftIcon, CaretRightIcon, PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { humanizeFormat } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
@@ -39,7 +39,7 @@
 
 {#if items.length > 0 && active}
 	<div
-		class="relative h-[460px] w-full overflow-hidden rounded-[var(--radius-md)] md:h-[380px]"
+		class="relative h-[460px] w-full overflow-hidden rounded-[var(--radius-md)] md:h-[440px]"
 		onmouseenter={() => (hovered = true)}
 		onmouseleave={() => (hovered = false)}
 		onfocusin={() => (focused = true)}
@@ -68,7 +68,7 @@
 				aria-label="Previous slide"
 				onclick={prev}
 			>
-				<CaretLeft size={16} />
+				<CaretLeftIcon size={16} />
 			</button>
 			<span class="font-mono text-xs text-[var(--color-text-secondary)]">
 				{activeIndex + 1} / {items.length}
@@ -79,19 +79,32 @@
 				aria-label="Next slide"
 				onclick={next}
 			>
-				<CaretRight size={16} />
+				<CaretRightIcon size={16} />
 			</button>
 		</div>
 
 		<div class="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 md:p-6">
-			<Chip>{humanizeFormat(active.type)}</Chip>
-			<h2 class="line-clamp-2 text-xl font-extrabold text-[var(--color-text-primary)] md:text-[28px]">
+			<div class="flex flex-wrap items-center gap-2">
+				<Chip>{humanizeFormat(active.type)}</Chip>
+				{#if active.score !== null}
+					<Chip mono>★ {active.score}</Chip>
+				{/if}
+				{#if active.duration !== null}
+					<Chip>{active.duration} min</Chip>
+				{/if}
+				{#if active.episodes !== null}
+					<Chip>{active.episodes} ep</Chip>
+				{/if}
+			</div>
+			<h2
+				class="line-clamp-2 text-xl font-extrabold tracking-[-0.02em] leading-[1.05] text-[var(--color-text-primary)] md:text-[40px]"
+			>
 				{active.title}
 			</h2>
 			<p class="text-[13px] text-[var(--color-text-secondary)]">
 				{genresLine}{genresLine && studio ? ' · ' : ''}{studio}
 			</p>
-			<p class="max-md:hidden line-clamp-2 max-w-xl text-sm text-[var(--color-text-secondary)]">
+			<p class="max-md:hidden line-clamp-3 max-w-2xl text-sm text-[var(--color-text-secondary)]">
 				{stripHtml(active.description)}
 			</p>
 			<div class="flex items-center gap-2 pt-1">
@@ -99,7 +112,7 @@
 					href="/watch/{active.id}/{slugify(active.title)}"
 					class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
 				>
-					<Play size={16} weight="fill" />
+					<PlayIcon size={16} weight="fill" />
 					Watch now
 				</a>
 				<a

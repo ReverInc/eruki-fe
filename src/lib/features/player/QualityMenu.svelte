@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GearSix } from 'phosphor-svelte';
+	import { GearSixIcon } from 'phosphor-svelte';
 	import type { QualityLevel } from './hls-controller';
 
 	let {
@@ -48,7 +48,7 @@
 			aria-label="Quality"
 			onclick={() => (open = !open)}
 		>
-			<GearSix size={14} />
+			<GearSixIcon size={14} />
 			{buttonLabel}
 		</button>
 		{#if open}

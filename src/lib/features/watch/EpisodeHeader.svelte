@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ShareNetwork } from 'phosphor-svelte';
+	import { ShareNetworkIcon } from 'phosphor-svelte';
 	import Chip from '$lib/ui/Chip.svelte';
 	import { addToast } from '$lib/ui/toasts.svelte';
 	import { stripHtml } from '$lib/domain/text';
@@ -91,7 +91,7 @@
 			class="flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 text-xs text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-elevated)]"
 			onclick={handleShare}
 		>
-			<ShareNetwork size={14} />
+			<ShareNetworkIcon size={14} />
 			Share
 		</button>
 	</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X } from 'phosphor-svelte';
+	import { XIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { progressFraction } from '$lib/domain/progress';
 	import Chip from './Chip.svelte';
@@ -46,7 +46,7 @@
 			aria-label="Remove from history"
 			onclick={handleRemove}
 		>
-			<X size={14} />
+			<XIcon size={14} />
 		</button>
 		<div class="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-4">
 			<div class="flex justify-end">

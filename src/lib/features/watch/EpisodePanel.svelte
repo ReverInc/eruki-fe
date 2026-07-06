@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Eye, EyeSlash, GridFour, MagnifyingGlass, Rows } from 'phosphor-svelte';
+	import { EyeIcon, EyeSlashIcon, GridFourIcon, MagnifyingGlassIcon, RowsIcon } from 'phosphor-svelte';
 	import { autoView, episodeRanges, rangeForEpisode, type EpView } from '$lib/domain/episodes';
 	import { getPref, setPref } from './prefs';
 	import Chip from '$lib/ui/Chip.svelte';
@@ -114,9 +114,9 @@
 				onclick={toggleSpoilers}
 			>
 				{#if spoilersOn}
-					<EyeSlash size={14} />
+					<EyeSlashIcon size={14} />
 				{:else}
-					<Eye size={14} />
+					<EyeIcon size={14} />
 				{/if}
 			</button>
 			<button
@@ -126,9 +126,9 @@
 				onclick={toggleView}
 			>
 				{#if view === 'rows'}
-					<GridFour size={14} />
+					<GridFourIcon size={14} />
 				{:else}
-					<Rows size={14} />
+					<RowsIcon size={14} />
 				{/if}
 			</button>
 		</div>
@@ -151,7 +151,7 @@
 		class="flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--color-bg-base)] px-2 py-1"
 		style="border: var(--border-hairline);"
 	>
-		<MagnifyingGlass size={12} class="shrink-0 text-[var(--color-text-muted)]" />
+		<MagnifyingGlassIcon size={12} class="shrink-0 text-[var(--color-text-muted)]" />
 		<input
 			type="text"
 			bind:value={query}

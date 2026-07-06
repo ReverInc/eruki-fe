@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { getTrending } from '$lib/api/endpoints/anime';
 	import { slugify } from '$lib/domain/slug';
-	import { List, MagnifyingGlass, Shuffle, User } from 'phosphor-svelte';
+	import { ListIcon, MagnifyingGlassIcon, ShuffleIcon, UserIcon } from 'phosphor-svelte';
 	import CommandPalette from '$lib/features/search/CommandPalette.svelte';
 	import { openAuthModal, session } from '$lib/features/auth/session.svelte';
 	import { addToast } from './toasts.svelte';
@@ -46,7 +46,7 @@
 			aria-label="Open menu"
 			onclick={onmenu}
 		>
-			<List size={20} />
+			<ListIcon size={20} />
 		</button>
 		<a href="/" class="text-lg font-bold text-[var(--color-text-primary)]">Eruki</a>
 	</div>
@@ -60,7 +60,7 @@
 			class="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)] md:hidden"
 			aria-label="Search"
 		>
-			<MagnifyingGlass size={20} />
+			<MagnifyingGlassIcon size={20} />
 		</a>
 	</div>
 
@@ -72,7 +72,7 @@
 			disabled={randomInFlight}
 			onclick={handleRandom}
 		>
-			<Shuffle size={20} />
+			<ShuffleIcon size={20} />
 		</button>
 		{#if session.user}
 			<a
@@ -89,7 +89,7 @@
 				aria-label="Account"
 				onclick={openAuthModal}
 			>
-				<User size={18} />
+				<UserIcon size={18} />
 			</button>
 		{/if}
 	</div>

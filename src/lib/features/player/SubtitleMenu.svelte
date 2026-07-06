@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Subtitles } from 'phosphor-svelte';
+	import { SubtitlesIcon } from 'phosphor-svelte';
 
 	let {
 		tracks,
@@ -29,7 +29,7 @@
 		aria-label="Subtitles"
 		onclick={() => (open = !open)}
 	>
-		<Subtitles size={14} class="shrink-0" />
+		<SubtitlesIcon size={14} class="shrink-0" />
 		<span class="truncate">{buttonLabel}</span>
 	</button>
 	{#if open}

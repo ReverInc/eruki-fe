@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CaretLeft, CaretRight, FilmStrip, Keyboard } from 'phosphor-svelte';
+	import { CaretLeftIcon, CaretRightIcon, FilmStripIcon, KeyboardIcon } from 'phosphor-svelte';
 	import { getPref, setPref } from './prefs';
 
 	let {
@@ -70,7 +70,7 @@
 			aria-expanded={shortcutsOpen}
 			onclick={() => (shortcutsOpen = !shortcutsOpen)}
 		>
-			<Keyboard size={14} />
+			<KeyboardIcon size={14} />
 			Shortcuts
 		</button>
 		{#if shortcutsOpen}
@@ -102,7 +102,7 @@
 		class="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]"
 		onclick={onTheater}
 	>
-		<FilmStrip size={14} />
+		<FilmStripIcon size={14} />
 		Theater
 	</button>
 
@@ -113,7 +113,7 @@
 			disabled={prevEp === null}
 			onclick={() => prevEp !== null && onNavigate(prevEp)}
 		>
-			<CaretLeft size={12} />
+			<CaretLeftIcon size={12} />
 			Ep {prevEp}
 		</button>
 		<button
@@ -123,7 +123,7 @@
 			onclick={() => nextEp !== null && onNavigate(nextEp)}
 		>
 			Ep {nextEp}
-			<CaretRight size={12} />
+			<CaretRightIcon size={12} />
 		</button>
 	</div>
 </div>

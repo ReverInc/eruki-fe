@@ -4,7 +4,7 @@
 	import type { TrendingAnime } from '$lib/api/schemas/anime';
 	import { humanizeFormat } from '$lib/domain/status';
 	import { slugify } from '$lib/domain/slug';
-	import { MagnifyingGlass } from 'phosphor-svelte';
+	import { MagnifyingGlassIcon } from 'phosphor-svelte';
 	import Chip from '$lib/ui/Chip.svelte';
 
 	let query = $state('');
@@ -110,7 +110,7 @@
 
 <div class="relative w-full" bind:this={rootEl}>
 	<div class="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-2">
-		<MagnifyingGlass size={16} class="shrink-0 text-[var(--color-text-muted)]" />
+		<MagnifyingGlassIcon size={16} class="shrink-0 text-[var(--color-text-muted)]" />
 		<input
 			bind:this={inputEl}
 			bind:value={query}

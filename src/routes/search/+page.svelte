@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { CaretLeft, CaretRight, MagnifyingGlass, X } from 'phosphor-svelte';
+	import { CaretLeftIcon, CaretRightIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
 	import PosterCard from '$lib/ui/PosterCard.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import FilterBar from '$lib/features/browse/FilterBar.svelte';
@@ -82,7 +82,7 @@
 <div class="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6">
 	<div class="flex flex-col gap-4">
 		<div class="flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-4">
-			<MagnifyingGlass size={18} class="shrink-0 text-[var(--color-text-muted)]" />
+			<MagnifyingGlassIcon size={18} class="shrink-0 text-[var(--color-text-muted)]" />
 			<input
 				bind:value={queryInput}
 				type="text"
@@ -97,7 +97,7 @@
 					class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-highest)]"
 					onclick={clearQuery}
 				>
-					<X size={14} />
+					<XIcon size={14} />
 				</button>
 			{/if}
 		</div>
@@ -125,7 +125,7 @@
 				disabled={data.page <= 1}
 				onclick={() => goToPage(data.page - 1)}
 			>
-				<CaretLeft size={16} />
+				<CaretLeftIcon size={16} />
 			</button>
 			<span class="font-mono text-xs text-[var(--color-text-muted)]">Page {data.page}</span>
 			<button
@@ -135,7 +135,7 @@
 				disabled={!data.hasMore}
 				onclick={() => goToPage(data.page + 1)}
 			>
-				<CaretRight size={16} />
+				<CaretRightIcon size={16} />
 			</button>
 		</div>
 	</div>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { CalendarBlank, ClockCounterClockwise, GearSix, House, TrendUp } from 'phosphor-svelte';
+	import { CalendarBlankIcon, ClockCounterClockwiseIcon, GearSixIcon, HouseIcon, TrendUpIcon } from 'phosphor-svelte';
 	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
 
 	let { open, onclose }: { open: boolean; onclose: () => void } = $props();
@@ -9,10 +9,10 @@
 	let previouslyFocused: HTMLElement | null = null;
 
 	const navItems = [
-		{ href: '/', label: 'Home', icon: House },
-		{ href: '/trending', label: 'Trending', icon: TrendUp },
-		{ href: '/schedule', label: 'Schedule', icon: CalendarBlank },
-		{ href: '/history', label: 'History', icon: ClockCounterClockwise }
+		{ href: '/', label: 'Home', icon: HouseIcon },
+		{ href: '/trending', label: 'Trending', icon: TrendUpIcon },
+		{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
+		{ href: '/history', label: 'History', icon: ClockCounterClockwiseIcon }
 	];
 
 	function isActive(href: string): boolean {
@@ -83,7 +83,7 @@
 					class="flex h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-left text-sm text-[var(--color-text-primary)]"
 					onclick={handleSettings}
 				>
-					<GearSix size={18} />
+					<GearSixIcon size={18} />
 					Settings
 				</button>
 			</li>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Play } from 'phosphor-svelte';
+	import { PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { humanizeFormat } from '$lib/domain/status';
 	import Chip from './Chip.svelte';
@@ -27,13 +27,13 @@
 			/>
 		{:else}
 			<div class="flex h-full w-full items-center justify-center">
-				<Play size={28} class="text-[var(--color-text-muted)]" />
+				<PlayIcon size={28} class="text-[var(--color-text-muted)]" />
 			</div>
 		{/if}
 		<div
 			class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-[var(--transition-fast)] group-hover:opacity-100"
 		>
-			<Play size={36} weight="fill" class="text-[var(--color-text-primary)]" />
+			<PlayIcon size={36} weight="fill" class="text-[var(--color-text-primary)]" />
 		</div>
 	</div>
 	<div class="flex flex-col gap-1">

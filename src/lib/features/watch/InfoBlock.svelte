@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowSquareOut, Play, X } from 'phosphor-svelte';
+	import { ArrowSquareOutIcon, PlayIcon, XIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { humanizeFormat, statusLabel } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
@@ -168,7 +168,7 @@
 				class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
 				onclick={() => (trailerOpen = true)}
 			>
-				<Play size={14} weight="fill" />
+				<PlayIcon size={14} weight="fill" />
 				Trailer
 			</button>
 		{/if}
@@ -181,7 +181,7 @@
 			style="border: var(--border-hairline);"
 		>
 			AniList
-			<ArrowSquareOut size={12} />
+			<ArrowSquareOutIcon size={12} />
 		</a>
 		{#if info.malId}
 			<a
@@ -192,7 +192,7 @@
 				style="border: var(--border-hairline);"
 			>
 				MAL
-				<ArrowSquareOut size={12} />
+				<ArrowSquareOutIcon size={12} />
 			</a>
 		{/if}
 	</div>
@@ -211,7 +211,7 @@
 				aria-label="Close trailer"
 				onclick={closeTrailer}
 			>
-				<X size={22} />
+				<XIcon size={22} />
 			</button>
 			<iframe
 				src={embedUrl}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Play } from 'phosphor-svelte';
+	import { PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { stripHtml } from '$lib/domain/text';
 	import { humanizeFormat, statusLabel } from '$lib/domain/status';
@@ -34,7 +34,7 @@
 		<div
 			class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-[var(--transition-fast)] group-hover:opacity-100"
 		>
-			<Play size={28} weight="fill" class="text-[var(--color-text-primary)]" />
+			<PlayIcon size={28} weight="fill" class="text-[var(--color-text-primary)]" />
 		</div>
 	</a>
 	<div class="flex min-w-0 flex-1 flex-col gap-1.5">

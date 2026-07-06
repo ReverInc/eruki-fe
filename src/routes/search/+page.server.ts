@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { getTrending, searchAnime } from '$lib/api/endpoints/anime';
 import type { TrendingAnime } from '$lib/api/schemas/anime';
+import { SEASONS, type Season } from '$lib/domain/season';
 
 const SORTS = ['POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const;
 export type SearchSort = (typeof SORTS)[number];
@@ -11,8 +12,7 @@ export type SearchFormat = (typeof FORMATS)[number];
 const STATUSES = ['RELEASING', 'FINISHED', 'NOT_YET_RELEASED'] as const;
 export type SearchStatus = (typeof STATUSES)[number];
 
-const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'] as const;
-export type SearchSeason = (typeof SEASONS)[number];
+export type SearchSeason = Season;
 
 const EMPTY: TrendingAnime[] = [];
 

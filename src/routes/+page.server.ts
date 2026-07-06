@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { getSchedule, getTrending } from '$lib/api/endpoints/anime';
+import { dayWindow } from '$lib/domain/airing';
 import type { ScheduleItem, TrendingAnime } from '$lib/api/schemas/anime';
 
 const EMPTY: TrendingAnime[] = [];
@@ -10,7 +11,9 @@ function settled<T>(r: PromiseSettledResult<T>, fallback: T): T {
 
 export const load: PageServerLoad = async ({ fetch }) => {
 	const ctx = { fetch };
-	const now = Math.floor(Date.now() / 1000);
+	// Day-aligned so the window is stable within a day and the API's schedule
+	// cache (keyed on from/to) actually hits instead of missing on every request.
+	const { from } = dayWindow(new Date());
 	const [hero, newest, topAiring, upcoming, justFinished, topMovies, schedule] =
 		await Promise.allSettled([
 			getTrending(ctx, { sort: 'TRENDING_DESC', perPage: 8 }),
@@ -19,7 +22,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 			getTrending(ctx, { sort: 'POPULARITY_DESC', status: 'NOT_YET_RELEASED', perPage: 10 }),
 			getTrending(ctx, { sort: 'END_DATE_DESC', status: 'FINISHED', perPage: 10 }),
 			getTrending(ctx, { sort: 'SCORE_DESC', format: 'MOVIE', perPage: 10 }),
-			getSchedule(ctx, now, now + 7 * 86400)
+			getSchedule(ctx, from, from + 7 * 86400)
 		]);
 	return {
 		hero: settled(hero, { items: EMPTY, hasMore: false }).items,

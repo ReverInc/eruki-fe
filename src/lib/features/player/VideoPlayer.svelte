@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
 	import {
-		ArrowsIn,
-		ArrowsOut,
-		FilmStrip,
-		Pause,
-		Play,
-		SkipBack,
-		SkipForward,
-		SpeakerHigh,
-		SpeakerX,
-		SpinnerGap
+		ArrowsInIcon,
+		ArrowsOutIcon,
+		FilmStripIcon,
+		PauseIcon,
+		PlayIcon,
+		SkipBackIcon,
+		SkipForwardIcon,
+		SpeakerHighIcon,
+		SpeakerXIcon,
+		SpinnerGapIcon
 	} from 'phosphor-svelte';
 	import { HlsController, type HlsCtor, type QualityLevel } from './hls-controller';
 	import { fetchTrackBlobUrl, isAiTrack, isThumbnailTrack, pickDefaultIndex } from './subtitles';
@@ -508,10 +508,10 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={containerEl}
-	class={`relative w-full select-none overflow-hidden bg-black outline-none ${
+	class={`select-none overflow-hidden bg-black outline-none ${
 		theaterMode
-			? 'fixed inset-0 z-[90] m-auto h-auto max-h-[92vh] w-[min(96vw,1600px)] aspect-video rounded-[12px] shadow-[0_30px_80px_rgba(0,0,0,0.55)]'
-			: 'aspect-video rounded-[var(--radius-md)]'
+			? 'fixed inset-0 z-[90] m-auto w-[calc(min(92vh,min(96vw,1600px)*9/16)*16/9)] h-[min(92vh,min(96vw,1600px)*9/16)] rounded-[12px] shadow-[0_30px_80px_rgba(0,0,0,0.55)]'
+			: 'relative w-full aspect-video rounded-[var(--radius-md)]'
 	} ${isFullscreen ? 'h-screen w-screen rounded-none' : ''}`}
 	aria-label="Video player"
 	tabindex="0"
@@ -520,7 +520,7 @@
 >
 	{#if !stream && !hadStream}
 		<div class="flex h-full flex-col items-center justify-center gap-2 bg-[var(--color-bg-surface)]">
-			<FilmStrip size={48} class="text-[var(--color-text-muted)]" />
+			<FilmStripIcon size={48} class="text-[var(--color-text-muted)]" />
 			<p class="text-sm text-[var(--color-text-muted)]">Select an episode</p>
 		</div>
 	{:else}
@@ -562,7 +562,7 @@
 						onclick={onPrev}
 						aria-label="Previous episode"
 					>
-						<SkipBack size={16} />
+						<SkipBackIcon size={16} />
 					</button>
 				{:else}
 					<span></span>
@@ -575,7 +575,7 @@
 						onclick={onNext}
 						aria-label="Next episode"
 					>
-						<SkipForward size={16} />
+						<SkipForwardIcon size={16} />
 					</button>
 				{:else}
 					<span></span>
@@ -610,7 +610,7 @@
 						onclick={togglePlay}
 						aria-label={playing ? 'Pause' : 'Play'}
 					>
-						{#if playing}<Pause size={16} />{:else}<Play size={16} />{/if}
+						{#if playing}<PauseIcon size={16} />{:else}<PlayIcon size={16} />{/if}
 					</button>
 					{#if showSkipIntro}
 						<button
@@ -646,7 +646,7 @@
 							onclick={toggleMute}
 							aria-label={muted ? 'Unmute' : 'Mute'}
 						>
-							{#if muted || volume === 0}<SpeakerX size={16} />{:else}<SpeakerHigh size={16} />{/if}
+							{#if muted || volume === 0}<SpeakerXIcon size={16} />{:else}<SpeakerHighIcon size={16} />{/if}
 						</button>
 						<input
 							type="range"
@@ -664,7 +664,7 @@
 						onclick={toggleTheater}
 						aria-label="Theater mode"
 					>
-						<FilmStrip size={16} />
+						<FilmStripIcon size={16} />
 					</button>
 					<button
 						type="button"
@@ -672,7 +672,7 @@
 						onclick={toggleFullscreen}
 						aria-label="Fullscreen"
 					>
-						{#if isFullscreen}<ArrowsIn size={16} />{:else}<ArrowsOut size={16} />{/if}
+						{#if isFullscreen}<ArrowsInIcon size={16} />{:else}<ArrowsOutIcon size={16} />{/if}
 					</button>
 				</div>
 			</div>
@@ -689,20 +689,20 @@
 					class="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-accent-10)] text-[var(--color-accent)] backdrop-blur"
 					style="border: var(--border-hairline);"
 				>
-					<Play size={32} />
+					<PlayIcon size={32} />
 				</span>
 			</button>
 		{/if}
 
 		{#if buffering}
 			<div class="pointer-events-none absolute inset-0 z-[3] flex items-center justify-center">
-				<SpinnerGap size={44} class="animate-spin text-[var(--color-accent)]" />
+				<SpinnerGapIcon size={44} class="animate-spin text-[var(--color-accent)]" />
 			</div>
 		{/if}
 
 		{#if !stream && hadStream}
 			<div class="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-black/40">
-				<SpinnerGap size={44} class="animate-spin text-[var(--color-accent)]" />
+				<SpinnerGapIcon size={44} class="animate-spin text-[var(--color-accent)]" />
 			</div>
 		{/if}
 	{/if}

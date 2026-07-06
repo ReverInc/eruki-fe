@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { CaretLeft, CaretRight } from 'phosphor-svelte';
+	import { CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
 	import SeasonCard from '$lib/features/browse/SeasonCard.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import { SEASONS, type Season } from '$lib/domain/season';
@@ -46,7 +46,7 @@
 				<a
 					href={seasonHref(season)}
 					class="transition {season === data.season
-						? 'text-[28px] font-extrabold text-[var(--color-text-primary)]'
+						? 'text-[32px] font-extrabold text-[var(--color-text-primary)]'
 						: 'text-[24px] font-bold text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'}"
 				>
 					{SEASON_LABELS[season]}
@@ -72,7 +72,7 @@
 					disabled={data.page <= 1}
 					onclick={() => gotoPage(-1)}
 				>
-					<CaretLeft size={16} />
+					<CaretLeftIcon size={16} />
 				</button>
 				<span class="font-mono text-xs text-[var(--color-text-secondary)]">Page {data.page}</span>
 				<button
@@ -82,7 +82,7 @@
 					disabled={!data.hasMore}
 					onclick={() => gotoPage(1)}
 				>
-					<CaretRight size={16} />
+					<CaretRightIcon size={16} />
 				</button>
 			</div>
 		</div>

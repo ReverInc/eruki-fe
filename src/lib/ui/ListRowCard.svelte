@@ -6,6 +6,9 @@
 	import type { TrendingAnime } from '$lib/api/schemas/anime';
 
 	let { anime, to = 'watch' }: { anime: TrendingAnime; to?: 'watch' | 'info' } = $props();
+
+	let backdropSrc = $derived(anime.bannerImage ?? anime.coverImage);
+	let isCoverFallback = $derived(!anime.bannerImage && !!anime.coverImage);
 </script>
 
 <a
@@ -13,15 +16,19 @@
 	class="relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-2 transition hover:bg-[var(--color-bg-elevated)]"
 	style="border: var(--border-hairline);"
 >
-	{#if anime.bannerImage}
+	{#if backdropSrc}
 		<img
-			src={anime.bannerImage}
+			src={backdropSrc}
 			alt=""
 			aria-hidden="true"
 			loading="lazy"
 			referrerpolicy="no-referrer"
-			class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.08] blur-sm"
+			class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.30] {isCoverFallback ? 'blur-md scale-110' : ''}"
 		/>
+		<div
+			class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--color-bg-surface)] from-[35%] via-[var(--color-bg-surface)]/60 via-[60%] to-transparent"
+			aria-hidden="true"
+		></div>
 	{/if}
 	<div class="relative h-[60px] w-11 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]">
 		{#if anime.coverImage}

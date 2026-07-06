@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowSquareOut, Play } from 'phosphor-svelte';
+	import { ArrowSquareOutIcon, PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { humanizeFormat, statusLabel } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
@@ -101,7 +101,7 @@
 					href="/watch/{anime.id}/{slugify(anime.title.romaji)}"
 					class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
 				>
-					<Play size={14} weight="fill" />
+					<PlayIcon size={14} weight="fill" />
 					Watch now
 				</a>
 				<FavoriteButton animeId={anime.id} />
@@ -113,7 +113,7 @@
 					style="border: var(--border-hairline);"
 				>
 					AniList
-					<ArrowSquareOut size={12} />
+					<ArrowSquareOutIcon size={12} />
 				</a>
 				{#if anime.malId}
 					<a
@@ -124,7 +124,7 @@
 						style="border: var(--border-hairline);"
 					>
 						MAL
-						<ArrowSquareOut size={12} />
+						<ArrowSquareOutIcon size={12} />
 					</a>
 				{/if}
 			</div>

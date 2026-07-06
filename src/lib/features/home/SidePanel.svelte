@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CaretDown, CaretUp } from 'phosphor-svelte';
+	import { CaretDownIcon, CaretUpIcon } from 'phosphor-svelte';
 	import ListRowCard from '$lib/ui/ListRowCard.svelte';
 	import type { TrendingAnime } from '$lib/api/schemas/anime';
 
@@ -33,9 +33,9 @@
 				onclick={() => (expanded = !expanded)}
 			>
 				{#if expanded}
-					<CaretUp size={16} />
+					<CaretUpIcon size={16} />
 				{:else}
-					<CaretDown size={16} />
+					<CaretDownIcon size={16} />
 				{/if}
 			</button>
 		{/if}
