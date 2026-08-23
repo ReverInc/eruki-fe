@@ -23,10 +23,10 @@ export function rangeForEpisode(ranges: EpisodeRange[], ep: number): EpisodeRang
 
 export type EpView = 'rows' | 'grid';
 
-export function autoView(episodes: Array<{ number: number; title: string }>): EpView {
+export function autoView(episodes: Array<{ number: number; title: string | null }>): EpView {
 	if (episodes.length === 0) return 'rows';
 	if (episodes.length > 120) return 'grid';
-	const titledCount = episodes.filter((e) => e.title.trim() !== '').length;
+	const titledCount = episodes.filter((e) => (e.title ?? '').trim() !== '').length;
 	if (titledCount < episodes.length / 2) return 'grid';
 	return 'rows';
 }
@@ -42,4 +42,15 @@ export function prevNext(
 		prev: index > 0 ? sorted[index - 1].number : null,
 		next: index < sorted.length - 1 ? sorted[index + 1].number : null
 	};
+}
+
+/**
+ * `Episode.aired` is a full ISO 8601 timestamp; only the calendar date is
+ * meaningful for an air date, and the old payload's `airdate` was already
+ * `YYYY-MM-DD`.
+ */
+export function airedDate(aired: string | null | undefined): string | null {
+	if (!aired) return null;
+	const match = /^\d{4}-\d{2}-\d{2}/.exec(aired);
+	return match ? match[0] : null;
 }

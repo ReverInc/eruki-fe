@@ -2,22 +2,39 @@ import { expect, test } from '@playwright/test';
 
 // Smoke suite against the LIVE local API (dev server on :5173, API on :3000).
 // Selectors are role/text based and timeouts are generous because content is
-// backed by real network calls, not fixtures. Keep this suite lean: the API
-// rate-limits to 60 req/min per IP, so each scenario does one navigation.
+// backed by real network calls, not fixtures.
+//
+// Rate limits to budget for (eruki-be docs/api.md): 300/min across /api/*,
+// 120/min on /api/user/history, and ONE shared 60/min bucket covering all of
+// /api/user/watchlist* and /api/user/favorites* including reads.
+//
+// The player is a third-party iframe. Nothing inside it can be asserted on:
+// its content is another origin, its availability is not ours, and providers
+// go down independently of this app. Every player assertion below is about
+// OUR chrome around the iframe.
 
-test('home renders hero, tabbed grid, and sidebar panels', async ({ page }) => {
+test('home renders the five sections', async ({ page }) => {
 	await page.goto('/');
 
 	await expect(page.getByRole('link', { name: 'Watch now' }).first()).toBeVisible();
-
-	const posterLinks = page.locator('.grid-cols-3 a');
-	expect(await posterLinks.count()).toBeGreaterThanOrEqual(8);
-
+	await expect(page.getByRole('heading', { name: 'Continue watching' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Latest episodes' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: /^Popular this / })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Airing schedule' })).toBeVisible();
-	const panelHeadings = page.locator('h3', {
-		hasText: /Top airing|Upcoming|Just finished|Top movies/
-	});
-	expect(await panelHeadings.count()).toBeGreaterThanOrEqual(2);
+});
+
+test('continue watching prompts anonymous visitors to sign in', async ({ page }) => {
+	await page.goto('/');
+
+	const section = page.locator('section', { hasText: 'Continue watching' });
+	await expect(section.getByRole('button', { name: 'Sign in' })).toBeVisible();
+});
+
+test('latest episodes links carry an episode number', async ({ page }) => {
+	await page.goto('/');
+
+	const cards = page.locator('a[href^="/watch/"][href*="?ep="]');
+	expect(await cards.count()).toBeGreaterThanOrEqual(5);
 });
 
 test('palette search navigates to the selected result', async ({ page }) => {
@@ -53,49 +70,59 @@ test('watch deep-link opens the requested episode', async ({ page }) => {
 	await expect(currentRow.getByText('Now playing')).toBeVisible();
 });
 
-test('player controls respond to trusted pointer input', async ({ page }) => {
-	// Regression guard: player controls were once unclickable for real pointer
-	// input due to a CSS hit-testing bug that page.evaluate()-driven clicks
-	// never surfaced. Every click below must be a trusted Playwright
-	// locator.click() so hit-testing is actually exercised.
+test('player mounts a sandboxed iframe and lists servers', async ({ page }) => {
 	await page.goto('/watch/1535/death-note?ep=2');
 
-	const video = page.locator('video');
-	const muteButton = page.locator('button[aria-label="Mute"]');
-	const unavailableToast = page.getByText('Stream unavailable');
+	const player = page.locator('div[aria-label="Video player"]');
+	await expect(player).toBeVisible();
 
-	const deadline = Date.now() + 20_000;
-	let ready = false;
-	while (Date.now() < deadline) {
-		if ((await video.count()) > 0 && (await muteButton.count()) > 0) {
-			ready = true;
-			break;
-		}
-		if ((await unavailableToast.count()) > 0) break;
-		await page.waitForTimeout(250);
-	}
-	test.skip(!ready, 'stream did not resolve');
+	const frame = player.locator('iframe');
+	await expect(frame).toBeVisible({ timeout: 15_000 });
 
-	// Controls auto-hide 3s after the last mousemove while playing, so wake
-	// them with a hover immediately before every trusted click below.
-	await video.hover();
-	await expect(muteButton).toBeVisible();
+	// The sandbox is a security boundary, not a detail: without it a provider
+	// can open popups and navigate the top-level page, which one of them did.
+	// allow-same-origin is required for event.origin to resolve to the real
+	// provider domain, which the postMessage origin check depends on.
+	await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
 
-	await muteButton.click();
-	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
+	const serverButtons = page.locator('button[aria-pressed]', { hasText: /Primary|Server \d|No ads/ });
+	expect(await serverButtons.count()).toBeGreaterThanOrEqual(2);
+	await expect(page.getByRole('button', { name: 'Report' })).toBeVisible();
+});
 
-	await video.hover();
-	await page.getByRole('button', { name: 'Unmute' }).click();
-	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(false);
+test('switching server remounts the iframe on the same episode', async ({ page }) => {
+	await page.goto('/watch/1535/death-note?ep=2');
+
+	const frame = page.locator('div[aria-label="Video player"] iframe');
+	await expect(frame).toBeVisible({ timeout: 15_000 });
+	const firstSrc = await frame.getAttribute('src');
+
+	const second = page.locator('button[aria-pressed]', { hasText: /Server 2/ });
+	test.skip((await second.count()) === 0, 'only one server available');
+	await second.click();
+
+	await expect.poll(() => frame.getAttribute('src')).not.toBe(firstSrc);
+	// Same episode, different provider.
+	await expect(page).toHaveURL(/[?&]ep=2/);
+});
+
+test('theater mode toggles from our own chrome', async ({ page }) => {
+	await page.goto('/watch/1535/death-note?ep=2');
 
 	const theaterButton = page.locator('button[aria-label="Theater mode"]');
+	await expect(theaterButton).toBeVisible({ timeout: 15_000 });
 
-	await video.hover();
 	await theaterButton.click();
 	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('true');
 
-	await video.hover();
+	// Theater turns the player into a fixed overlay that covers the toolbar the
+	// toggle lives in, so exiting has to be reachable from inside the overlay.
+	await page.getByRole('button', { name: 'Exit theater mode' }).click();
+	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
+
 	await theaterButton.click();
+	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('true');
+	await page.keyboard.press('Escape');
 	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
 });
 
@@ -118,6 +145,22 @@ test('schedule renders day tabs and at least one watch link', async ({ page }) =
 
 	const watchLinks = page.locator('a[href^="/watch/"][href*="?ep="]');
 	expect(await watchLinks.count()).toBeGreaterThanOrEqual(1);
+});
+
+test('search browse mode disables the filters it cannot honour', async ({ page }) => {
+	await page.goto('/search');
+
+	// Browse is served by /api/anime/seasonal (season + year) or plain
+	// trending; sort and format only exist on /api/anime/search.
+	await expect(page.getByLabel('Sort')).toBeDisabled();
+	await expect(page.getByLabel('Format')).toBeDisabled();
+	await expect(page.getByLabel('Season')).toBeEnabled();
+	await expect(page.getByLabel('Year')).toBeEnabled();
+
+	await page.goto('/search?q=frieren');
+	await expect(page.getByLabel('Sort')).toBeEnabled();
+	await expect(page.getByLabel('Format')).toBeEnabled();
+	await expect(page.getByLabel('Season')).toBeDisabled();
 });
 
 test('info page shows facts card and episodes preview', async ({ page }) => {

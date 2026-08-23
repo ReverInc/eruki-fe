@@ -12,7 +12,6 @@
 		q: string;
 		sort: string;
 		format?: string;
-		status?: string;
 		season?: string;
 		year?: number;
 		page: number;
@@ -30,7 +29,6 @@
 			q: data.q,
 			sort: data.sort,
 			format: data.format,
-			status: data.status,
 			season: data.season,
 			year: data.year,
 			page: data.page,
@@ -40,7 +38,6 @@
 		if (state.q) params.set('q', state.q);
 		if (state.sort) params.set('sort', state.sort);
 		if (state.format) params.set('format', state.format);
-		if (state.status) params.set('status', state.status);
 		if (state.season) params.set('season', state.season);
 		if (state.year !== undefined) params.set('year', String(state.year));
 		params.set('page', String(state.page));
@@ -63,7 +60,6 @@
 	function handleFilterChange(partial: {
 		sort?: string;
 		format?: string;
-		status?: string;
 		season?: string;
 		year?: number;
 	}): void {
@@ -105,10 +101,9 @@
 		<FilterBar
 			sort={data.sort}
 			format={data.format}
-			status={data.status}
 			season={data.season}
 			year={data.year}
-			disabled={data.mode === 'search'}
+			mode={data.mode}
 			onchange={handleFilterChange}
 		/>
 	</div>
@@ -132,7 +127,7 @@
 				type="button"
 				class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)] disabled:opacity-40"
 				aria-label="Next page"
-				disabled={!data.hasMore}
+				disabled={!data.hasNextPage}
 				onclick={() => goToPage(data.page + 1)}
 			>
 				<CaretRightIcon size={16} />

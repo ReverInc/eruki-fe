@@ -4,9 +4,9 @@
 	import { humanizeFormat } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
 	import Chip from '$lib/ui/Chip.svelte';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
+	import type { Anime } from '$lib/api/schemas/anime';
 
-	let { items }: { items: TrendingAnime[] } = $props();
+	let { items }: { items: Anime[] } = $props();
 
 	let activeIndex = $state(0);
 	let hovered = $state(false);
@@ -50,7 +50,7 @@
 		{#if active.bannerImage || active.coverImage}
 			<img
 				src={active.bannerImage || active.coverImage}
-				alt={active.title}
+				alt={active.title.romaji}
 				loading={activeIndex === 0 ? 'eager' : 'lazy'}
 				referrerpolicy="no-referrer"
 				class="absolute inset-0 h-full w-full object-cover"
@@ -85,9 +85,9 @@
 
 		<div class="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 md:p-6">
 			<div class="flex flex-wrap items-center gap-2">
-				<Chip>{humanizeFormat(active.type)}</Chip>
-				{#if active.score !== null}
-					<Chip mono>★ {active.score}</Chip>
+				<Chip>{humanizeFormat(active.format)}</Chip>
+				{#if active.meanScore !== null}
+					<Chip mono>★ {active.meanScore}</Chip>
 				{/if}
 				{#if active.duration !== null}
 					<Chip>{active.duration} min</Chip>
@@ -99,7 +99,7 @@
 			<h2
 				class="line-clamp-2 text-xl font-extrabold tracking-[-0.02em] leading-[1.05] text-[var(--color-text-primary)] md:text-[40px]"
 			>
-				{active.title}
+				{active.title.romaji}
 			</h2>
 			<p class="text-[13px] text-[var(--color-text-secondary)]">
 				{genresLine}{genresLine && studio ? ' · ' : ''}{studio}
@@ -109,14 +109,14 @@
 			</p>
 			<div class="flex items-center gap-2 pt-1">
 				<a
-					href="/watch/{active.id}/{slugify(active.title)}"
+					href="/watch/{active.id}/{slugify(active.title.romaji)}"
 					class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
 				>
 					<PlayIcon size={16} weight="fill" />
 					Watch now
 				</a>
 				<a
-					href="/info/{active.id}/{slugify(active.title)}"
+					href="/info/{active.id}/{slugify(active.title.romaji)}"
 					class="rounded-[var(--radius-md)] px-4 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-white/10"
 					style="border: var(--border-hairline);"
 				>

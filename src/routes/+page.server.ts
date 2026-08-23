@@ -1,36 +1,62 @@
 import type { PageServerLoad } from './$types';
-import { getSchedule, getTrending } from '$lib/api/endpoints/anime';
-import { dayWindow } from '$lib/domain/airing';
-import type { ScheduleItem, TrendingAnime } from '$lib/api/schemas/anime';
+import { getSchedule, getSeasonal, getTrending } from '$lib/api/endpoints/anime';
+import { latestWindow, newestFirst } from '$lib/domain/airing';
+import { currentSeason } from '$lib/domain/season';
+import type { Anime, ScheduleItem } from '$lib/api/schemas/anime';
 
-const EMPTY: TrendingAnime[] = [];
+const EMPTY_ANIME: Anime[] = [];
+const EMPTY_SCHEDULE: ScheduleItem[] = [];
+
+const LATEST_LIMIT = 15;
+const LATEST_DAYS = 7;
+const LATEST_FALLBACK_DAYS = 14;
 
 function settled<T>(r: PromiseSettledResult<T>, fallback: T): T {
 	return r.status === 'fulfilled' ? r.value : fallback;
 }
 
+/**
+ * Continue Watching is per-user and is fetched client-side once the session
+ * resolves, so nothing here depends on a cookie and the whole payload stays
+ * cacheable.
+ */
 export const load: PageServerLoad = async ({ fetch }) => {
 	const ctx = { fetch };
-	// Day-aligned so the window is stable within a day and the API's schedule
-	// cache (keyed on from/to) actually hits instead of missing on every request.
-	const { from } = dayWindow(new Date());
-	const [hero, newest, topAiring, upcoming, justFinished, topMovies, schedule] =
-		await Promise.allSettled([
-			getTrending(ctx, { sort: 'TRENDING_DESC', perPage: 8 }),
-			getTrending(ctx, { sort: 'START_DATE_DESC', status: 'RELEASING', perPage: 12 }),
-			getTrending(ctx, { sort: 'POPULARITY_DESC', status: 'RELEASING', perPage: 10 }),
-			getTrending(ctx, { sort: 'POPULARITY_DESC', status: 'NOT_YET_RELEASED', perPage: 10 }),
-			getTrending(ctx, { sort: 'END_DATE_DESC', status: 'FINISHED', perPage: 10 }),
-			getTrending(ctx, { sort: 'SCORE_DESC', format: 'MOVIE', perPage: 10 }),
-			getSchedule(ctx, from, from + 7 * 86400)
-		]);
+	const now = new Date();
+	const season = currentSeason(now);
+
+	// Hour-aligned windows so the API's from/to cache key is stable.
+	const latest = latestWindow(now, LATEST_DAYS);
+	const week = { from: latest.to, to: latest.to + 7 * 86400 };
+
+	const [hero, latestAirings, weekly, seasonal] = await Promise.allSettled([
+		getTrending(ctx, { perPage: 10 }),
+		getSchedule(ctx, latest.from, latest.to),
+		getSchedule(ctx, week.from, week.to),
+		getSeasonal(ctx, { season: season.season, year: season.year, perPage: 10 })
+	]);
+
+	let latestItems = settled(latestAirings, { items: EMPTY_SCHEDULE }).items;
+	// A fixed one-step widening, not an expanding search. On a live sample the
+	// 7-day window already held 128 airings against a 15-item rail, so this is a
+	// floor for an unusually quiet stretch rather than a normal path.
+	if (latestItems.length < LATEST_LIMIT) {
+		const wider = latestWindow(now, LATEST_FALLBACK_DAYS);
+		const retry = await getSchedule(ctx, wider.from, wider.to).catch(() => ({
+			items: EMPTY_SCHEDULE
+		}));
+		if (retry.items.length > latestItems.length) latestItems = retry.items;
+	}
+
 	return {
-		hero: settled(hero, { items: EMPTY, hasMore: false }).items,
-		newest: settled(newest, { items: EMPTY, hasMore: false }),
-		topAiring: settled(topAiring, { items: EMPTY, hasMore: false }).items,
-		upcoming: settled(upcoming, { items: EMPTY, hasMore: false }).items,
-		justFinished: settled(justFinished, { items: EMPTY, hasMore: false }).items,
-		topMovies: settled(topMovies, { items: EMPTY, hasMore: false }).items,
-		schedule: settled(schedule, { items: [] as ScheduleItem[] }).items
+		hero: settled(hero, { items: EMPTY_ANIME, pageInfo: { page: 1, perPage: 10, hasNextPage: false } })
+			.items,
+		latest: newestFirst(latestItems, LATEST_LIMIT),
+		schedule: settled(weekly, { items: EMPTY_SCHEDULE }).items,
+		seasonal: settled(seasonal, {
+			items: EMPTY_ANIME,
+			pageInfo: { page: 1, perPage: 10, hasNextPage: false }
+		}).items,
+		season
 	};
 };

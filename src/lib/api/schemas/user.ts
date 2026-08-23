@@ -1,57 +1,67 @@
 import { z } from 'zod';
+import { AnimeSchema } from './anime';
 
-export const UserInfoSchema = z.looseObject({
-	id: z.string(),
-	email: z.string(),
-	username: z.string(),
-	avatarUrl: z.string().nullable()
+/**
+ * Shapes mirror `eruki-be/docs/api.md` "User". Every list under `/api/user/*`
+ * is `{ items }` with no `pageInfo` - these are bounded, not paged.
+ *
+ * Anime ids in this section are never validated against AniList on write, so
+ * `anime` comes back `null` for an id that cannot be resolved. That is a normal
+ * row, not an error.
+ */
+
+export const UserResponseSchema = z.looseObject({
+	user: z.looseObject({
+		id: z.string(),
+		email: z.string(),
+		name: z.string()
+	})
 });
 
-export const ContinueItemSchema = z.looseObject({
+export const HistoryItemSchema = z.looseObject({
 	animeId: z.number(),
-	episodeNumber: z.number(),
-	progressSec: z.number(),
-	category: z.string(),
-	title: z.string(),
-	coverImage: z.string().nullable()
+	episode: z.number(),
+	positionSeconds: z.number(),
+	durationSeconds: z.number().nullable(),
+	completed: z.boolean(),
+	updatedAt: z.string()
 });
 
-const AnimeSummarySchema = z.looseObject({
-	title: z.looseObject({ romaji: z.string() }),
-	coverImage: z.string().nullable()
+/** Most recent 50 rows, newest `updatedAt` first. Deliberately NOT hydrated. */
+export const HistoryResponseSchema = z.looseObject({
+	items: z.array(HistoryItemSchema)
+});
+
+export const ContinueItemSchema = HistoryItemSchema.extend({
+	anime: AnimeSchema.nullable()
+});
+
+/** One row per anime - the most recently touched episode of each, 20 max. */
+export const ContinueResponseSchema = z.looseObject({
+	items: z.array(ContinueItemSchema)
 });
 
 export const FavoriteItemSchema = z.looseObject({
 	animeId: z.number(),
-	addedAt: z.string().nullable(),
-	anime: AnimeSummarySchema.optional()
+	createdAt: z.string(),
+	anime: AnimeSchema.nullable()
 });
 
-export const HistoryItemSchema = z.looseObject({
-	id: z.string(),
-	animeId: z.number(),
-	episodeNumber: z.number(),
-	progressSec: z.number(),
-	durationSec: z.number().nullable(),
-	completed: z.boolean(),
-	category: z.string(),
-	watchedAt: z.string().nullable(),
-	anime: AnimeSummarySchema.optional()
+/** Newest `createdAt` first, capped at 100 rows, no pagination. */
+export const FavoritesResponseSchema = z.looseObject({
+	items: z.array(FavoriteItemSchema)
 });
 
-export const HistoryResponseSchema = z.looseObject({
-	items: z.array(HistoryItemSchema),
-	page: z.number()
-});
+/** Always 200 - a non-favorite is `{ favorite: false }`, not a 404. */
+export const FavoriteStatusSchema = z.looseObject({ favorite: z.boolean() });
 
-export const AuthProvidersSchema = z.looseObject({
-	google: z.boolean(),
-	discord: z.boolean()
-});
+export const SavedSchema = z.looseObject({ saved: z.boolean() });
+export const RemovedSchema = z.looseObject({ removed: z.boolean() });
 
-export type UserInfo = z.infer<typeof UserInfoSchema>;
-export type ContinueItem = z.infer<typeof ContinueItemSchema>;
-export type FavoriteItem = z.infer<typeof FavoriteItemSchema>;
+export type UserResponse = z.infer<typeof UserResponseSchema>;
 export type HistoryItem = z.infer<typeof HistoryItemSchema>;
 export type HistoryResponse = z.infer<typeof HistoryResponseSchema>;
-export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
+export type ContinueItem = z.infer<typeof ContinueItemSchema>;
+export type ContinueResponse = z.infer<typeof ContinueResponseSchema>;
+export type FavoriteItem = z.infer<typeof FavoriteItemSchema>;
+export type FavoritesResponse = z.infer<typeof FavoritesResponseSchema>;

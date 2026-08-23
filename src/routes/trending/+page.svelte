@@ -79,7 +79,7 @@
 					type="button"
 					class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)] disabled:opacity-40"
 					aria-label="Next page"
-					disabled={!data.hasMore}
+					disabled={!data.hasNextPage}
 					onclick={() => gotoPage(1)}
 				>
 					<CaretRightIcon size={16} />

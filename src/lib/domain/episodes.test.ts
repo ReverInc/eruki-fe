@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoView, episodeRanges, prevNext, rangeForEpisode } from './episodes';
+import { airedDate, autoView, episodeRanges, prevNext, rangeForEpisode } from './episodes';
 
 describe('episodeRanges', () => {
 	it('empty for zero or negative', () => {
@@ -31,6 +31,33 @@ describe('autoView', () => {
 	it('grid for long lists even when titled', () => expect(autoView(titled(500))).toBe('grid'));
 	it('grid when mostly untitled', () => expect(autoView(untitled(40))).toBe('grid'));
 	it('rows for empty list', () => expect(autoView([])).toBe('rows'));
+
+	// `/api/anime/:id/episodes` returns `title: null` for placeholder rows on a
+	// `mixed` or `synthesized` list, which is the common case for an airing show.
+	it('treats a null title as untitled rather than throwing', () => {
+		const rows = Array.from({ length: 10 }, (_, i) => ({ number: i + 1, title: null }));
+		expect(autoView(rows)).toBe('grid');
+	});
+
+	it('counts only real titles when null rows are interleaved', () => {
+		const rows = [
+			{ number: 1, title: 'Rebirth' },
+			{ number: 2, title: null },
+			{ number: 3, title: null },
+			{ number: 4, title: null }
+		];
+		expect(autoView(rows)).toBe('grid');
+	});
+
+	it('keeps rows when titled entries still outnumber placeholders', () => {
+		const rows = [
+			{ number: 1, title: 'Rebirth' },
+			{ number: 2, title: 'Confrontation' },
+			{ number: 3, title: 'Dealings' },
+			{ number: 4, title: null }
+		];
+		expect(autoView(rows)).toBe('rows');
+	});
 });
 
 describe('prevNext', () => {
@@ -39,4 +66,23 @@ describe('prevNext', () => {
 	it('first has no prev', () => expect(prevNext(eps, 1)).toEqual({ prev: null, next: 2 }));
 	it('last has no next', () => expect(prevNext(eps, 4)).toEqual({ prev: 2, next: null }));
 	it('unknown current', () => expect(prevNext(eps, 3)).toEqual({ prev: null, next: null }));
+});
+
+describe('airedDate', () => {
+	it('keeps only the calendar date from a full ISO timestamp', () => {
+		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('2006-10-04');
+	});
+
+	it('passes a bare date through', () => {
+		expect(airedDate('2026-07-05')).toBe('2026-07-05');
+	});
+
+	it('returns null for a placeholder row with no air date', () => {
+		expect(airedDate(null)).toBeNull();
+		expect(airedDate(undefined)).toBeNull();
+	});
+
+	it('returns null for something that is not a date', () => {
+		expect(airedDate('soon')).toBeNull();
+	});
 });

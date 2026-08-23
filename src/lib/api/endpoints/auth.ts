@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { apiGet, apiSend, type Ctx } from '../client';
-import { AuthProvidersSchema } from '../schemas/user';
 
 const AuthUserSchema = z.looseObject({
 	id: z.string(),
@@ -34,10 +33,6 @@ const SessionResponseSchema = z
 	})
 	.nullable();
 
-export function getAuthProviders(ctx: Ctx) {
-	return apiGet(ctx, '/api/auth-providers', AuthProvidersSchema);
-}
-
 export function signIn(ctx: Ctx, email: string, password: string) {
 	return apiSend(ctx, '/api/auth/sign-in/email', SignInResponseSchema, {
 		method: 'POST',
@@ -57,5 +52,5 @@ export function signOut(ctx: Ctx) {
 }
 
 export function getSession(ctx: Ctx) {
-	return apiGet(ctx, '/api/auth/get-session', SessionResponseSchema, { credentials: 'include' });
+	return apiGet(ctx, '/api/auth/get-session', SessionResponseSchema, { auth: true });
 }

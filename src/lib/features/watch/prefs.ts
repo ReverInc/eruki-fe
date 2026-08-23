@@ -3,12 +3,8 @@
 // caller's default so a missing/blocked store never breaks the page.
 export type PrefKey =
 	| 'pref:category'
-	| 'pref:autoplay'
-	| 'pref:autonext'
-	| 'pref:autoskip'
 	| 'pref:spoilers'
-	| 'pref:epview'
-	| 'pref:quality';
+	| 'pref:epview';
 
 function hasLocalStorage(): boolean {
 	try {

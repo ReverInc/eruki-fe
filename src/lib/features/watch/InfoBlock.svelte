@@ -6,9 +6,9 @@
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
 	import FavoriteButton from '$lib/features/auth/FavoriteButton.svelte';
-	import type { AnimeInfo } from '$lib/api/schemas/anime';
+	import type { AnimeDetail } from '$lib/api/schemas/anime';
 
-	let { info }: { info: AnimeInfo } = $props();
+	let { info }: { info: AnimeDetail } = $props();
 
 	let descExpanded = $state(false);
 	let trailerOpen = $state(false);
@@ -19,13 +19,12 @@
 			.filter(Boolean)
 			.join(' ')
 	);
-	let embedUrl = $derived(youtubeEmbedUrl(info.trailerUrl));
+	let embedUrl = $derived(youtubeEmbedUrl(info.trailer));
 
-	function youtubeEmbedUrl(url: string | null): string | null {
-		if (!url) return null;
-		const match = url.match(/[?&]v=([^&]+)/);
-		if (!match) return null;
-		return `https://www.youtube.com/embed/${match[1]}`;
+	// The contract carries the trailer as `{ id, site }` rather than a URL.
+	function youtubeEmbedUrl(trailer: { id: string; site: string } | null): string | null {
+		if (!trailer || trailer.site.toLowerCase() !== 'youtube') return null;
+		return `https://www.youtube.com/embed/${trailer.id}`;
 	}
 
 	function closeTrailer(): void {
@@ -72,17 +71,17 @@
 					<StatusDot status={info.status} />
 					{statusLabel(info.status)}
 				</span>
-				{#if humanizeFormat(info.type)}
-					<Chip>{humanizeFormat(info.type)}</Chip>
+				{#if humanizeFormat(info.format)}
+					<Chip>{humanizeFormat(info.format)}</Chip>
 				{/if}
-				{#if info.episodesCount !== null}
-					<Chip>{info.episodesCount} ep</Chip>
+				{#if info.episodes !== null}
+					<Chip>{info.episodes} ep</Chip>
 				{/if}
-				{#if info.durationMin !== null}
-					<Chip>{info.durationMin} min</Chip>
+				{#if info.duration !== null}
+					<Chip>{info.duration} min</Chip>
 				{/if}
-				{#if info.averageScore !== null}
-					<Chip mono>★ {info.averageScore}</Chip>
+				{#if info.meanScore !== null}
+					<Chip mono>★ {info.meanScore}</Chip>
 				{/if}
 			</div>
 			{#if info.genres.length}
@@ -116,7 +115,7 @@
 	<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
 		<div class="flex flex-col gap-0.5">
 			<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Format</span>
-			<span class="text-[var(--color-text-primary)]">{humanizeFormat(info.type) || '-'}</span>
+			<span class="text-[var(--color-text-primary)]">{humanizeFormat(info.format) || '-'}</span>
 		</div>
 		<div class="flex flex-col gap-0.5">
 			<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Status</span>
@@ -132,31 +131,6 @@
 			<div class="flex flex-col gap-0.5">
 				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Studios</span>
 				<span class="text-[var(--color-text-primary)]">{info.studios.join(', ')}</span>
-			</div>
-		{/if}
-		{#if info.source}
-			<div class="flex flex-col gap-0.5">
-				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Source</span>
-				<span class="text-[var(--color-text-primary)]">{info.source}</span>
-			</div>
-		{/if}
-		{#if info.countryOfOrigin}
-			<div class="flex flex-col gap-0.5">
-				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Country</span>
-				<span class="text-[var(--color-text-primary)]">{info.countryOfOrigin}</span>
-			</div>
-		{/if}
-		{#if info.officialSite}
-			<div class="flex flex-col gap-0.5">
-				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Official site</span>
-				<a
-					href={info.officialSite}
-					target="_blank"
-					rel="noreferrer"
-					class="text-[var(--color-accent)] hover:underline"
-				>
-					Visit site
-				</a>
 			</div>
 		{/if}
 	</div>

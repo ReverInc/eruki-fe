@@ -30,7 +30,6 @@
 	"dependencies": {
 		"@fontsource-variable/geist": "^5.2.9",
 		"@fontsource-variable/geist-mono": "^5.2.8",
-		"hls.js": "^1.6.16",
 		"phosphor-svelte": "^3.1.0",
 		"zod": "^4.4.3"
 	}

@@ -1,28 +1,32 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import VideoPlayer from '$lib/features/player/VideoPlayer.svelte';
+	import { goto, invalidateAll } from '$app/navigation';
+	import EmbedPlayer from '$lib/features/player/EmbedPlayer.svelte';
 	import Toolbar from '$lib/features/watch/Toolbar.svelte';
 	import EpisodeHeader from '$lib/features/watch/EpisodeHeader.svelte';
 	import EpisodePanel from '$lib/features/watch/EpisodePanel.svelte';
+	import EpisodesNotice from '$lib/features/watch/EpisodesNotice.svelte';
 	import InfoBlock from '$lib/features/watch/InfoBlock.svelte';
 	import NextEpCountdown from '$lib/features/watch/NextEpCountdown.svelte';
 	import RelatedRail from '$lib/features/watch/RelatedRail.svelte';
 	import RecsRail from '$lib/features/watch/RecsRail.svelte';
-	import { getStream } from '$lib/api/endpoints/stream';
+	import { getEmbeds, getSkipTimes } from '$lib/api/endpoints/embeds';
 	import { getPref, setPref } from '$lib/features/watch/prefs';
 	import { readLocalHistory } from '$lib/features/history/local-history';
 	import { resumePoint } from '$lib/domain/progress';
 	import { prevNext } from '$lib/domain/episodes';
+	import { isVideoFormat } from '$lib/domain/status';
 	import { addToast } from '$lib/ui/toasts.svelte';
-	import type { StreamResponse } from '$lib/api/schemas/stream';
+	import type { EmbedServer, SkipTimes } from '$lib/api/schemas/embeds';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const animeId = $derived(data.info.anime.id);
-	const episodes = $derived(data.info.episodes);
+	const animeId = $derived(data.detail.id);
+	const episodes = $derived(data.episodes.items);
 	const episodeNumbers = $derived(episodes.map((e) => e.number));
+	// A relation can be a manga, whose id belongs to a different id space.
+	const relations = $derived(data.detail.relations.filter((r) => isVideoFormat(r.format)));
 
 	// `ep` is driven entirely by the URL so that prev/next/panel navigation via
 	// `goto` reruns this derivation without remounting the route component.
@@ -47,7 +51,8 @@
 	}
 	let category = $state<'sub' | 'dub'>(initialCategory());
 
-	// Server choice resets whenever the episode or category changes.
+	// Server choice resets whenever the episode or category changes, because the
+	// server list itself is refetched and can come back a different length.
 	let serverIndex = $state(0);
 	$effect(() => {
 		void ep;
@@ -55,28 +60,36 @@
 		serverIndex = 0;
 	});
 
-	let stream = $state<StreamResponse | null>(null);
-	let loading = $state(false);
+	const startAt = $derived.by(() => {
+		const entry = readLocalHistory().find((e) => e.animeId === animeId && e.episodeNumber === ep);
+		return entry ? resumePoint(entry) : 0;
+	});
 
+	let servers = $state<EmbedServer[]>([]);
+	let skip = $state<SkipTimes | null>(null);
+	// Starts true: the first paint happens before the embeds effect runs, and a
+	// flash of "No servers available" reads as a failure that has not happened yet.
+	let loading = $state(true);
+
+	// Category is a provider-list filter applied server-side, so it has to be
+	// resolved into a server list before any iframe exists.
 	$effect(() => {
 		const id = animeId;
 		const currentEp = ep;
 		const cat = category;
+		const resume = startAt;
 		let cancelled = false;
-		// Clear immediately (not just on failure) so the player never pairs a
-		// stale stream's source URL with the already-updated episode number
-		// while the new one is in flight.
-		stream = null;
+		servers = [];
 		loading = true;
-		getStream({ fetch: window.fetch }, id, currentEp, cat)
+		getEmbeds({ fetch: window.fetch }, { animeId: id, episode: currentEp, category: cat, t: resume })
 			.then((res) => {
 				if (cancelled) return;
-				stream = res;
+				servers = res.servers;
 			})
 			.catch(() => {
 				if (cancelled) return;
-				stream = null;
-				addToast('Stream unavailable');
+				servers = [];
+				addToast('Could not load servers');
 			})
 			.finally(() => {
 				if (!cancelled) loading = false;
@@ -86,25 +99,38 @@
 		};
 	});
 
-	const startAt = $derived.by(() => {
-		const entry = readLocalHistory().find((e) => e.animeId === animeId && e.episodeNumber === ep);
-		return entry ? resumePoint(entry) : 0;
+	// An all-null skip body is a normal answer, so a failure here is silent.
+	$effect(() => {
+		const id = animeId;
+		const currentEp = ep;
+		let cancelled = false;
+		skip = null;
+		getSkipTimes({ fetch: window.fetch }, id, currentEp)
+			.then((res) => {
+				if (!cancelled) skip = res;
+			})
+			.catch(() => {
+				if (!cancelled) skip = null;
+			});
+		return () => {
+			cancelled = true;
+		};
 	});
 
 	const watchedUpTo = $derived.by(() => {
-		void ep; // refresh after navigation, once the previous episode's heartbeat has landed
+		void ep; // refresh after navigation, once the previous episode's write has landed
 		const entry = readLocalHistory().find((e) => e.animeId === animeId);
 		return entry ? { episodeNumber: entry.episodeNumber, completed: entry.completed } : null;
 	});
 
-	let autoplayOn = $state(true);
-	let autoskipOn = $state(false);
-	let autonextOn = $state(false);
-
-	function handleToolbarToggle(key: 'autoplay' | 'autoskip' | 'autonext', on: boolean): void {
-		if (key === 'autoplay') autoplayOn = on;
-		else if (key === 'autoskip') autoskipOn = on;
-		else autonextOn = on;
+	let retrying = $state(false);
+	async function retryEpisodes(): Promise<void> {
+		retrying = true;
+		try {
+			await invalidateAll();
+		} finally {
+			retrying = false;
+		}
 	}
 
 	function handleCategoryChange(next: 'sub' | 'dub'): void {
@@ -125,23 +151,10 @@
 			keepFocus: true
 		});
 	}
-
-	function handleEnded(): void {
-		if (!autonextOn) return;
-		if (nextEp !== null) goToEpisode(nextEp);
-	}
-
-	function handleTheaterToggle(): void {
-		// VideoPlayer owns theater state internally and exposes no imperative API;
-		// its container already toggles on a "t" keydown, so replay that instead
-		// of duplicating the dimming/resizing logic here.
-		const el = document.querySelector('[aria-label="Video player"]');
-		el?.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }));
-	}
 </script>
 
 <svelte:head>
-	<title>Watch {data.info.anime.title.romaji} · Eruki</title>
+	<title>Watch {data.detail.title.romaji} · Eruki</title>
 </svelte:head>
 
 <div
@@ -149,33 +162,25 @@
 >
 	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
 		<div class="order-1">
-			<VideoPlayer
-				{stream}
+			<EmbedPlayer
+				{servers}
+				selectedIndex={serverIndex}
+				{skip}
+				{loading}
 				{animeId}
 				episodeNumber={ep}
 				{category}
-				title={data.info.anime.title.romaji}
-				coverImage={data.info.anime.coverImage}
-				durationHint={data.info.anime.durationMin ? data.info.anime.durationMin * 60 : null}
+				title={data.detail.title.romaji}
+				coverImage={data.detail.coverImage}
 				{startAt}
-				{serverIndex}
-				autoplay={autoplayOn}
-				autoskip={autoskipOn}
-				autonext={autonextOn}
-				onEnded={handleEnded}
+				onServerChange={handleServerChange}
 				onPrev={prevEp !== null ? () => goToEpisode(prevEp) : undefined}
 				onNext={nextEp !== null ? () => goToEpisode(nextEp) : undefined}
 			/>
 		</div>
 
 		<div class="order-2">
-			<Toolbar
-				{prevEp}
-				{nextEp}
-				onNavigate={goToEpisode}
-				onToggle={handleToolbarToggle}
-				onTheater={handleTheaterToggle}
-			/>
+			<Toolbar {prevEp} {nextEp} onNavigate={goToEpisode} />
 		</div>
 
 		{#if currentEpisode}
@@ -183,35 +188,40 @@
 				<EpisodeHeader
 					episode={currentEpisode}
 					{category}
-					{serverIndex}
-					serverCount={stream?.sources.length ?? 0}
 					onCategoryChange={handleCategoryChange}
-					onServerChange={handleServerChange}
-					title={data.info.anime.title.romaji}
+					title={data.detail.title.romaji}
 				/>
 			</div>
 		{/if}
 
 		<div class="order-5 lg:mt-2">
-			<InfoBlock info={data.info.anime} />
+			<InfoBlock info={data.detail} />
 		</div>
 	</div>
 
 	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
 		<div class="order-4">
-			<EpisodePanel {episodes} current={ep} {watchedUpTo} coverFallback={data.info.anime.coverImage} onselect={goToEpisode} />
+			{#if data.episodes.failed || data.episodes.provisional}
+				<EpisodesNotice
+					reason={data.episodes.failed ? 'failed' : 'provisional'}
+					{retrying}
+					onRetry={retryEpisodes}
+				/>
+			{:else}
+				<EpisodePanel {episodes} current={ep} {watchedUpTo} coverFallback={data.detail.coverImage} onselect={goToEpisode} />
+			{/if}
 		</div>
 
 		<div class="order-6">
-			<NextEpCountdown next={data.info.anime.nextAiringEpisode ?? null} />
+			<NextEpCountdown next={data.detail.nextAiringEpisode} />
 		</div>
 
 		<div class="order-7">
-			<RelatedRail seasons={data.info.seasons} currentId={animeId} />
+			<RelatedRail {relations} currentId={animeId} />
 		</div>
 
 		<div class="order-8">
-			<RecsRail excludeId={animeId} />
+			<RecsRail recommendations={data.detail.recommendations} excludeId={animeId} />
 		</div>
 	</div>
 </div>

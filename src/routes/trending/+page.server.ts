@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { getTrending } from '$lib/api/endpoints/anime';
-import type { TrendingAnime } from '$lib/api/schemas/anime';
+import { getSeasonal } from '$lib/api/endpoints/anime';
+import type { Anime } from '$lib/api/schemas/anime';
 import { currentSeason, SEASONS, type Season } from '$lib/domain/season';
 
-const EMPTY: TrendingAnime[] = [];
+const EMPTY: Anime[] = [];
 
 export const load: PageServerLoad = async ({ url, fetch }) => {
 	const now = new Date();
@@ -25,12 +25,11 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 	const page = Number.isInteger(pageParam) && pageParam >= 1 ? pageParam : 1;
 
 	try {
-		const res = await getTrending(
-			{ fetch },
-			{ sort: 'POPULARITY_DESC', season, seasonYear: year, page, perPage: 24 }
-		);
-		return { season, year, page, items: res.items, hasMore: res.hasMore };
+		// `/api/anime/seasonal` is sorted POPULARITY_DESC server-side and is not
+		// selectable; the old `sort` param on trending was silently discarded.
+		const res = await getSeasonal({ fetch }, { season, year, page, perPage: 24 });
+		return { season, year, page, items: res.items, hasNextPage: res.pageInfo.hasNextPage };
 	} catch {
-		return { season, year, page, items: EMPTY, hasMore: false };
+		return { season, year, page, items: EMPTY, hasNextPage: false };
 	}
 };

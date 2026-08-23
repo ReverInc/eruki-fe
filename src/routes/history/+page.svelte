@@ -4,8 +4,12 @@
 	import { loadMergedHistory } from '$lib/features/history/history-service';
 	import { removeLocalHistory } from '$lib/features/history/local-history';
 	import { formatAbsolute } from '$lib/domain/airing';
-	import { progressFraction, type HistoryEntry } from '$lib/domain/progress';
-	import { slugify } from '$lib/domain/slug';
+	import {
+		displayTitle,
+		progressFraction,
+		watchHref,
+		type HistoryEntry
+	} from '$lib/domain/progress';
 	import ContinueCard from '$lib/ui/ContinueCard.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import Chip from '$lib/ui/Chip.svelte';
@@ -26,10 +30,6 @@
 	function handleRemove(animeId: number): void {
 		removeLocalHistory(animeId);
 		entries = entries.filter((e) => e.animeId !== animeId);
-	}
-
-	function watchHref(entry: HistoryEntry): string {
-		return `/watch/${entry.animeId}/${slugify(entry.title)}?ep=${entry.episodeNumber}&cat=${entry.category}`;
 	}
 
 	function watchedAtLabel(entry: HistoryEntry): string {
@@ -96,7 +96,7 @@
 								{/if}
 							</div>
 							<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-								<span class="line-clamp-1 text-[13px] text-[var(--color-text-primary)]">{entry.title}</span>
+								<span class="line-clamp-1 text-[13px] {entry.title ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)] italic'}">{displayTitle(entry)}</span>
 								<div class="flex items-center gap-1.5">
 									<span class="text-[11px] text-[var(--color-text-muted)]">
 										EP {entry.episodeNumber} · {entry.category === 'dub' ? 'Dub' : 'Sub'}

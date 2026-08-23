@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ArrowSquareOutIcon, PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
-	import { humanizeFormat, statusLabel } from '$lib/domain/status';
+	import { humanizeFormat, isVideoFormat, statusLabel } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
@@ -10,23 +10,37 @@
 	import RelatedRail from '$lib/features/watch/RelatedRail.svelte';
 	import RecsRail from '$lib/features/watch/RecsRail.svelte';
 	import EpisodePreview from '$lib/features/info/EpisodePreview.svelte';
+	import EpisodesNotice from '$lib/features/watch/EpisodesNotice.svelte';
+	import { invalidateAll } from '$app/navigation';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const anime = $derived(data.info.anime);
+	const anime = $derived(data.detail);
 	const description = $derived(stripHtml(anime.description));
+	// Relations are not anime-only; a MANGA row's id belongs to a different id
+	// space, so linking it to /watch would open something unrelated.
+	const relations = $derived(data.detail.relations.filter((r) => isVideoFormat(r.format)));
+
+	let retrying = $state(false);
+	async function retryEpisodes(): Promise<void> {
+		retrying = true;
+		try {
+			await invalidateAll();
+		} finally {
+			retrying = false;
+		}
+	}
 	const seasonLabel = $derived(
 		anime.season ? anime.season.charAt(0) + anime.season.slice(1).toLowerCase() : null
 	);
 	const seasonChip = $derived([seasonLabel, anime.seasonYear].filter(Boolean).join(' '));
-	const embedUrl = $derived(youtubeEmbedUrl(anime.trailerUrl));
+	const embedUrl = $derived(youtubeEmbedUrl(anime.trailer));
 
-	function youtubeEmbedUrl(url: string | null): string | null {
-		if (!url) return null;
-		const match = url.match(/[?&]v=([^&]+)/);
-		if (!match) return null;
-		return `https://www.youtube.com/embed/${match[1]}`;
+	// The contract carries the trailer as `{ id, site }` rather than a URL.
+	function youtubeEmbedUrl(trailer: { id: string; site: string } | null): string | null {
+		if (!trailer || trailer.site.toLowerCase() !== 'youtube') return null;
+		return `https://www.youtube.com/embed/${trailer.id}`;
 	}
 </script>
 
@@ -82,17 +96,17 @@
 					<StatusDot status={anime.status} />
 					{statusLabel(anime.status)}
 				</span>
-				{#if humanizeFormat(anime.type)}
-					<Chip>{humanizeFormat(anime.type)}</Chip>
+				{#if humanizeFormat(anime.format)}
+					<Chip>{humanizeFormat(anime.format)}</Chip>
 				{/if}
 				{#if seasonChip}
 					<Chip>{seasonChip}</Chip>
 				{/if}
-				{#if anime.episodesCount !== null}
-					<Chip>{anime.episodesCount} ep</Chip>
+				{#if anime.episodes !== null}
+					<Chip>{anime.episodes} ep</Chip>
 				{/if}
-				{#if anime.averageScore !== null}
-					<Chip mono>★ {anime.averageScore}</Chip>
+				{#if anime.meanScore !== null}
+					<Chip mono>★ {anime.meanScore}</Chip>
 				{/if}
 			</div>
 
@@ -137,10 +151,10 @@
 				class="flex flex-col gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-3"
 				style="border: var(--border-hairline);"
 			>
-				{#if humanizeFormat(anime.type)}
+				{#if humanizeFormat(anime.format)}
 					<div class="flex flex-col gap-0.5">
 						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Format</span>
-						<span class="text-[13px] text-[var(--color-text-primary)]">{humanizeFormat(anime.type)}</span>
+						<span class="text-[13px] text-[var(--color-text-primary)]">{humanizeFormat(anime.format)}</span>
 					</div>
 				{/if}
 				<div class="flex flex-col gap-0.5">
@@ -153,22 +167,16 @@
 						<span class="text-[13px] text-[var(--color-text-primary)]">{seasonChip}</span>
 					</div>
 				{/if}
-				{#if anime.episodesCount !== null}
+				{#if anime.episodes !== null}
 					<div class="flex flex-col gap-0.5">
 						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Episodes</span>
-						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.episodesCount}</span>
+						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.episodes}</span>
 					</div>
 				{/if}
-				{#if anime.durationMin !== null}
+				{#if anime.duration !== null}
 					<div class="flex flex-col gap-0.5">
 						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Duration</span>
-						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.durationMin} min</span>
-					</div>
-				{/if}
-				{#if anime.countryOfOrigin}
-					<div class="flex flex-col gap-0.5">
-						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Country</span>
-						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.countryOfOrigin}</span>
+						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.duration} min</span>
 					</div>
 				{/if}
 				{#if anime.studios.length}
@@ -177,25 +185,7 @@
 						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.studios.join(', ')}</span>
 					</div>
 				{/if}
-				{#if anime.source}
-					<div class="flex flex-col gap-0.5">
-						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Source</span>
-						<span class="text-[13px] text-[var(--color-text-primary)]">{anime.source}</span>
-					</div>
-				{/if}
-				{#if anime.officialSite}
-					<div class="flex flex-col gap-0.5">
-						<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Official site</span>
-						<a
-							href={anime.officialSite}
-							target="_blank"
-							rel="noreferrer"
-							class="text-[13px] text-[var(--color-accent)] hover:underline"
-						>
-							Visit site
-						</a>
-					</div>
-				{/if}
+
 			</div>
 
 			{#if embedUrl}
@@ -228,11 +218,24 @@
 				</div>
 			{/if}
 
-			<EpisodePreview episodes={data.info.episodes} animeId={anime.id} title={anime.title.romaji} />
+			{#if data.episodes.failed || data.episodes.provisional}
+				<EpisodesNotice
+					reason={data.episodes.failed ? 'failed' : 'provisional'}
+					{retrying}
+					onRetry={retryEpisodes}
+				/>
+			{:else}
+				<EpisodePreview
+					episodes={data.episodes.items}
+					animeId={anime.id}
+					title={anime.title.romaji}
+					coverFallback={anime.coverImage}
+				/>
+			{/if}
 
-			<RelatedRail seasons={data.info.seasons} currentId={anime.id} />
+			<RelatedRail {relations} currentId={anime.id} />
 
-			<RecsRail excludeId={anime.id} />
+			<RecsRail recommendations={data.detail.recommendations} excludeId={anime.id} />
 		</div>
 	</div>
 </div>

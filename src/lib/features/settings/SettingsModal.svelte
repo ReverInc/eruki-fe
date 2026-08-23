@@ -2,12 +2,8 @@
 	import { getPref, setPref } from '$lib/features/watch/prefs';
 	import { settingsOpen } from './settings-state.svelte';
 
-	let autoplay = $state(false);
-	let autoskip = $state(false);
-	let autonext = $state(false);
 	let spoilers = $state(false);
 	let category = $state('sub');
-	let quality = $state('auto');
 	let epview = $state('auto');
 
 	let panel: HTMLElement | undefined = $state();
@@ -17,32 +13,13 @@
 		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)]';
 
 	function loadPrefs(): void {
-		autoplay = getPref('pref:autoplay', 'on') !== 'off';
-		autoskip = getPref('pref:autoskip', 'off') === 'on';
-		autonext = getPref('pref:autonext', 'off') === 'on';
 		spoilers = getPref('pref:spoilers', 'on') === 'on';
 		category = getPref('pref:category', 'sub');
-		quality = getPref('pref:quality', 'auto');
 		epview = getPref('pref:epview', 'auto');
 	}
 
 	function close(): void {
 		settingsOpen.value = false;
-	}
-
-	function toggleAutoplay(): void {
-		autoplay = !autoplay;
-		setPref('pref:autoplay', autoplay ? 'on' : 'off');
-	}
-
-	function toggleAutoskip(): void {
-		autoskip = !autoskip;
-		setPref('pref:autoskip', autoskip ? 'on' : 'off');
-	}
-
-	function toggleAutonext(): void {
-		autonext = !autonext;
-		setPref('pref:autonext', autonext ? 'on' : 'off');
 	}
 
 	function toggleSpoilers(): void {
@@ -53,11 +30,6 @@
 	function handleCategory(event: Event): void {
 		category = (event.currentTarget as HTMLSelectElement).value;
 		setPref('pref:category', category);
-	}
-
-	function handleQuality(event: Event): void {
-		quality = (event.currentTarget as HTMLSelectElement).value;
-		setPref('pref:quality', quality);
 	}
 
 	function handleEpview(event: Event): void {
@@ -113,71 +85,11 @@
 		>
 			<h2 class="text-lg font-bold text-[var(--color-text-primary)]">Settings</h2>
 
-			<p class="mt-4 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Playback</p>
+			<!-- Autoplay, auto-skip and auto-next lived here until the embed migration;
+	     all three needed control of a video element that now belongs to the
+	     provider's iframe. -->
+	<p class="mt-4 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Playback</p>
 			<div class="mt-2 flex flex-col gap-3">
-				<div class="flex items-center justify-between gap-4">
-					<div class="flex flex-col">
-						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Autoplay</span>
-						<span class="text-xs text-[var(--color-text-muted)]">Start playback automatically when an episode loads</span>
-					</div>
-					<button
-						type="button"
-						role="switch"
-						aria-checked={autoplay}
-						aria-label="Autoplay"
-						onclick={toggleAutoplay}
-						class="relative h-6 w-11 shrink-0 rounded-full transition"
-						style={trackStyle(autoplay)}
-					>
-						<span
-							class="absolute top-0.5 h-5 w-5 rounded-full transition-all"
-							style={`${knobStyle(autoplay)} background: ${knobColor(autoplay)};`}
-						></span>
-					</button>
-				</div>
-
-				<div class="flex items-center justify-between gap-4">
-					<div class="flex flex-col">
-						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Auto skip intro and outro</span>
-						<span class="text-xs text-[var(--color-text-muted)]">Skip opening and ending segments without asking</span>
-					</div>
-					<button
-						type="button"
-						role="switch"
-						aria-checked={autoskip}
-						aria-label="Auto skip intro and outro"
-						onclick={toggleAutoskip}
-						class="relative h-6 w-11 shrink-0 rounded-full transition"
-						style={trackStyle(autoskip)}
-					>
-						<span
-							class="absolute top-0.5 h-5 w-5 rounded-full transition-all"
-							style={`${knobStyle(autoskip)} background: ${knobColor(autoskip)};`}
-						></span>
-					</button>
-				</div>
-
-				<div class="flex items-center justify-between gap-4">
-					<div class="flex flex-col">
-						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Auto next episode</span>
-						<span class="text-xs text-[var(--color-text-muted)]">Load the next episode automatically when one ends</span>
-					</div>
-					<button
-						type="button"
-						role="switch"
-						aria-checked={autonext}
-						aria-label="Auto next episode"
-						onclick={toggleAutonext}
-						class="relative h-6 w-11 shrink-0 rounded-full transition"
-						style={trackStyle(autonext)}
-					>
-						<span
-							class="absolute top-0.5 h-5 w-5 rounded-full transition-all"
-							style={`${knobStyle(autonext)} background: ${knobColor(autonext)};`}
-						></span>
-					</button>
-				</div>
-
 				<div class="flex items-center justify-between gap-4">
 					<div class="flex flex-col">
 						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Default audio</span>
@@ -189,18 +101,6 @@
 					</select>
 				</div>
 
-				<div class="flex items-center justify-between gap-4">
-					<div class="flex flex-col">
-						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Preferred quality</span>
-						<span class="text-xs text-[var(--color-text-muted)]">Video resolution used when available</span>
-					</div>
-					<select class={selectClass} style="border: var(--border-strong);" value={quality} onchange={handleQuality}>
-						<option value="auto">Auto</option>
-						<option value="1080p">1080p</option>
-						<option value="720p">720p</option>
-						<option value="480p">480p</option>
-					</select>
-				</div>
 			</div>
 
 			<p class="mt-5 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">App</p>

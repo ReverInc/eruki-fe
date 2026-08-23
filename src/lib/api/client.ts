@@ -1,21 +1,67 @@
 import { env } from '$env/dynamic/public';
 import { z, type ZodType } from 'zod';
 
+/**
+ * Backend errors are `{ error: { code, message } }` with a SCREAMING_SNAKE
+ * `code` that is the stable, machine-readable part. better-auth's own routes
+ * (`/api/auth/*`) do NOT use that envelope, so `code` is null for those and
+ * callers must read `body` directly.
+ */
+export type ApiErrorCode =
+	| 'BAD_REQUEST'
+	| 'UNAUTHORIZED'
+	| 'NOT_FOUND'
+	| 'RATE_LIMITED'
+	| 'INTERNAL'
+	| 'UPSTREAM_ERROR';
+
 export class ApiError extends Error {
 	readonly status: number;
 	readonly body: unknown;
+	readonly code: string | null;
 
 	constructor(status: number, body: unknown) {
 		super(`API error ${status}`);
 		this.name = 'ApiError';
 		this.status = status;
 		this.body = body;
+		this.code = readErrorCode(body);
 	}
+}
+
+function readErrorCode(body: unknown): string | null {
+	if (typeof body !== 'object' || body === null) return null;
+	const error = (body as { error?: unknown }).error;
+	if (typeof error !== 'object' || error === null) return null;
+	const code = (error as { code?: unknown }).code;
+	return typeof code === 'string' ? code : null;
+}
+
+/**
+ * Human-readable message from either dialect: the envelope's
+ * `error.message`, or a top-level `message` as better-auth sends.
+ */
+export function errorMessage(body: unknown, fallback: string): string {
+	if (typeof body !== 'object' || body === null) return fallback;
+	const error = (body as { error?: unknown }).error;
+	if (typeof error === 'object' && error !== null) {
+		const message = (error as { message?: unknown }).message;
+		if (typeof message === 'string' && message.length > 0) return message;
+	}
+	const top = (body as { message?: unknown }).message;
+	if (typeof top === 'string' && top.length > 0) return top;
+	return fallback;
 }
 
 export interface Ctx {
 	fetch: typeof globalThis.fetch;
 	base?: string;
+}
+
+export interface RequestOpts {
+	/** Send the session cookie. Required on /api/auth/* and every /api/user/* route. */
+	auth?: boolean;
+	init?: RequestInit;
 }
 
 function resolveBase(ctx: Ctx): string {
@@ -31,14 +77,19 @@ async function readErrorBody(res: Response): Promise<unknown> {
 	}
 }
 
+function withCredentials(init: RequestInit | undefined, auth: boolean | undefined): RequestInit | undefined {
+	if (!auth) return init;
+	return { ...init, credentials: 'include' };
+}
+
 export async function apiGet<S extends ZodType>(
 	ctx: Ctx,
 	path: string,
 	schema: S,
-	init?: RequestInit
+	opts?: RequestOpts
 ): Promise<z.infer<S>> {
 	const base = resolveBase(ctx);
-	const res = await ctx.fetch(`${base}${path}`, init);
+	const res = await ctx.fetch(`${base}${path}`, withCredentials(opts?.init, opts?.auth));
 	if (!res.ok) {
 		throw new ApiError(res.status, await readErrorBody(res));
 	}
@@ -64,11 +115,4 @@ export async function apiSend<S extends ZodType>(
 	}
 	const json = await res.json();
 	return schema.parse(json);
-}
-
-export function proxyUrl(url: string, base?: string): string {
-	if (!url) return '';
-	if (url.includes('/api/subtitle/')) return url;
-	const resolvedBase = base ?? env.PUBLIC_API_BASE ?? 'http://localhost:3000';
-	return `${resolvedBase}/api/proxy?url=${encodeURIComponent(url)}`;
 }

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { EyeIcon, EyeSlashIcon, GridFourIcon, MagnifyingGlassIcon, RowsIcon } from 'phosphor-svelte';
-	import { autoView, episodeRanges, rangeForEpisode, type EpView } from '$lib/domain/episodes';
+	import { airedDate, autoView, episodeRanges, rangeForEpisode, type EpView } from '$lib/domain/episodes';
 	import { getPref, setPref } from './prefs';
 	import Chip from '$lib/ui/Chip.svelte';
-	import type { EpisodeItem } from '$lib/api/schemas/anime';
+	import type { Episode } from '$lib/api/schemas/anime';
 
 	let {
 		episodes,
@@ -13,7 +13,7 @@
 		coverFallback,
 		onselect
 	}: {
-		episodes: EpisodeItem[];
+		episodes: Episode[];
 		current: number;
 		watchedUpTo: { episodeNumber: number; completed: boolean } | null;
 		coverFallback: string | null;
@@ -29,7 +29,6 @@
 	);
 
 	let selectedRangeStart: number | null = $state(null);
-	let failedThumbs: Set<number> = $state(new Set());
 	let listEl: HTMLDivElement | undefined = $state();
 
 	const maxEp = $derived(episodes.length ? Math.max(...episodes.map((e) => e.number)) : 0);
@@ -49,7 +48,7 @@
 			}
 			if (query) {
 				const q = query.toLowerCase();
-				if (!String(ep.number).includes(q) && !ep.title.toLowerCase().includes(q)) return false;
+				if (!String(ep.number).includes(q) && !(ep.title ?? '').toLowerCase().includes(q)) return false;
 			}
 			return true;
 		})
@@ -63,15 +62,6 @@
 	function toggleView(): void {
 		view = view === 'rows' ? 'grid' : 'rows';
 		setPref('pref:epview', view);
-	}
-
-	function handleThumbError(ep: number): void {
-		failedThumbs = new Set(failedThumbs).add(ep);
-	}
-
-	function thumbSrc(ep: EpisodeItem): string | null {
-		if (ep.thumbnail && !failedThumbs.has(ep.number)) return ep.thumbnail;
-		return coverFallback;
 	}
 
 	function isWatched(ep: number): boolean {
@@ -194,16 +184,15 @@
 						onclick={() => onselect(ep.number)}
 					>
 						<div class="relative h-10 w-16 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]">
-							{#if thumbSrc(ep)}
+							{#if coverFallback}
 								<img
-									src={thumbSrc(ep)}
+									src={coverFallback}
 									alt=""
 									aria-hidden="true"
 									loading="lazy"
 									referrerpolicy="no-referrer"
 									class="h-full w-full object-cover"
 									class:blur-sm={blurred}
-									onerror={() => handleThumbError(ep.number)}
 								/>
 							{/if}
 						</div>
@@ -223,8 +212,8 @@
 							>
 								{ep.title || `Episode ${ep.number}`}
 							</span>
-							{#if ep.airdate}
-								<span class="text-[11px] text-[var(--color-text-muted)]">{ep.airdate}</span>
+							{#if airedDate(ep.aired)}
+								<span class="text-[11px] text-[var(--color-text-muted)]">{airedDate(ep.aired)}</span>
 							{/if}
 						</div>
 					</button>

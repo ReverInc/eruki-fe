@@ -3,16 +3,16 @@
 	import { humanizeFormat } from '$lib/domain/status';
 	import Chip from './Chip.svelte';
 	import StatusDot from './StatusDot.svelte';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
+	import type { Anime } from '$lib/api/schemas/anime';
 
-	let { anime, to = 'watch' }: { anime: TrendingAnime; to?: 'watch' | 'info' } = $props();
+	let { anime, to = 'watch' }: { anime: Anime; to?: 'watch' | 'info' } = $props();
 
 	let backdropSrc = $derived(anime.bannerImage ?? anime.coverImage);
 	let isCoverFallback = $derived(!anime.bannerImage && !!anime.coverImage);
 </script>
 
 <a
-	href="/{to}/{anime.id}/{slugify(anime.title)}"
+	href="/{to}/{anime.id}/{slugify(anime.title.romaji)}"
 	class="relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-2 transition hover:bg-[var(--color-bg-elevated)]"
 	style="border: var(--border-hairline);"
 >
@@ -34,7 +34,7 @@
 		{#if anime.coverImage}
 			<img
 				src={anime.coverImage}
-				alt={anime.title}
+				alt={anime.title.romaji}
 				loading="lazy"
 				referrerpolicy="no-referrer"
 				class="h-full w-full object-cover"
@@ -45,18 +45,18 @@
 		<div class="flex items-center gap-1.5">
 			<StatusDot status={anime.status} />
 			<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
-				{anime.title}
+				{anime.title.romaji}
 			</span>
 		</div>
 		<div class="flex flex-wrap gap-1">
-			{#if humanizeFormat(anime.type)}
-				<Chip>{humanizeFormat(anime.type)}</Chip>
+			{#if humanizeFormat(anime.format)}
+				<Chip>{humanizeFormat(anime.format)}</Chip>
 			{/if}
 			{#if anime.episodes !== null}
 				<Chip>{anime.episodes} ep</Chip>
 			{/if}
-			{#if anime.score !== null}
-				<Chip mono>★ {anime.score}</Chip>
+			{#if anime.meanScore !== null}
+				<Chip mono>★ {anime.meanScore}</Chip>
 			{/if}
 		</div>
 	</div>
