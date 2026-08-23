@@ -25,8 +25,12 @@
 	const animeId = $derived(data.detail.id);
 	const episodes = $derived(data.episodes.items);
 	const episodeNumbers = $derived(episodes.map((e) => e.number));
-	// A relation can be a manga, whose id belongs to a different id space.
+	// A relation can be a manga, whose id belongs to a different id space. With
+	// the backend enforcing TV-only this can now filter down to nothing at all,
+	// so both rails are guarded at the wrapper: an empty wrapper is still a flex
+	// item, and the column's gap would apply on both sides of it.
 	const relations = $derived(data.detail.relations.filter((r) => isVideoFormat(r.format)));
+	const recommendations = $derived(data.detail.recommendations.filter((r) => r.id !== animeId));
 
 	// `ep` is driven entirely by the URL so that prev/next/panel navigation via
 	// `goto` reruns this derivation without remounting the route component.
@@ -216,12 +220,16 @@
 			<NextEpCountdown next={data.detail.nextAiringEpisode} />
 		</div>
 
-		<div class="order-7">
-			<RelatedRail {relations} currentId={animeId} />
-		</div>
+		{#if relations.length > 0}
+			<div class="order-7">
+				<RelatedRail {relations} currentId={animeId} />
+			</div>
+		{/if}
 
-		<div class="order-8">
-			<RecsRail recommendations={data.detail.recommendations} excludeId={animeId} />
-		</div>
+		{#if recommendations.length > 0}
+			<div class="order-8">
+				<RecsRail {recommendations} />
+			</div>
+		{/if}
 	</div>
 </div>

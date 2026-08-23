@@ -5,14 +5,13 @@
 
 	// Real per-anime recommendations now arrive with the detail payload; this
 	// used to be faked by re-fetching trending and dropping the current id.
-	let {
-		recommendations,
-		excludeId
-	}: { recommendations: Recommendation[]; excludeId: number } = $props();
+	// The caller filters out the current anime, so its guard and this render
+	// cannot disagree about whether there is anything to show.
+	let { recommendations }: { recommendations: Recommendation[] } = $props();
 
 	let visible = $state(6);
 
-	const items = $derived(recommendations.filter((item) => item.id !== excludeId));
+	const items = $derived(recommendations);
 </script>
 
 {#if items.length > 0}
