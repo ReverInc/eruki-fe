@@ -1,20 +1,22 @@
 <script lang="ts">
-	import { humanizeFormat } from '$lib/domain/status';
+	import { humanizeFormat, humanizeRelation } from '$lib/domain/status';
 	import { slugify } from '$lib/domain/slug';
-	import type { RelatedAnime } from '$lib/api/schemas/anime';
+	import type { Relation } from '$lib/api/schemas/anime';
 
-	let { seasons, currentId }: { seasons: RelatedAnime[]; currentId: number } = $props();
+	// Callers filter to playable formats before passing these in - a relation can
+	// be a manga, whose id belongs to a different id space.
+	let { relations, currentId }: { relations: Relation[]; currentId: number } = $props();
 </script>
 
-{#if seasons.length > 1}
+{#if relations.length > 0}
 	<div
 		class="flex flex-col gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-3"
 		style="border: var(--border-hairline);"
 	>
 		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">Related</h3>
 		<div class="flex flex-col gap-2">
-			{#each seasons as item (item.id)}
-				{@const meta = [humanizeFormat(item.format), item.seasonYear].filter(Boolean).join(' · ')}
+			{#each relations as item (item.id)}
+				{@const meta = [humanizeRelation(item.relationType), humanizeFormat(item.format)].filter(Boolean).join(' · ')}
 				{#if item.id === currentId}
 					<div class="flex items-center gap-2 rounded-[var(--radius-sm)] p-1">
 						<div

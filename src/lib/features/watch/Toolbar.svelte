@@ -1,49 +1,23 @@
 <script lang="ts">
-	import { CaretLeftIcon, CaretRightIcon, FilmStripIcon, KeyboardIcon } from 'phosphor-svelte';
-	import { getPref, setPref } from './prefs';
+	import { CaretLeftIcon, CaretRightIcon, KeyboardIcon } from 'phosphor-svelte';
 
+	/**
+	 * Autoplay, auto-skip and auto-next are gone: all three needed control over
+	 * a `<video>` element that now lives inside the provider's iframe, on their
+	 * origin. Leaving inert toggles on screen would claim a capability that
+	 * cannot exist under the embed model.
+	 */
 	let {
 		prevEp,
 		nextEp,
-		onNavigate,
-		onToggle,
-		onTheater
+		onNavigate
 	}: {
 		prevEp: number | null;
 		nextEp: number | null;
 		onNavigate: (ep: number) => void;
-		onToggle: (key: 'autoplay' | 'autoskip' | 'autonext', on: boolean) => void;
-		onTheater: () => void;
 	} = $props();
 
-	let autoplay = $state(getPref('pref:autoplay', 'on') !== 'off');
-	let autoskip = $state(getPref('pref:autoskip', 'off') === 'on');
-	let autonext = $state(getPref('pref:autonext', 'off') === 'on');
 	let shortcutsOpen = $state(false);
-
-	$effect(() => onToggle('autoplay', autoplay));
-	$effect(() => onToggle('autoskip', autoskip));
-	$effect(() => onToggle('autonext', autonext));
-
-	function toggle(key: 'autoplay' | 'autoskip' | 'autonext'): void {
-		if (key === 'autoplay') {
-			autoplay = !autoplay;
-			setPref('pref:autoplay', autoplay ? 'on' : 'off');
-		} else if (key === 'autoskip') {
-			autoskip = !autoskip;
-			setPref('pref:autoskip', autoskip ? 'on' : 'off');
-		} else {
-			autonext = !autonext;
-			setPref('pref:autonext', autonext ? 'on' : 'off');
-		}
-	}
-
-	function chipClass(on: boolean): string {
-		const base = 'rounded-[var(--radius-sm)] px-2.5 py-1 text-xs font-semibold transition';
-		return on
-			? `${base} bg-[var(--color-accent-10)] text-[var(--color-accent)]`
-			: `${base} bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)]`;
-	}
 
 	function handleKeydown(event: KeyboardEvent): void {
 		if (shortcutsOpen && event.key === 'Escape') shortcutsOpen = false;
@@ -53,16 +27,6 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="flex flex-wrap items-center gap-2">
-	<button type="button" class={chipClass(autoplay)} aria-pressed={autoplay} onclick={() => toggle('autoplay')}>
-		Autoplay
-	</button>
-	<button type="button" class={chipClass(autoskip)} aria-pressed={autoskip} onclick={() => toggle('autoskip')}>
-		Auto skip
-	</button>
-	<button type="button" class={chipClass(autonext)} aria-pressed={autonext} onclick={() => toggle('autonext')}>
-		Auto next
-	</button>
-
 	<div class="relative">
 		<button
 			type="button"
@@ -85,26 +49,17 @@
 				style="border: var(--border-hairline);"
 			>
 				<ul class="flex flex-col gap-1.5">
-					<li>Space &middot; play / pause</li>
-					<li>&larr; / &rarr; &middot; 5s</li>
-					<li>Shift + &larr; / &rarr; &middot; 30s</li>
-					<li>&uarr; / &darr; &middot; volume</li>
-					<li>M &middot; mute</li>
+					<!-- Only the two that act on our own container survive; the rest
+					     belonged to a video element we no longer own. -->
 					<li>F &middot; fullscreen</li>
 					<li>T &middot; theater</li>
+					<li class="pt-1 text-[var(--color-text-muted)]">
+						Playback controls belong to the selected server.
+					</li>
 				</ul>
 			</div>
 		{/if}
 	</div>
-
-	<button
-		type="button"
-		class="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]"
-		onclick={onTheater}
-	>
-		<FilmStripIcon size={14} />
-		Theater
-	</button>
 
 	<div class="ml-auto flex items-center gap-2">
 		<button

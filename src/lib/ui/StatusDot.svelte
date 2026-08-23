@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { statusKey, statusLabel } from '$lib/domain/status';
 
-	let { status }: { status: string } = $props();
+	let { status }: { status: string | null } = $props();
 </script>
 
 <span

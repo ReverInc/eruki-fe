@@ -1,20 +1,32 @@
 import type { PageServerLoad } from './$types';
-import { getTrending, searchAnime } from '$lib/api/endpoints/anime';
-import type { TrendingAnime } from '$lib/api/schemas/anime';
+import {
+	getSeasonal,
+	getTrending,
+	searchAnime,
+	SEARCH_FORMATS,
+	type SearchFormat,
+	type SearchSort
+} from '$lib/api/endpoints/anime';
+import type { Anime } from '$lib/api/schemas/anime';
 import { SEASONS, type Season } from '$lib/domain/season';
 
-const SORTS = ['POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const;
-export type SearchSort = (typeof SORTS)[number];
+/**
+ * Which filters survive depends on the route that can serve them:
+ *
+ * - `q` present  -> `/api/anime/search`, which supports `sort`, `format` and
+ *   `genre`, and rejects anything outside its enums with a 400.
+ * - `q` empty    -> `/api/anime/seasonal` when both season and year are set,
+ *   otherwise plain `/api/anime/trending`. Neither takes a sort or a format.
+ *
+ * `status` has no equivalent on any of the three, so it is gone rather than
+ * sent and silently discarded.
+ */
 
-const FORMATS = ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL', 'TV_SHORT', 'MUSIC'] as const;
-export type SearchFormat = (typeof FORMATS)[number];
-
-const STATUSES = ['RELEASING', 'FINISHED', 'NOT_YET_RELEASED'] as const;
-export type SearchStatus = (typeof STATUSES)[number];
-
+const SORTS = ['POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const satisfies readonly SearchSort[];
+export type { SearchSort, SearchFormat };
 export type SearchSeason = Season;
 
-const EMPTY: TrendingAnime[] = [];
+const EMPTY: Anime[] = [];
 
 export const load: PageServerLoad = async ({ url, fetch }) => {
 	const q = (url.searchParams.get('q') ?? '').trim();
@@ -25,13 +37,10 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		: 'POPULARITY_DESC';
 
 	const formatParam = url.searchParams.get('format');
-	const format: SearchFormat | undefined = (FORMATS as readonly string[]).includes(formatParam ?? '')
+	const format: SearchFormat | undefined = (SEARCH_FORMATS as readonly string[]).includes(
+		formatParam ?? ''
+	)
 		? (formatParam as SearchFormat)
-		: undefined;
-
-	const statusParam = url.searchParams.get('status');
-	const status: SearchStatus | undefined = (STATUSES as readonly string[]).includes(statusParam ?? '')
-		? (statusParam as SearchStatus)
 		: undefined;
 
 	const seasonParam = url.searchParams.get('season');
@@ -53,31 +62,26 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 	const ctx = { fetch };
 
 	try {
-		const res =
-			mode === 'search'
-				? await searchAnime(ctx, q, page)
-				: await getTrending(ctx, {
-						sort,
-						format,
-						status,
-						season,
-						seasonYear: year,
-						page,
-						perPage: 24
-					});
+		let res;
+		if (mode === 'search') {
+			res = await searchAnime(ctx, { q, page, perPage: 24, format, sort });
+		} else if (season !== undefined && year !== undefined) {
+			res = await getSeasonal(ctx, { season, year, page, perPage: 24 });
+		} else {
+			res = await getTrending(ctx, { page, perPage: 24 });
+		}
 		return {
 			q,
 			sort,
 			format,
-			status,
 			season,
 			year,
 			page,
 			items: res.items,
-			hasMore: res.hasMore,
+			hasNextPage: res.pageInfo.hasNextPage,
 			mode
 		};
 	} catch {
-		return { q, sort, format, status, season, year, page, items: EMPTY, hasMore: false, mode };
+		return { q, sort, format, season, year, page, items: EMPTY, hasNextPage: false, mode };
 	}
 };

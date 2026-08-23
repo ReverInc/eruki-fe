@@ -20,13 +20,13 @@
 		try {
 			const ctx = { fetch: window.fetch };
 			const page = 1 + Math.floor(Math.random() * 5);
-			const res = await getTrending(ctx, { sort: 'POPULARITY_DESC', page, perPage: 20 });
+			const res = await getTrending(ctx, { page, perPage: 20 });
 			if (res.items.length === 0) {
 				addToast('Random pick failed, try again', 'error');
 				return;
 			}
 			const pick = res.items[Math.floor(Math.random() * res.items.length)];
-			goto(`/watch/${pick.id}/${slugify(pick.title)}`);
+			goto(`/watch/${pick.id}/${slugify(pick.title.romaji)}`);
 		} catch {
 			addToast('Random pick failed, try again', 'error');
 		} finally {

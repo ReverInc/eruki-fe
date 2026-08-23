@@ -61,13 +61,13 @@
 		{#if dayItems.length === 0}
 			<p class="py-4 text-center text-sm text-[var(--color-text-muted)]">Nothing scheduled.</p>
 		{:else}
-			{#each dayItems as item (item.id)}
+			{#each dayItems as item (`${item.anime.id}-${item.episode}`)}
 				<a
-					href="/watch/{item.animeId}/{slugify(item.title)}?ep={item.episode}"
+					href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
 					class="flex items-center gap-2 rounded-[var(--radius-sm)] px-1 py-1 transition hover:bg-[var(--color-bg-elevated)]"
 				>
 					<span class="font-mono text-xs text-[var(--color-text-muted)]">{timeLabel(item.airingAt)}</span>
-					<span class="line-clamp-1 flex-1 text-sm text-[var(--color-text-primary)]">{item.title}</span>
+					<span class="line-clamp-1 flex-1 text-sm text-[var(--color-text-primary)]">{item.anime.title.romaji}</span>
 					<Chip mono>EP {item.episode}</Chip>
 				</a>
 			{/each}

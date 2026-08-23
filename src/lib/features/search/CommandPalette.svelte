@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
 	import { searchAnime } from '$lib/api/endpoints/anime';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
+	import type { Anime } from '$lib/api/schemas/anime';
 	import { humanizeFormat } from '$lib/domain/status';
 	import { slugify } from '$lib/domain/slug';
 	import { MagnifyingGlassIcon } from 'phosphor-svelte';
@@ -9,7 +9,7 @@
 
 	let query = $state('');
 	let open = $state(false);
-	let results: TrendingAnime[] = $state([]);
+	let results: Anime[] = $state([]);
 	let activeIndex = $state(-1);
 
 	let rootEl: HTMLDivElement | undefined = $state();
@@ -44,7 +44,7 @@
 		const token = ++searchToken;
 		try {
 			const ctx = { fetch: window.fetch };
-			const res = await searchAnime(ctx, trimmed, 1);
+			const res = await searchAnime(ctx, { q: trimmed, page: 1 });
 			if (token !== searchToken) return;
 			results = res.items.slice(0, 6);
 			open = true;
@@ -68,16 +68,16 @@
 		debounceTimer = setTimeout(() => runSearch(trimmed), 250);
 	}
 
-	function selectResult(anime: TrendingAnime): void {
+	function selectResult(anime: Anime): void {
 		open = false;
-		goto(`/watch/${anime.id}/${slugify(anime.title)}`);
+		goto(`/watch/${anime.id}/${slugify(anime.title.romaji)}`);
 	}
 
 	function commit(): void {
 		const active = activeIndex >= 0 ? results[activeIndex] : undefined;
 		open = false;
 		if (active) {
-			goto(`/watch/${active.id}/${slugify(active.title)}`);
+			goto(`/watch/${active.id}/${slugify(active.title.romaji)}`);
 		} else {
 			goto('/search?q=' + encodeURIComponent(query));
 		}
@@ -150,21 +150,21 @@
 						>
 							<img
 								src={anime.coverImage ?? ''}
-								alt={anime.title}
+								alt={anime.title.romaji}
 								loading="lazy"
 								referrerpolicy="no-referrer"
 								class="h-11 w-8 shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] object-cover"
 							/>
-							<span class="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{anime.title}</span>
+							<span class="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{anime.title.romaji}</span>
 							<span class="flex shrink-0 items-center gap-1">
-								{#if humanizeFormat(anime.type)}
-									<Chip>{humanizeFormat(anime.type)}</Chip>
+								{#if humanizeFormat(anime.format)}
+									<Chip>{humanizeFormat(anime.format)}</Chip>
 								{/if}
 								{#if anime.episodes != null}
 									<Chip mono>{anime.episodes} ep</Chip>
 								{/if}
-								{#if anime.score != null}
-									<Chip mono>★ {anime.score}</Chip>
+								{#if anime.meanScore != null}
+									<Chip mono>★ {anime.meanScore}</Chip>
 								{/if}
 							</span>
 						</li>

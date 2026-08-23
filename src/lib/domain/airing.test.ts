@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayWindow, formatAbsolute, formatCountdown, groupByHour } from './airing';
+import { dayWindow, formatAbsolute, formatCountdown, groupByHour, latestWindow, newestFirst } from './airing';
 
 const local = (h: number, min = 0) => Math.floor(new Date(2026, 6, 10, h, min).getTime() / 1000);
 
@@ -36,4 +36,46 @@ describe('dayWindow', () => {
     expect(from).toBe(Math.floor(new Date(2026, 6, 10, 0, 0, 0).getTime() / 1000));
     expect(to).toBe(Math.floor(new Date(2026, 6, 11, 0, 0, 0).getTime() / 1000));
   });
+});
+
+describe('latestWindow', () => {
+	it('ends at the current hour and reaches back the requested days', () => {
+		const now = new Date('2026-08-22T14:37:12Z');
+		const { from, to } = latestWindow(now, 7);
+		expect(to).toBe(Math.floor(new Date('2026-08-22T14:00:00Z').getTime() / 1000));
+		expect(to - from).toBe(7 * 86400);
+	});
+
+	it('is hour-aligned so the API cache key is stable within the hour', () => {
+		const a = latestWindow(new Date('2026-08-22T14:00:01Z'), 7);
+		const b = latestWindow(new Date('2026-08-22T14:59:59Z'), 7);
+		expect(a).toEqual(b);
+	});
+
+	it('widens to the fallback window without moving the end', () => {
+		const now = new Date('2026-08-22T14:37:12Z');
+		expect(latestWindow(now, 14).to).toBe(latestWindow(now, 7).to);
+		expect(latestWindow(now, 14).to - latestWindow(now, 14).from).toBe(14 * 86400);
+	});
+});
+
+describe('newestFirst', () => {
+	const items = [
+		{ airingAt: 300, id: 'c' },
+		{ airingAt: 100, id: 'a' },
+		{ airingAt: 200, id: 'b' }
+	];
+
+	it('sorts descending and slices to the limit', () => {
+		expect(newestFirst(items, 2).map((i) => i.id)).toEqual(['c', 'b']);
+	});
+
+	it('returns everything when the limit exceeds the input', () => {
+		expect(newestFirst(items, 10)).toHaveLength(3);
+	});
+
+	it('does not mutate the input', () => {
+		newestFirst(items, 2);
+		expect(items.map((i) => i.id)).toEqual(['c', 'a', 'b']);
+	});
 });

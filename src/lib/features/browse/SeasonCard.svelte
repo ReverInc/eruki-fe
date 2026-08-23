@@ -5,11 +5,11 @@
 	import { humanizeFormat, statusLabel } from '$lib/domain/status';
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
+	import type { Anime } from '$lib/api/schemas/anime';
 
-	let { anime }: { anime: TrendingAnime } = $props();
+	let { anime }: { anime: Anime } = $props();
 
-	const slug = $derived(slugify(anime.title));
+	const slug = $derived(slugify(anime.title.romaji));
 	const description = $derived(stripHtml(anime.description));
 	const genres = $derived(anime.genres.slice(0, 3));
 </script>
@@ -25,7 +25,7 @@
 		{#if anime.coverImage}
 			<img
 				src={anime.coverImage}
-				alt={anime.title}
+				alt={anime.title.romaji}
 				loading="lazy"
 				referrerpolicy="no-referrer"
 				class="h-full w-full object-cover transition duration-[var(--transition-fast)] group-hover:brightness-[0.55]"
@@ -42,10 +42,10 @@
 			href="/info/{anime.id}/{slug}"
 			class="line-clamp-1 text-[15px] font-bold text-[var(--color-text-primary)] transition hover:text-[var(--color-accent)]"
 		>
-			{anime.title}
+			{anime.title.romaji}
 		</a>
-		{#if anime.titleNative}
-			<span class="line-clamp-1 text-xs text-[var(--color-text-muted)]">{anime.titleNative}</span>
+		{#if anime.title.native}
+			<span class="line-clamp-1 text-xs text-[var(--color-text-muted)]">{anime.title.native}</span>
 		{/if}
 		{#if description}
 			<p class="line-clamp-3 text-[13px] text-[var(--color-text-secondary)]">{description}</p>
@@ -55,14 +55,14 @@
 				<StatusDot status={anime.status} />
 				<span class="text-[11px] text-[var(--color-text-secondary)]">{statusLabel(anime.status)}</span>
 			</div>
-			{#if humanizeFormat(anime.type)}
-				<Chip>{humanizeFormat(anime.type)}</Chip>
+			{#if humanizeFormat(anime.format)}
+				<Chip>{humanizeFormat(anime.format)}</Chip>
 			{/if}
 			{#if anime.episodes !== null}
 				<Chip>{anime.episodes} ep</Chip>
 			{/if}
-			{#if anime.score !== null}
-				<Chip mono>★ {anime.score}</Chip>
+			{#if anime.meanScore !== null}
+				<Chip mono>★ {anime.meanScore}</Chip>
 			{/if}
 		</div>
 		{#if genres.length > 0}

@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { slugify } from '$lib/domain/slug';
 	import Chip from '$lib/ui/Chip.svelte';
-	import type { EpisodeItem } from '$lib/api/schemas/anime';
+	import type { Episode } from '$lib/api/schemas/anime';
 
-	let { episodes, animeId, title }: { episodes: EpisodeItem[]; animeId: number; title: string } =
+	// The contract carries no per-episode thumbnail, so every tile falls back to
+	// the series cover rather than showing an empty box.
+	let {
+		episodes,
+		animeId,
+		title,
+		coverFallback
+	}: { episodes: Episode[]; animeId: number; title: string; coverFallback: string | null } =
 		$props();
 
 	const slug = $derived(slugify(title));
@@ -28,9 +35,9 @@
 					<div
 						class="relative aspect-video w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]"
 					>
-						{#if ep.thumbnail}
+						{#if coverFallback}
 							<img
-								src={ep.thumbnail}
+								src={coverFallback}
 								alt=""
 								aria-hidden="true"
 								loading="lazy"

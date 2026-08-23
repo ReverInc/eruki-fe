@@ -3,14 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { getFavorites } from '$lib/api/endpoints/user';
 	import type { FavoriteItem } from '$lib/api/schemas/user';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
 	import { checkSession, openAuthModal, session, signOutUser } from '$lib/features/auth/session.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PosterCard from '$lib/ui/PosterCard.svelte';
 	import { addToast } from '$lib/ui/toasts.svelte';
 
 	let ready = $state(false);
-	let favorites: TrendingAnime[] = $state([]);
+	let favorites: FavoriteItem[] = $state([]);
 	let favoritesLoading = $state(false);
 
 	let avatarInitial = $derived(
@@ -25,30 +24,12 @@
 		}
 	});
 
-	function mapFavorite(item: FavoriteItem): TrendingAnime {
-		return {
-			id: item.animeId,
-			title: item.anime?.title.romaji ?? 'Unknown',
-			titleNative: null,
-			coverImage: item.anime?.coverImage ?? null,
-			bannerImage: null,
-			type: 'TV',
-			status: '',
-			score: null,
-			episodes: null,
-			duration: null,
-			description: null,
-			genres: [],
-			studios: []
-		};
-	}
-
 	async function loadFavorites(): Promise<void> {
 		favoritesLoading = true;
 		try {
 			const ctx = { fetch: window.fetch };
-			const items = await getFavorites(ctx);
-			favorites = items.map(mapFavorite);
+			const res = await getFavorites(ctx);
+			favorites = res.items;
 		} catch {
 			favorites = [];
 		} finally {
@@ -112,8 +93,21 @@
 					<EmptyState message="No favorites yet" actionHref="/trending" actionLabel="Browse trending" />
 				{:else}
 					<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-						{#each favorites as anime (anime.id)}
-							<PosterCard {anime} />
+						{#each favorites as item (item.animeId)}
+							{#if item.anime}
+								<PosterCard anime={item.anime} />
+							{:else}
+								<!-- Ids are never validated on write, so an unresolvable one comes
+								     back hydrated as null. Showing the row is more honest than
+								     dropping it silently. -->
+								<div
+									class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] p-2 text-center"
+									style="border: var(--border-hairline);"
+								>
+									<span class="text-[11px] text-[var(--color-text-muted)]">Unavailable</span>
+									<span class="font-mono text-[11px] text-[var(--color-text-muted)]">#{item.animeId}</span>
+								</div>
+							{/if}
 						{/each}
 					</div>
 				{/if}

@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
-	import { ApiError } from '$lib/api/client';
-	import { getAuthProviders, signIn, signUp } from '$lib/api/endpoints/auth';
+	import { ApiError, errorMessage as readErrorMessage } from '$lib/api/client';
+	import { signIn, signUp } from '$lib/api/endpoints/auth';
 	import { addToast } from '$lib/ui/toasts.svelte';
 	import { authModalOpen, checkSession } from './session.svelte';
 
 	type Tab = 'signin' | 'signup';
-	type Providers = { google: boolean; discord: boolean };
 
 	let tab: Tab = $state('signin');
 	let email = $state('');
@@ -14,7 +12,6 @@
 	let name = $state('');
 	let submitting = $state(false);
 	let errorMessage: string | null = $state(null);
-	let providers: Providers | null = $state(null);
 
 	let panel: HTMLElement | undefined = $state();
 	let previouslyFocused: HTMLElement | null = null;
@@ -42,15 +39,6 @@
 		name = '';
 	}
 
-	async function loadProviders(): Promise<void> {
-		try {
-			const ctx = { fetch: window.fetch };
-			providers = await getAuthProviders(ctx);
-		} catch {
-			providers = { google: false, discord: false };
-		}
-	}
-
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		if (submitting) return;
@@ -68,20 +56,20 @@
 			addToast(tab === 'signin' ? 'Welcome back' : 'Account created', 'success');
 		} catch (err) {
 			if (err instanceof ApiError) {
-				const body = err.body as { message?: string } | null;
-				errorMessage = body?.message ?? 'Something went wrong';
+				// Two dialects reach here. better-auth answers its own flat
+				// `{ message, code }` (verified live: 401 INVALID_EMAIL_OR_PASSWORD,
+				// 400 PASSWORD_TOO_SHORT), while the shared /api/* middleware in
+				// front of it answers the `{ error: { code, message } }` envelope -
+				// a 429 RATE_LIMITED on a sign-in attempt takes that path. Reading
+				// only the top-level `message` reduced every enveloped failure to
+				// "Something went wrong".
+				errorMessage = readErrorMessage(err.body, 'Something went wrong');
 			} else {
 				addToast('Network error, try again', 'error');
 			}
 		} finally {
 			submitting = false;
 		}
-	}
-
-	function handleOAuth(provider: 'google' | 'discord'): void {
-		const base = env.PUBLIC_API_BASE ?? 'http://localhost:3000';
-		const callbackURL = encodeURIComponent(window.location.origin);
-		window.location.href = `${base}/api/auth/sign-in/social?provider=${provider}&callbackURL=${callbackURL}`;
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
@@ -94,9 +82,6 @@
 		if (authModalOpen.value) {
 			previouslyFocused = document.activeElement as HTMLElement | null;
 			panel?.focus();
-			if (providers === null) {
-				void loadProviders();
-			}
 		} else {
 			previouslyFocused?.focus();
 		}
@@ -185,32 +170,6 @@
 					{submitting ? 'Please wait' : tab === 'signin' ? 'Sign in' : 'Create account'}
 				</button>
 			</form>
-
-			{#if providers?.google || providers?.discord}
-				<div class="my-3" style="border-top: var(--border-hairline);"></div>
-				<div class="flex flex-col gap-2">
-					{#if providers.google}
-						<button
-							type="button"
-							class="flex h-10 w-full items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)]"
-							style="border: var(--border-strong);"
-							onclick={() => handleOAuth('google')}
-						>
-							Continue with Google
-						</button>
-					{/if}
-					{#if providers.discord}
-						<button
-							type="button"
-							class="flex h-10 w-full items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)]"
-							style="border: var(--border-strong);"
-							onclick={() => handleOAuth('discord')}
-						>
-							Continue with Discord
-						</button>
-					{/if}
-				</div>
-			{/if}
 		</div>
 	</div>
 {/if}

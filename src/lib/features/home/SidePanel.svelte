@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { CaretDownIcon, CaretUpIcon } from 'phosphor-svelte';
 	import ListRowCard from '$lib/ui/ListRowCard.svelte';
-	import type { TrendingAnime } from '$lib/api/schemas/anime';
+	import type { Anime } from '$lib/api/schemas/anime';
 
 	let {
 		title,
 		items,
 		to = 'watch'
-	}: { title: string; items: TrendingAnime[]; to?: 'watch' | 'info' } = $props();
+	}: { title: string; items: Anime[]; to?: 'watch' | 'info' } = $props();
 
 	let expanded = $state(false);
 

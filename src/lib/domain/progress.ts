@@ -1,13 +1,42 @@
+import { slugify } from './slug';
+
 export interface HistoryEntry {
 	animeId: number;
 	episodeNumber: number;
 	progressSec: number;
 	durationSec: number | null;
 	completed: boolean;
+	/**
+	 * Device-local. The server's history row carries no category, so this is
+	 * whatever this browser last watched and does not follow the user across
+	 * devices.
+	 */
 	category: 'sub' | 'dub';
+	/** Maps to the server's `updatedAt`; the local storage key predates that name. */
 	watchedAt: string;
-	title: string;
+	/** `null` when the anime has never been opened on this device - the server's
+	 * history route sends no title, so there is nothing honest to show. */
+	title: string | null;
 	coverImage: string | null;
+}
+
+/**
+ * Shown for a row the server knows about but this device has never opened. The
+ * history route sends no title, so naming it would be a fabrication.
+ */
+export const UNRESOLVED_TITLE = 'Watched on another device';
+
+export function displayTitle(entry: { title: string | null }): string {
+	return entry.title ?? UNRESOLVED_TITLE;
+}
+
+/**
+ * A resolved entry keeps its slug; an unresolved one drops it rather than
+ * slugifying a placeholder into the URL. The route's slug segment is optional.
+ */
+export function watchHref(entry: HistoryEntry): string {
+	const slug = entry.title ? `/${slugify(entry.title)}` : '';
+	return `/watch/${entry.animeId}${slug}?ep=${entry.episodeNumber}&cat=${entry.category}`;
 }
 
 export function mergeHistory(local: HistoryEntry[], remote: HistoryEntry[]): HistoryEntry[] {

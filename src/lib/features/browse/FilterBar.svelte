@@ -4,30 +4,37 @@
 	interface FilterChange {
 		sort?: string;
 		format?: string;
-		status?: string;
 		season?: string;
 		year?: number;
 	}
 
+	/**
+	 * Which controls do anything depends on the route that serves the current
+	 * mode: `/api/anime/search` honours sort and format, `/api/anime/seasonal`
+	 * honours season and year, and neither honours the other pair. A control
+	 * the active route would discard is disabled rather than left looking live.
+	 * `status` is gone entirely - no route accepts it.
+	 */
 	let {
 		sort,
 		format,
-		status,
 		season,
 		year,
-		disabled = false,
+		mode,
 		onchange
 	}: {
 		sort: string;
 		format?: string;
-		status?: string;
 		season?: string;
 		year?: number;
-		disabled?: boolean;
+		mode: 'search' | 'browse';
 		onchange: (partial: FilterChange) => void;
 	} = $props();
 
 	const ANY = '';
+
+	const searchOnly = $derived(mode !== 'search');
+	const browseOnly = $derived(mode !== 'browse');
 
 	const SORT_OPTIONS = [
 		{ value: 'POPULARITY_DESC', label: 'Popularity' },
@@ -35,20 +42,14 @@
 		{ value: 'START_DATE_DESC', label: 'Newest' }
 	];
 
+	// Matches the backend's `format` enum exactly - MUSIC is a 400, not an ignore.
 	const FORMAT_OPTIONS = [
 		{ value: 'TV', label: 'TV' },
 		{ value: 'MOVIE', label: 'Movie' },
 		{ value: 'OVA', label: 'OVA' },
 		{ value: 'ONA', label: 'ONA' },
 		{ value: 'SPECIAL', label: 'Special' },
-		{ value: 'TV_SHORT', label: 'TV Short' },
-		{ value: 'MUSIC', label: 'Music' }
-	];
-
-	const STATUS_OPTIONS = [
-		{ value: 'RELEASING', label: 'Airing' },
-		{ value: 'FINISHED', label: 'Finished' },
-		{ value: 'NOT_YET_RELEASED', label: 'Upcoming' }
+		{ value: 'TV_SHORT', label: 'TV Short' }
 	];
 
 	const SEASON_LABELS: Record<Season, string> = {
@@ -70,11 +71,6 @@
 	function handleFormat(event: Event): void {
 		const value = (event.currentTarget as HTMLSelectElement).value;
 		onchange({ format: value === ANY ? undefined : value });
-	}
-
-	function handleStatus(event: Event): void {
-		const value = (event.currentTarget as HTMLSelectElement).value;
-		onchange({ status: value === ANY ? undefined : value });
 	}
 
 	function handleSeason(event: Event): void {
@@ -99,7 +95,7 @@
 				class={selectClass}
 				style="border: var(--border-strong);"
 				value={sort}
-				{disabled}
+				disabled={searchOnly}
 				onchange={handleSort}
 			>
 				{#each SORT_OPTIONS as opt (opt.value)}
@@ -114,27 +110,11 @@
 				class={selectClass}
 				style="border: var(--border-strong);"
 				value={format ?? ANY}
-				{disabled}
+				disabled={searchOnly}
 				onchange={handleFormat}
 			>
 				<option value={ANY}>Any</option>
 				{#each FORMAT_OPTIONS as opt (opt.value)}
-					<option value={opt.value}>{opt.label}</option>
-				{/each}
-			</select>
-		</label>
-
-		<label class="flex flex-col gap-1 text-xs text-[var(--color-text-muted)]">
-			Status
-			<select
-				class={selectClass}
-				style="border: var(--border-strong);"
-				value={status ?? ANY}
-				{disabled}
-				onchange={handleStatus}
-			>
-				<option value={ANY}>Any</option>
-				{#each STATUS_OPTIONS as opt (opt.value)}
 					<option value={opt.value}>{opt.label}</option>
 				{/each}
 			</select>
@@ -146,7 +126,7 @@
 				class={selectClass}
 				style="border: var(--border-strong);"
 				value={season ?? ANY}
-				{disabled}
+				disabled={browseOnly}
 				onchange={handleSeason}
 			>
 				<option value={ANY}>Any</option>
@@ -162,7 +142,7 @@
 				class={selectClass}
 				style="border: var(--border-strong);"
 				value={year ?? ANY}
-				{disabled}
+				disabled={browseOnly}
 				onchange={handleYear}
 			>
 				<option value={ANY}>Any</option>
@@ -173,7 +153,13 @@
 		</label>
 	</div>
 
-	{#if disabled}
-		<p class="text-xs text-[var(--color-text-muted)]">Filters apply when the search box is empty.</p>
+	{#if mode === 'search'}
+		<p class="text-xs text-[var(--color-text-muted)]">
+			Season and year apply when the search box is empty.
+		</p>
+	{:else}
+		<p class="text-xs text-[var(--color-text-muted)]">
+			Sort and format apply to a search. Set both season and year to browse a season.
+		</p>
 	{/if}
 </div>

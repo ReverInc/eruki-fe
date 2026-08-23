@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { XIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import { progressFraction } from '$lib/domain/progress';
+	import { displayTitle, progressFraction, watchHref } from '$lib/domain/progress';
 	import Chip from './Chip.svelte';
 	import type { HistoryEntry } from '$lib/domain/progress';
 
@@ -21,7 +20,7 @@
 </script>
 
 <a
-	href="/watch/{entry.animeId}/{slugify(entry.title)}?ep={entry.episodeNumber}&cat={entry.category}"
+	href={watchHref(entry)}
 	class="flex min-w-[240px] flex-col gap-2 snap-start"
 >
 	<div
@@ -31,7 +30,7 @@
 		{#if entry.coverImage}
 			<img
 				src={entry.coverImage}
-				alt={entry.title}
+				alt={displayTitle(entry)}
 				loading="lazy"
 				referrerpolicy="no-referrer"
 				class="h-full w-full object-cover"
@@ -59,5 +58,5 @@
 			{/if}
 		</div>
 	</div>
-	<span class="line-clamp-1 text-[13px] text-[var(--color-text-primary)]">{entry.title}</span>
+	<span class="line-clamp-1 text-[13px] {entry.title ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)] italic'}">{displayTitle(entry)}</span>
 </a>

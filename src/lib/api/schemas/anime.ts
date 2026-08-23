@@ -1,110 +1,144 @@
 import { z } from 'zod';
 
-export const TrendingAnimeSchema = z.looseObject({
+/**
+ * Shapes mirror `eruki-be/docs/api.md` "Core types". Every list route answers
+ * `{ items, pageInfo }`; `/api/anime/:id` answers a bare object; the schedule
+ * and episode routes answer `items` with no `pageInfo`.
+ */
+
+export const PageInfoSchema = z.looseObject({
+	page: z.number(),
+	perPage: z.number(),
+	hasNextPage: z.boolean()
+});
+
+export const AnimeSchema = z.looseObject({
 	id: z.number(),
-	title: z.string(),
-	titleNative: z.string().nullable(),
-	coverImage: z.string().nullable(),
-	bannerImage: z.string().nullable(),
-	type: z.string(),
-	status: z.string(),
-	score: z.number().nullable(),
-	episodes: z.number().nullable(),
-	duration: z.number().nullable(),
-	description: z.string().nullable(),
-	genres: z.array(z.string()),
-	studios: z.array(z.string())
-});
-
-export const TrendingResponseSchema = z.looseObject({
-	items: z.array(TrendingAnimeSchema),
-	hasMore: z.boolean()
-});
-
-export const ScheduleItemSchema = z.looseObject({
-	id: z.number(),
-	airingAt: z.number(),
-	episode: z.number(),
-	animeId: z.number(),
-	title: z.string(),
-	titleNative: z.string().nullable(),
-	coverImage: z.string().nullable(),
-	format: z.string().nullable(),
-	score: z.number().nullable(),
-	episodes: z.number().nullable()
-});
-
-export const ScheduleResponseSchema = z.looseObject({
-	items: z.array(ScheduleItemSchema)
-});
-
-export const AnimeInfoSchema = z.looseObject({
-	id: z.number(),
+	malId: z.number().nullable(),
 	title: z.looseObject({
 		romaji: z.string(),
 		english: z.string().nullable(),
 		native: z.string().nullable()
 	}),
 	description: z.string().nullable(),
-	type: z.string(),
-	status: z.string(),
-	episodesCount: z.number().nullable(),
-	durationMin: z.number().nullable(),
+	coverImage: z.string().nullable(),
+	coverColor: z.string().nullable(),
+	bannerImage: z.string().nullable(),
+	format: z.string().nullable(),
+	status: z.string().nullable(),
+	episodes: z.number().nullable(),
+	duration: z.number().nullable(),
 	season: z.string().nullable(),
 	seasonYear: z.number().nullable(),
-	averageScore: z.number().nullable(),
-	popularity: z.number().nullable(),
-	coverImage: z.string().nullable(),
-	bannerImage: z.string().nullable(),
 	genres: z.array(z.string()),
-	studios: z.array(z.string()),
-	tags: z.array(z.string()),
-	countryOfOrigin: z.string().nullable(),
+	meanScore: z.number().nullable(),
+	popularity: z.number().nullable(),
 	isAdult: z.boolean(),
-	officialSite: z.string().nullable(),
-	malId: z.number().nullable(),
-	trailerUrl: z.string().nullable(),
-	synonyms: z.array(z.string()),
-	source: z.string().nullable(),
+	studios: z.array(z.string()),
 	nextAiringEpisode: z
 		.looseObject({
 			episode: z.number(),
 			airingAt: z.number()
 		})
 		.nullable()
-		.optional(),
-	lastSyncedAt: z.string()
 });
 
-export const EpisodeItemSchema = z.looseObject({
-	number: z.number(),
+export const AnimeListResponseSchema = z.looseObject({
+	items: z.array(AnimeSchema),
+	pageInfo: PageInfoSchema
+});
+
+export const RelationSchema = z.looseObject({
+	id: z.number(),
+	relationType: z.string(),
 	title: z.string(),
-	hasSub: z.boolean(),
-	hasDub: z.boolean(),
-	token: z.string().optional(),
-	thumbnail: z.string().nullable().optional(),
-	airdate: z.string().nullable().optional(),
-	description: z.string().nullable().optional()
+	coverImage: z.string().nullable(),
+	format: z.string().nullable()
 });
 
-export const RelatedAnimeSchema = z.looseObject({
+export const RecommendationSchema = z.looseObject({
 	id: z.number(),
 	title: z.string(),
-	format: z.string().nullable(),
-	seasonYear: z.number().nullable(),
 	coverImage: z.string().nullable(),
-	relationType: z.string(),
-	isCurrent: z.boolean().optional()
+	meanScore: z.number().nullable()
 });
 
-export const AnimeInfoResponseSchema = z.looseObject({
-	anime: AnimeInfoSchema,
-	episodes: z.array(EpisodeItemSchema),
-	seasons: z.array(RelatedAnimeSchema)
+export const CharacterSchema = z.looseObject({
+	id: z.number(),
+	name: z.string(),
+	image: z.string().nullable(),
+	role: z.string(),
+	voiceActor: z
+		.looseObject({
+			id: z.number(),
+			name: z.string(),
+			image: z.string().nullable()
+		})
+		.nullable()
 });
 
-export type TrendingAnime = z.infer<typeof TrendingAnimeSchema>;
-export type AnimeInfo = z.infer<typeof AnimeInfoSchema>;
-export type EpisodeItem = z.infer<typeof EpisodeItemSchema>;
-export type RelatedAnime = z.infer<typeof RelatedAnimeSchema>;
+export const AnimeDetailSchema = AnimeSchema.extend({
+	tags: z.array(z.string()),
+	trailer: z
+		.looseObject({
+			id: z.string(),
+			site: z.string()
+		})
+		.nullable(),
+	relations: z.array(RelationSchema),
+	recommendations: z.array(RecommendationSchema),
+	characters: z.array(CharacterSchema)
+});
+
+/**
+ * `filler` and `recap` are tri-state on purpose: `null` means Jikan never
+ * described the episode at all, which is not the same as Jikan saying "no".
+ * See api.md's warning - never coerce `null` to `false`.
+ */
+export const EpisodeSchema = z.looseObject({
+	number: z.number(),
+	title: z.string().nullable(),
+	titleJapanese: z.string().nullable(),
+	aired: z.string().nullable(),
+	filler: z.boolean().nullable(),
+	recap: z.boolean().nullable(),
+	score: z.number().nullable()
+});
+
+export const EPISODE_SOURCES = ['jikan', 'synthesized', 'mixed'] as const;
+
+/**
+ * `provisional` splits `synthesized` into its two very different meanings:
+ * `false` means Jikan genuinely has nothing to say (no MAL id, or nothing has
+ * aired) - a settled answer. `true` means episodes have aired and Jikan still
+ * returned no usable rows, so the numbered placeholders are a symptom of a
+ * transient upstream failure, not the episode list. The backend caches that
+ * case for ~60 s instead of 12 h, so the right response is "ask again shortly".
+ */
+export const EpisodesResponseSchema = z.looseObject({
+	items: z.array(EpisodeSchema),
+	source: z.enum(EPISODE_SOURCES),
+	provisional: z.boolean()
+});
+
+export const ScheduleItemSchema = z.looseObject({
+	episode: z.number(),
+	airingAt: z.number(),
+	anime: AnimeSchema
+});
+
+export const ScheduleResponseSchema = z.looseObject({
+	items: z.array(ScheduleItemSchema)
+});
+
+export type PageInfo = z.infer<typeof PageInfoSchema>;
+export type Anime = z.infer<typeof AnimeSchema>;
+export type AnimeListResponse = z.infer<typeof AnimeListResponseSchema>;
+export type AnimeDetail = z.infer<typeof AnimeDetailSchema>;
+export type Relation = z.infer<typeof RelationSchema>;
+export type Recommendation = z.infer<typeof RecommendationSchema>;
+export type Character = z.infer<typeof CharacterSchema>;
+export type Episode = z.infer<typeof EpisodeSchema>;
+export type EpisodesResponse = z.infer<typeof EpisodesResponseSchema>;
+export type EpisodeSource = (typeof EPISODE_SOURCES)[number];
 export type ScheduleItem = z.infer<typeof ScheduleItemSchema>;

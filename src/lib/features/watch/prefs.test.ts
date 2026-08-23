@@ -17,12 +17,12 @@ describe('prefs', () => {
 		expect(getPref('pref:category', 'sub')).toBe('dub');
 	});
 	it('falls back when unset', () => {
-		expect(getPref('pref:autoplay', 'on')).toBe('on');
+		expect(getPref('pref:category', 'sub')).toBe('sub');
 	});
 	it('is SSR-safe on read and write', () => {
 		delete (globalThis as Record<string, unknown>).localStorage;
-		expect(getPref('pref:autoskip', 'off')).toBe('off');
-		expect(() => setPref('pref:autoskip', 'on')).not.toThrow();
+		expect(getPref('pref:epview', 'auto')).toBe('auto');
+		expect(() => setPref('pref:epview', 'grid')).not.toThrow();
 	});
 	it('swallows a storage that throws', () => {
 		const throwing = {

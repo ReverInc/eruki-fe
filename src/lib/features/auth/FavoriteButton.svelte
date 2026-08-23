@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { HeartIcon } from 'phosphor-svelte';
-	import { getFavorite, toggleFavorite } from '$lib/api/endpoints/user';
+	import { addFavorite, getFavorite, removeFavorite } from '$lib/api/endpoints/user';
 	import { addToast } from '$lib/ui/toasts.svelte';
 	import { openAuthModal, session } from './session.svelte';
 
@@ -21,7 +21,7 @@
 		try {
 			const ctx = { fetch: window.fetch };
 			const result = await getFavorite(ctx, animeId);
-			isFavorite = result.isFavorite;
+			isFavorite = result.favorite;
 		} catch {
 			// silently ignore, keep default
 		}
@@ -35,12 +35,19 @@
 		}
 		if (pending) return;
 		const previous = isFavorite;
-		isFavorite = !previous;
+		const next = !previous;
+		isFavorite = next;
 		pending = true;
 		try {
+			// PUT and DELETE are separate idempotent routes and neither reports the
+			// resulting state, so the verb comes from what we already know and the
+			// response is only an acknowledgement.
 			const ctx = { fetch: window.fetch };
-			const result = await toggleFavorite(ctx, animeId);
-			isFavorite = result.isFavorite;
+			if (next) {
+				await addFavorite(ctx, animeId);
+			} else {
+				await removeFavorite(ctx, animeId);
+			}
 		} catch {
 			isFavorite = previous;
 			addToast('Could not update favorites', 'error');

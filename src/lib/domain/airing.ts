@@ -67,3 +67,24 @@ export function dayWindow(date: Date): { from: number; to: number } {
 		to: Math.floor(end.getTime() / 1000)
 	};
 }
+
+const DAY = 86400;
+
+/**
+ * The home page's "Latest episodes" rail looks backwards, unlike the weekly
+ * schedule. Hour-aligned so the API's from/to cache key is stable.
+ *
+ * A 7-day window measured 128 airings on a live sample against a 15-item rail,
+ * so the wider window is a floor, not a normal path. 14 days measured exactly
+ * 250 - the server's hard ceiling - and truncation drops the far end of the
+ * upstream paging rather than the newest airings, so a newest-first slice is
+ * unaffected either way.
+ */
+export function latestWindow(now: Date, days: number): { from: number; to: number } {
+	const to = Math.floor(now.getTime() / 1000 / 3600) * 3600;
+	return { from: to - days * DAY, to };
+}
+
+export function newestFirst<T extends { airingAt: number }>(items: T[], limit: number): T[] {
+	return [...items].sort((a, b) => b.airingAt - a.airingAt).slice(0, limit);
+}

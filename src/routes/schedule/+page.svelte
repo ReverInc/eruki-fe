@@ -110,15 +110,15 @@
 <div class="mx-auto flex w-full max-w-[900px] flex-col gap-6 px-4 py-6">
 	{#if highlights.length > 0}
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-			{#each highlights as item (item.id)}
+			{#each highlights as item (`${item.anime.id}-${item.episode}`)}
 				<a
-					href="/watch/{item.animeId}/{slugify(item.title)}?ep={item.episode}"
+					href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
 					class="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)]"
 					style="border: var(--border-hairline);"
 				>
-					{#if item.coverImage}
+					{#if item.anime.coverImage}
 						<img
-							src={item.coverImage}
+							src={item.anime.coverImage}
 							alt=""
 							aria-hidden="true"
 							loading="lazy"
@@ -131,7 +131,7 @@
 					></div>
 					<div class="relative flex flex-col gap-1.5 p-3">
 						<span class="line-clamp-1 text-sm font-bold text-[var(--color-text-primary)]"
-							>{item.title}</span
+							>{item.anime.title.romaji}</span
 						>
 						<div class="flex gap-1.5">
 							<Chip mono>EP {item.episode}</Chip>
@@ -218,9 +218,9 @@
 						{group.hourLabel}
 					</span>
 					<div class="flex flex-1 flex-col gap-1.5">
-						{#each group.items as item (item.id)}
+						{#each group.items as item (`${item.anime.id}-${item.episode}`)}
 							<a
-								href="/watch/{item.animeId}/{slugify(item.title)}?ep={item.episode}"
+								href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
 								class="flex items-center gap-3 rounded-[var(--radius-md)] p-1.5 transition hover:bg-[var(--color-bg-elevated)] {item.airingAt <
 								now
 									? 'opacity-50'
@@ -229,10 +229,10 @@
 								<div
 									class="h-14 w-10 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]"
 								>
-									{#if item.coverImage}
+									{#if item.anime.coverImage}
 										<img
-											src={item.coverImage}
-											alt={item.title}
+											src={item.anime.coverImage}
+											alt={item.anime.title.romaji}
 											loading="lazy"
 											referrerpolicy="no-referrer"
 											class="h-full w-full object-cover"
@@ -240,7 +240,7 @@
 									{/if}
 								</div>
 								<span class="line-clamp-1 flex-1 text-sm font-semibold text-[var(--color-text-primary)]">
-									{item.title}
+									{item.anime.title.romaji}
 								</span>
 								<span class="font-mono text-xs text-[var(--color-text-muted)]"
 									>{timeLabel(item.airingAt)}</span

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiError, apiGet, apiSend, proxyUrl } from './client';
+import { ApiError, apiGet, apiSend, errorMessage } from './client';
 
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -29,36 +29,107 @@ describe('apiGet', () => {
 		expect(fetchStub).toHaveBeenCalledWith('http://localhost:3000/api/anime/1', undefined);
 	});
 
-	it('passes init through to fetch', async () => {
+	it('sends credentials when the endpoint is marked auth', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/me', Schema, {
+			auth: true
+		});
+		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/user/me', {
 			credentials: 'include'
 		});
-		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/user/me', { credentials: 'include' });
 	});
 
-	it('throws ApiError with parsed JSON body on 404', async () => {
+	it('leaves init untouched when auth is not set', async () => {
+		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
+		await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/anime/trending', Schema, {
+			init: { headers: { 'x-test': '1' } }
+		});
+		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/anime/trending', {
+			headers: { 'x-test': '1' }
+		});
+	});
+
+	it('throws ApiError carrying the envelope code on 404', async () => {
 		const fetchStub = vi
 			.fn()
-			.mockResolvedValue(jsonResponse({ error: 'Anime not found' }, 404));
+			.mockResolvedValue(
+				jsonResponse({ error: { code: 'NOT_FOUND', message: 'anime 999 not found' } }, 404)
+			);
 		await expect(
 			apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/anime/999', Schema)
 		).rejects.toMatchObject({
 			status: 404,
-			body: { error: 'Anime not found' }
+			code: 'NOT_FOUND',
+			body: { error: { code: 'NOT_FOUND', message: 'anime 999 not found' } }
 		});
 	});
 
-	it('throws ApiError as instanceof ApiError', async () => {
-		const fetchStub = vi.fn().mockResolvedValue(textResponse('Forbidden: domain not in allowlist', 403));
+	it('leaves code null for a better-auth body, whose code is not enveloped', async () => {
+		const fetchStub = vi
+			.fn()
+			.mockResolvedValue(
+				jsonResponse(
+					{ message: 'Invalid email or password', code: 'INVALID_EMAIL_OR_PASSWORD' },
+					401
+				)
+			);
 		try {
-			await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/proxy', Schema);
+			await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/auth/get-session', Schema);
 			throw new Error('should have thrown');
 		} catch (err) {
 			expect(err).toBeInstanceOf(ApiError);
-			expect((err as ApiError).status).toBe(403);
-			expect((err as ApiError).body).toBe('Forbidden: domain not in allowlist');
+			expect((err as ApiError).code).toBeNull();
+			expect((err as ApiError).status).toBe(401);
 		}
+	});
+
+	it('throws ApiError as instanceof ApiError for a non-JSON body', async () => {
+		const fetchStub = vi.fn().mockResolvedValue(textResponse('Bad Gateway', 502));
+		try {
+			await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/anime/trending', Schema);
+			throw new Error('should have thrown');
+		} catch (err) {
+			expect(err).toBeInstanceOf(ApiError);
+			expect((err as ApiError).status).toBe(502);
+			expect((err as ApiError).body).toBe('Bad Gateway');
+			expect((err as ApiError).code).toBeNull();
+		}
+	});
+});
+
+describe('errorMessage', () => {
+	it('reads the envelope message', () => {
+		expect(errorMessage({ error: { code: 'BAD_REQUEST', message: 'Invalid query' } }, 'fb')).toBe(
+			'Invalid query'
+		);
+	});
+
+	it('reads a top-level message, as better-auth sends', () => {
+		expect(errorMessage({ message: 'Invalid email or password' }, 'fb')).toBe(
+			'Invalid email or password'
+		);
+	});
+
+	it('falls back for a string body', () => {
+		expect(errorMessage('Bad Gateway', 'fb')).toBe('fb');
+	});
+
+	it('falls back for an empty envelope message', () => {
+		expect(errorMessage({ error: { code: 'INTERNAL', message: '' } }, 'fb')).toBe('fb');
+	});
+
+	// Verified against the running backend: better-auth answers a flat
+	// { message, code } and never the { error: { ... } } envelope, while the
+	// shared /api/* middleware in front of it answers the envelope. Both dialects
+	// reach the same catch block in AuthModal.
+	it('reads a live-shaped better-auth sign-in failure', () => {
+		const body = { message: 'Invalid email or password', code: 'INVALID_EMAIL_OR_PASSWORD' };
+		expect(errorMessage(body, 'Something went wrong')).toBe('Invalid email or password');
+	});
+
+	it('reads a live-shaped envelope failure on the same route', () => {
+		const body = { error: { code: 'RATE_LIMITED', message: 'Too many requests' } };
+		expect(errorMessage(body, 'Something went wrong')).toBe('Too many requests');
 	});
 });
 
@@ -66,47 +137,28 @@ describe('apiSend', () => {
 	it('sends JSON body with credentials include', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		await apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/history', Schema, {
-			method: 'POST',
-			body: { animeId: 1, episodeNumber: 2, progressSec: 10, category: 'sub' }
+			method: 'PUT',
+			body: { animeId: 1, episode: 2, positionSeconds: 10 }
 		});
 		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/user/history', {
-			method: 'POST',
+			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ animeId: 1, episodeNumber: 2, progressSec: 10, category: 'sub' }),
+			body: JSON.stringify({ animeId: 1, episode: 2, positionSeconds: 10 }),
 			credentials: 'include'
 		});
 	});
 
-	it('throws ApiError on non-2xx', async () => {
-		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ error: 'Unauthorized' }, 401));
+	it('throws ApiError with the envelope code on non-2xx', async () => {
+		const fetchStub = vi
+			.fn()
+			.mockResolvedValue(
+				jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Sign-in required' } }, 401)
+			);
 		await expect(
 			apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/history', Schema, {
-				method: 'POST',
+				method: 'PUT',
 				body: {}
 			})
-		).rejects.toMatchObject({ status: 401, body: { error: 'Unauthorized' } });
-	});
-});
-
-describe('proxyUrl', () => {
-	it('returns empty string for falsy input', () => {
-		expect(proxyUrl('')).toBe('');
-	});
-
-	it('wraps an upstream URL with the proxy endpoint', () => {
-		expect(proxyUrl('https://cdn.example.com/master.m3u8', 'http://api.test')).toBe(
-			'http://api.test/api/proxy?url=' + encodeURIComponent('https://cdn.example.com/master.m3u8')
-		);
-	});
-
-	it('skips wrapping when url already contains /api/subtitle/', () => {
-		const subtitleUrl = 'http://api.test/api/subtitle/id?url=x&ep=1';
-		expect(proxyUrl(subtitleUrl, 'http://api.test')).toBe(subtitleUrl);
-	});
-
-	it('falls back to http://localhost:3000 when no base given', () => {
-		expect(proxyUrl('https://cdn.example.com/a.m3u8')).toBe(
-			'http://localhost:3000/api/proxy?url=' + encodeURIComponent('https://cdn.example.com/a.m3u8')
-		);
+		).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' });
 	});
 });
