@@ -1,3 +1,4 @@
+import { dev } from '$app/environment';
 import { env } from '$env/dynamic/public';
 import { z, type ZodType } from 'zod';
 
@@ -64,8 +65,26 @@ export interface RequestOpts {
 	init?: RequestInit;
 }
 
+const DEV_API_BASE = 'http://localhost:3000';
+
+/**
+ * A missing `PUBLIC_API_BASE` used to fall through to localhost everywhere,
+ * which meant a deployment with the variable unset still built, rendered and
+ * looked healthy while quietly talking to a host that does not exist. That is
+ * the silent-failure class this codebase keeps designing against, so outside
+ * dev it is now loud.
+ *
+ * The localhost fallback survives for `dev` only. A deployed preview that
+ * genuinely wants a different API just sets the variable - an explicit value is
+ * always honoured, whatever it points at.
+ */
 function resolveBase(ctx: Ctx): string {
-	return ctx.base ?? env.PUBLIC_API_BASE ?? 'http://localhost:3000';
+	if (ctx.base) return ctx.base;
+	if (env.PUBLIC_API_BASE) return env.PUBLIC_API_BASE;
+	if (dev) return DEV_API_BASE;
+	throw new Error(
+		'PUBLIC_API_BASE is not set. Set it to the API origin (e.g. https://eruki-api.walver.dev) in the deployment environment.'
+	);
 }
 
 async function readErrorBody(res: Response): Promise<unknown> {

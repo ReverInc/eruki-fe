@@ -20,7 +20,8 @@ export default defineConfig({
 		alias: {
 			$lib: fileURLToPath(new URL('./src/lib', import.meta.url)),
 			'$env/dynamic/public': fileURLToPath(new URL('./src/test/env-stub.ts', import.meta.url)),
-			'$env/dynamic/private': fileURLToPath(new URL('./src/test/env-stub.ts', import.meta.url))
+			'$env/dynamic/private': fileURLToPath(new URL('./src/test/env-stub.ts', import.meta.url)),
+			'$app/environment': fileURLToPath(new URL('./src/test/app-environment-stub.ts', import.meta.url))
 		}
 	},
 	test: {

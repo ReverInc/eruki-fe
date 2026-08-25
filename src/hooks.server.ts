@@ -1,11 +1,23 @@
 import type { HandleFetch } from '@sveltejs/kit';
+import { dev } from '$app/environment';
 import { env as privateEnv } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 
-const DEFAULT_API_BASE = 'http://localhost:3000';
+const DEV_API_BASE = 'http://localhost:3000';
 
+/**
+ * Mirrors `resolveBase` in the API client: the localhost fallback is a dev
+ * convenience, not a production default. Falling through to it on a deployed
+ * build would leave SSR quietly fetching a host that does not exist, and
+ * cookie forwarding below silently targeting the wrong origin.
+ */
 function resolveApiOrigin(): string {
-	const base = privateEnv.API_BASE || publicEnv.PUBLIC_API_BASE || DEFAULT_API_BASE;
+	const base = privateEnv.API_BASE || publicEnv.PUBLIC_API_BASE || (dev ? DEV_API_BASE : null);
+	if (!base) {
+		throw new Error(
+			'PUBLIC_API_BASE is not set. Set it to the API origin (e.g. https://eruki-api.walver.dev) in the deployment environment.'
+		);
+	}
 	return new URL(base).origin;
 }
 
