@@ -1,36 +1,40 @@
 <script lang="ts">
 	import HeroCarousel from '$lib/features/home/HeroCarousel.svelte';
 	import ContinueRail from '$lib/features/home/ContinueRail.svelte';
-	import ScheduleWidget from '$lib/features/home/ScheduleWidget.svelte';
+	import ScheduleBand from '$lib/features/home/ScheduleBand.svelte';
 	import SidePanel from '$lib/features/home/SidePanel.svelte';
 	import PosterCard from '$lib/ui/PosterCard.svelte';
+	import Seo from '$lib/ui/Seo.svelte';
 	import { slugify } from '$lib/domain/slug';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const seasonLabel = $derived(
-		`${data.season.season.charAt(0)}${data.season.season.slice(1).toLowerCase()} ${data.season.year}`
-	);
-
-	function timeLabel(airingAt: number): string {
-		const d = new Date(airingAt * 1000);
-		return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-	}
+	const sectionLabel =
+		'text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]';
 </script>
 
-<svelte:head>
-	<title>Eruki · Watch anime</title>
-</svelte:head>
+<Seo
+	title="Eruki"
+	description="Watch TV anime with a schedule you can read, episode lists that stay honest, and progress that follows you between devices."
+/>
 
-<div class="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 py-6">
+<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-8 px-4 py-6 lg:px-8">
 	<HeroCarousel items={data.hero} />
 
 	<ContinueRail />
 
-	<div class="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_340px] lg:items-start">
-		<div class="flex flex-col gap-3">
-			<h2 class="text-[15px] font-bold text-[var(--color-text-primary)]">Latest episodes</h2>
+	<div class="flex flex-col gap-8 lg:grid lg:grid-cols-[1fr_340px] lg:items-start">
+		<section class="flex flex-col gap-3">
+			<div class="flex items-center gap-2">
+				<h2 class={sectionLabel}>Latest episodes</h2>
+				<span
+					class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]"
+				>
+					<span class="h-1.5 w-1.5 rounded-full bg-[var(--color-status-airing)]"></span>
+					Live
+				</span>
+			</div>
 			{#if data.latest.length === 0}
 				<p class="text-sm text-[var(--color-text-muted)]">Nothing aired recently.</p>
 			{:else}
@@ -39,18 +43,16 @@
 						<PosterCard
 							anime={item.anime}
 							href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
-							topLeft="EP {item.episode}"
-							bottomRight={timeLabel(item.airingAt)}
+							badge="EP {item.episode}"
 							showMeta={false}
 						/>
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</section>
 
-		<div class="flex flex-col gap-4">
-			<SidePanel title="Popular this {seasonLabel}" items={data.seasonal} to="watch" />
-			<ScheduleWidget items={data.schedule} />
-		</div>
+		<SidePanel title="Popular this season" items={data.seasonal} to="watch" />
 	</div>
+
+	<ScheduleBand items={data.schedule} />
 </div>

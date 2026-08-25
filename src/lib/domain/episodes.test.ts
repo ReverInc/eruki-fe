@@ -70,11 +70,21 @@ describe('prevNext', () => {
 
 describe('airedDate', () => {
 	it('keeps only the calendar date from a full ISO timestamp', () => {
-		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('2006-10-04');
+		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('Oct 4, 2006');
 	});
 
-	it('passes a bare date through', () => {
-		expect(airedDate('2026-07-05')).toBe('2026-07-05');
+	it('formats a bare date', () => {
+		expect(airedDate('2026-07-05')).toBe('Jul 5, 2026');
+	});
+
+	it('reads the date off the string rather than through a Date, so no timezone shifts it', () => {
+		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('Oct 4, 2006');
+		expect(airedDate('2006-01-01T00:00:00+00:00')).toBe('Jan 1, 2006');
+		expect(airedDate('2006-12-31T23:59:00+09:00')).toBe('Dec 31, 2006');
+	});
+
+	it('returns null for an impossible month', () => {
+		expect(airedDate('2026-13-05')).toBeNull();
 	});
 
 	it('returns null for a placeholder row with no air date', () => {

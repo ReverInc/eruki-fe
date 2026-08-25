@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { slugify } from '$lib/domain/slug';
-	import { humanizeFormat } from '$lib/domain/status';
-	import Chip from './Chip.svelte';
+		import Chip from './Chip.svelte';
 	import StatusDot from './StatusDot.svelte';
 	import type { Anime } from '$lib/api/schemas/anime';
 
@@ -49,9 +48,6 @@
 			</span>
 		</div>
 		<div class="flex flex-wrap gap-1">
-			{#if humanizeFormat(anime.format)}
-				<Chip>{humanizeFormat(anime.format)}</Chip>
-			{/if}
 			{#if anime.episodes !== null}
 				<Chip>{anime.episodes} ep</Chip>
 			{/if}

@@ -9,8 +9,8 @@
 	// cannot disagree about whether there is anything to show.
 	let { recommendations }: { recommendations: Recommendation[] } = $props();
 
-	let visible = $state(6);
-
+	// The whole list arrives with the detail payload, so there is nothing to
+	// "load" - a Load more button here only re-reveals DOM already downloaded.
 	const items = $derived(recommendations);
 </script>
 
@@ -22,8 +22,8 @@
 		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">
 			You might also like
 		</h3>
-		<div class="flex flex-col gap-2">
-			{#each items.slice(0, visible) as item (item.id)}
+		<div class="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
+			{#each items as item (item.id)}
 				<a
 					href="/watch/{item.id}/{slugify(item.title)}"
 					class="flex items-center gap-2 rounded-[var(--radius-sm)] p-1 transition hover:bg-[var(--color-bg-elevated)]"
@@ -52,15 +52,5 @@
 				</a>
 			{/each}
 		</div>
-		{#if visible < items.length}
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] py-1.5 text-[11px] uppercase tracking-wide text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-elevated)]"
-				style="border: 1px dashed rgba(245, 247, 250, 0.14);"
-				onclick={() => (visible = items.length)}
-			>
-				Load more
-			</button>
-		{/if}
 	</div>
 {/if}

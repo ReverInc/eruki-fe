@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ArrowSquareOutIcon, PlayIcon, XIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
-	import { humanizeFormat, statusLabel } from '$lib/domain/status';
+	import { statusLabel } from '$lib/domain/status';
 	import { stripHtml } from '$lib/domain/text';
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
@@ -71,9 +71,6 @@
 					<StatusDot status={info.status} />
 					{statusLabel(info.status)}
 				</span>
-				{#if humanizeFormat(info.format)}
-					<Chip>{humanizeFormat(info.format)}</Chip>
-				{/if}
 				{#if info.episodes !== null}
 					<Chip>{info.episodes} ep</Chip>
 				{/if}
@@ -104,23 +101,18 @@
 			</p>
 			<button
 				type="button"
-				class="text-xs text-[var(--color-accent)] hover:underline"
+				class="text-[13px] text-[var(--color-accent)] hover:underline"
+				aria-expanded={descExpanded}
 				onclick={() => (descExpanded = !descExpanded)}
 			>
-				{descExpanded ? 'less' : 'more'}
+				{descExpanded ? 'Read less' : 'Read more'}
 			</button>
 		</div>
 	{/if}
 
+	<!-- Only what the chip row above cannot carry. Format and status live up
+	     there, and repeating them was the same duplication the info page had. -->
 	<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
-		<div class="flex flex-col gap-0.5">
-			<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Format</span>
-			<span class="text-[var(--color-text-primary)]">{humanizeFormat(info.format) || '-'}</span>
-		</div>
-		<div class="flex flex-col gap-0.5">
-			<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Status</span>
-			<span class="text-[var(--color-text-primary)]">{statusLabel(info.status)}</span>
-		</div>
 		{#if seasonLabel}
 			<div class="flex flex-col gap-0.5">
 				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Season</span>

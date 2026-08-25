@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { CaretLeftIcon, CaretRightIcon, PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
-	import { humanizeFormat } from '$lib/domain/status';
-	import { stripHtml } from '$lib/domain/text';
+		import { stripHtml } from '$lib/domain/text';
 	import Chip from '$lib/ui/Chip.svelte';
 	import type { Anime } from '$lib/api/schemas/anime';
 
@@ -13,7 +12,7 @@
 	let focused = $state(false);
 
 	let active = $derived(items[activeIndex]);
-	let genresLine = $derived(active?.genres.slice(0, 3).join(' · ') ?? '');
+	let genresLine = $derived(active?.genres.slice(0, 3).join(', ') ?? '');
 	let studio = $derived(active?.studios[0] ?? '');
 
 	function next(): void {
@@ -70,7 +69,12 @@
 			>
 				<CaretLeftIcon size={16} />
 			</button>
-			<span class="font-mono text-xs text-[var(--color-text-secondary)]">
+			<!-- The counter sits on artwork we do not control, so it carries its own
+			     ground rather than relying on the slide behind it being dark. -->
+			<span
+				class="rounded-[var(--radius-sm)] px-2 py-1 font-mono text-xs leading-none text-[var(--color-text-primary)]"
+				style="background: rgba(10,13,17,0.72); backdrop-filter: blur(4px);"
+			>
 				{activeIndex + 1} / {items.length}
 			</span>
 			<button
@@ -85,7 +89,6 @@
 
 		<div class="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 md:p-6">
 			<div class="flex flex-wrap items-center gap-2">
-				<Chip>{humanizeFormat(active.format)}</Chip>
 				{#if active.meanScore !== null}
 					<Chip mono>★ {active.meanScore}</Chip>
 				{/if}
@@ -102,7 +105,10 @@
 				{active.title.romaji}
 			</h2>
 			<p class="text-[13px] text-[var(--color-text-secondary)]">
-				{genresLine}{genresLine && studio ? ' · ' : ''}{studio}
+				<span>{genresLine}</span>
+				{#if studio}
+					<span class="opacity-70">{studio}</span>
+				{/if}
 			</p>
 			<p class="max-md:hidden line-clamp-3 max-w-2xl text-sm text-[var(--color-text-secondary)]">
 				{stripHtml(active.description)}

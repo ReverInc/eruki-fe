@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="59 59 82 82" fill="currentColor">
+  <defs>
+    <clipPath id="eruki-glyph-clip"><rect x="64" y="59" width="72" height="82"></rect></clipPath>
+  </defs>
+  <g clip-path="url(#eruki-glyph-clip)" transform="translate(100,100) scale(0.85) translate(-100,-100)">
+    <rect x="64" y="59" width="72" height="7"></rect>
+    <rect x="64" y="96.5" width="42" height="7"></rect>
+    <rect x="64" y="134" width="72" height="7"></rect>
+    <line x1="64" y1="59" x2="136" y2="141" stroke="currentColor" stroke-width="7" stroke-linecap="square"></line>
+  </g>
+</svg>

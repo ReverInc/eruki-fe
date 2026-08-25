@@ -38,7 +38,7 @@ test('latest episodes links carry an episode number', async ({ page }) => {
 });
 
 test('palette search navigates to the selected result', async ({ page }) => {
-	await page.goto('/trending');
+	await page.goto('/seasonal');
 
 	const input = page.getByPlaceholder('Search anime');
 	const listbox = page.locator('#palette-listbox');
@@ -126,8 +126,8 @@ test('theater mode toggles from our own chrome', async ({ page }) => {
 	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
 });
 
-test('trending renders season tabs and info-linked cards', async ({ page }) => {
-	await page.goto('/trending');
+test('seasonal renders season tabs and info-linked cards', async ({ page }) => {
+	await page.goto('/seasonal');
 
 	for (const season of ['Winter', 'Spring', 'Summer', 'Fall']) {
 		await expect(page.getByRole('link', { name: season })).toBeVisible();
@@ -150,26 +150,77 @@ test('schedule renders day tabs and at least one watch link', async ({ page }) =
 test('search browse mode disables the filters it cannot honour', async ({ page }) => {
 	await page.goto('/search');
 
-	// Browse is served by /api/anime/seasonal (season + year) or plain
-	// trending; sort and format only exist on /api/anime/search.
+	// Browse is served by /api/anime/seasonal (season + year) or plain trending;
+	// sort only exists on /api/anime/search. There is deliberately no Format
+	// control: the platform serves format: TV only and 400s on anything else.
 	await expect(page.getByLabel('Sort')).toBeDisabled();
-	await expect(page.getByLabel('Format')).toBeDisabled();
 	await expect(page.getByLabel('Season')).toBeEnabled();
 	await expect(page.getByLabel('Year')).toBeEnabled();
+	await expect(page.getByLabel('Format')).toHaveCount(0);
 
 	await page.goto('/search?q=frieren');
 	await expect(page.getByLabel('Sort')).toBeEnabled();
-	await expect(page.getByLabel('Format')).toBeEnabled();
 	await expect(page.getByLabel('Season')).toBeDisabled();
 });
 
-test('info page shows facts card and episodes preview', async ({ page }) => {
+test('info page shows facts card and the episodes tab', async ({ page }) => {
 	await page.goto('/info/1535/death-note');
 
 	await expect(page.getByRole('heading', { name: 'DEATH NOTE', level: 1 })).toBeVisible();
-	await expect(page.getByText('Status', { exact: true })).toBeVisible();
 
-	await expect(page.getByRole('heading', { name: 'Episodes' })).toBeVisible();
-	const previewLinks = page.locator('a[href^="/watch/1535"][href*="?ep="]');
-	expect(await previewLinks.count()).toBeGreaterThanOrEqual(1);
+	// The facts card carries only what the chips beside the title cannot; status,
+	// format, season and episode count live up there and are deliberately not
+	// repeated here.
+	await expect(page.getByText('Duration', { exact: true })).toBeVisible();
+	await expect(page.getByText('Studios', { exact: true })).toBeVisible();
+	await expect(page.getByText('Status', { exact: true })).toHaveCount(0);
+
+	// Episodes are a tab, and the list only exists once that tab is selected.
+	const episodesTab = page.getByRole('tab', { name: 'Episodes' });
+	await expect(episodesTab).toHaveAttribute('aria-selected', 'false');
+
+	// The tab ships server-rendered, so a click can land before Svelte has wired
+	// its handler. Retry until the selection actually flips, as the palette test
+	// above does for the same reason.
+	await expect(async () => {
+		await episodesTab.click();
+		await expect(episodesTab).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 });
+	}).toPass({ timeout: 15_000 });
+
+	const episodeLinks = page.locator('a[href^="/watch/1535"][href*="?ep="]');
+	expect(await episodeLinks.count()).toBeGreaterThanOrEqual(1);
+});
+
+test('a missing title gets a real error page, not the framework default', async ({ page }) => {
+	const response = await page.goto('/info/999999999/nope');
+	expect(response?.status()).toBe(404);
+
+	await expect(page.getByRole('heading', { name: 'We could not find that' })).toBeVisible();
+	// 404 is a routine state under TV-only enforcement, so the copy has to name
+	// that possibility rather than only "page missing".
+	await expect(page.getByText('not a TV series')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
+	// The shell stays: an error page that loses the nav is a dead end.
+	await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+});
+
+test('shared links carry a real preview card', async ({ page }) => {
+	await page.goto('/info/1535/death-note');
+
+	const content = (selector: string) =>
+		page.locator(selector).first().getAttribute('content');
+
+	// Playwright's accessible-name matching is case-insensitive, so the h1 test
+	// above passes for either casing; the meta tag is the exact string.
+	expect(await content('meta[property="og:title"]')).toMatch(/death note \| Eruki/i);
+	expect(await content('meta[property="og:image"]')).toMatch(/^https:\/\//);
+	expect(await content('meta[name="description"]')).not.toBe('');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+		'href',
+		/\/info\/1535\/death-note$/
+	);
+
+	// Per-user routes stay out of the index.
+	await page.goto('/profile');
+	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

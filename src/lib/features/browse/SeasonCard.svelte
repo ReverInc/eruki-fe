@@ -2,7 +2,7 @@
 	import { PlayIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
 	import { stripHtml } from '$lib/domain/text';
-	import { humanizeFormat, statusLabel } from '$lib/domain/status';
+	import { statusLabel } from '$lib/domain/status';
 	import Chip from '$lib/ui/Chip.svelte';
 	import StatusDot from '$lib/ui/StatusDot.svelte';
 	import type { Anime } from '$lib/api/schemas/anime';
@@ -40,7 +40,7 @@
 	<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 		<a
 			href="/info/{anime.id}/{slug}"
-			class="line-clamp-1 text-[15px] font-bold text-[var(--color-text-primary)] transition hover:text-[var(--color-accent)]"
+			class="line-clamp-2 text-[15px] font-bold text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
 		>
 			{anime.title.romaji}
 		</a>
@@ -50,14 +50,11 @@
 		{#if description}
 			<p class="line-clamp-3 text-[13px] text-[var(--color-text-secondary)]">{description}</p>
 		{/if}
-		<div class="flex flex-wrap items-center gap-1.5">
+		<div class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
 			<div class="flex items-center gap-1">
 				<StatusDot status={anime.status} />
 				<span class="text-[11px] text-[var(--color-text-secondary)]">{statusLabel(anime.status)}</span>
 			</div>
-			{#if humanizeFormat(anime.format)}
-				<Chip>{humanizeFormat(anime.format)}</Chip>
-			{/if}
 			{#if anime.episodes !== null}
 				<Chip>{anime.episodes} ep</Chip>
 			{/if}

@@ -49,8 +49,33 @@ export function prevNext(
  * meaningful for an air date, and the old payload's `airdate` was already
  * `YYYY-MM-DD`.
  */
+const AIRED_MONTHS = [
+	'Jan',
+	'Feb',
+	'Mar',
+	'Apr',
+	'May',
+	'Jun',
+	'Jul',
+	'Aug',
+	'Sep',
+	'Oct',
+	'Nov',
+	'Dec'
+];
+
+/**
+ * The calendar date Jikan reported, formatted for reading. The ISO prefix is
+ * sliced and reassembled by hand rather than parsed into a `Date`, because
+ * `new Date('2006-10-04')` is UTC midnight and renders as the 3rd for anyone
+ * west of Greenwich - an off-by-one air date on every row.
+ */
 export function airedDate(aired: string | null | undefined): string | null {
 	if (!aired) return null;
-	const match = /^\d{4}-\d{2}-\d{2}/.exec(aired);
-	return match ? match[0] : null;
+	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(aired);
+	if (!match) return null;
+	const [, year, month, day] = match;
+	const label = AIRED_MONTHS[Number(month) - 1];
+	if (!label) return null;
+	return `${label} ${Number(day)}, ${year}`;
 }

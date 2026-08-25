@@ -16,7 +16,9 @@
 	import { resumePoint } from '$lib/domain/progress';
 	import { prevNext } from '$lib/domain/episodes';
 	import { isVideoFormat } from '$lib/domain/status';
+	import { metaDescription } from '$lib/domain/text';
 	import { addToast } from '$lib/ui/toasts.svelte';
+	import Seo from '$lib/ui/Seo.svelte';
 	import type { EmbedServer, SkipTimes } from '$lib/api/schemas/embeds';
 	import type { PageData } from './$types';
 
@@ -43,6 +45,13 @@
 	);
 
 	const currentEpisode = $derived(episodes.find((e) => e.number === ep) ?? null);
+	const watchDescription = $derived(
+		metaDescription(
+			currentEpisode?.title
+				? `Episode ${ep}: ${currentEpisode.title}. ${data.detail.description ?? ''}`
+				: `Episode ${ep} of ${data.detail.title.romaji}. ${data.detail.description ?? ''}`
+		)
+	);
 	const { prev: prevEp, next: nextEp } = $derived(prevNext(episodes, ep));
 
 	// Category starts from `?cat`, else the persisted pref; captured once so a
@@ -157,12 +166,15 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Watch {data.detail.title.romaji} · Eruki</title>
-</svelte:head>
+<Seo
+	title="Watch {data.detail.title.romaji}{currentEpisode || ep ? ` E${ep}` : ''}"
+	description={watchDescription}
+	image={data.detail.bannerImage ?? data.detail.coverImage}
+	type="video.tv_show"
+/>
 
 <div
-	class="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[1fr_380px] lg:items-start lg:gap-6"
+	class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[1fr_380px] lg:items-start lg:gap-6"
 >
 	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
 		<div class="order-1">

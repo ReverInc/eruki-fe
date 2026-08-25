@@ -1,16 +1,29 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { CalendarBlankIcon, ClockCounterClockwiseIcon, GearSixIcon, HouseIcon, TrendUpIcon } from 'phosphor-svelte';
+	import { goto } from '$app/navigation';
+	import {
+		CalendarBlankIcon,
+		ClockCounterClockwiseIcon,
+		GearSixIcon,
+		HouseIcon,
+		ShuffleIcon,
+		TrendUpIcon,
+		UserIcon
+	} from 'phosphor-svelte';
 	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
+	import { randomWatchHref } from '$lib/features/browse/random';
+	import VersionChip from './VersionChip.svelte';
+	import { addToast } from './toasts.svelte';
 
 	let { open, onclose }: { open: boolean; onclose: () => void } = $props();
 
 	let panel: HTMLElement | undefined = $state();
 	let previouslyFocused: HTMLElement | null = null;
+	let randomInFlight = $state(false);
 
 	const navItems = [
 		{ href: '/', label: 'Home', icon: HouseIcon },
-		{ href: '/trending', label: 'Trending', icon: TrendUpIcon },
+		{ href: '/seasonal', label: 'Seasonal', icon: TrendUpIcon },
 		{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
 		{ href: '/history', label: 'History', icon: ClockCounterClockwiseIcon }
 	];
@@ -19,11 +32,19 @@
 		return page.url.pathname === href;
 	}
 
+	/**
+	 * The active row carries three cues, not one: accent text, an accent wash,
+	 * and a left accent bar. Two of the three survive a colour-vision difference
+	 * or a dimmed screen, which one alone does not.
+	 */
+	const rowBase =
+		'relative flex h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-left text-sm transition-colors duration-[var(--transition-fast)]';
+	const rowIdle = `${rowBase} text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]`;
+
 	function itemClass(active: boolean): string {
-		const base = 'flex h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm';
 		return active
-			? `${base} text-[var(--color-accent)] bg-[var(--color-accent-10)]`
-			: `${base} text-[var(--color-text-primary)]`;
+			? `${rowBase} bg-[var(--color-accent-10)] text-[var(--color-accent)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-[var(--color-accent)] before:content-['']`
+			: rowIdle;
 	}
 
 	function handleSettings(): void {
@@ -31,9 +52,48 @@
 		onclose();
 	}
 
-	function handleKeydown(event: KeyboardEvent): void {
-		if (open && event.key === 'Escape') {
+	async function handleRandom(): Promise<void> {
+		if (randomInFlight) return;
+		randomInFlight = true;
+		try {
+			const href = await randomWatchHref(window.fetch);
+			if (!href) {
+				addToast('Random pick failed, try again', 'error');
+				return;
+			}
 			onclose();
+			goto(href);
+		} catch {
+			addToast('Random pick failed, try again', 'error');
+		} finally {
+			randomInFlight = false;
+		}
+	}
+
+	function handleKeydown(event: KeyboardEvent): void {
+		if (!open) return;
+		if (event.key === 'Escape') {
+			onclose();
+			return;
+		}
+		if (event.key !== 'Tab' || !panel) return;
+
+		// Keep Tab inside the panel. Without this the focus order walks straight
+		// out into the page behind the scrim, which is still there but inert.
+		const focusables = panel.querySelectorAll<HTMLElement>(
+			'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+		);
+		if (focusables.length === 0) return;
+		const first = focusables[0];
+		const last = focusables[focusables.length - 1];
+		const active = document.activeElement;
+
+		if (event.shiftKey && (active === first || active === panel)) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && active === last) {
+			event.preventDefault();
+			first.focus();
 		}
 	}
 
@@ -73,38 +133,46 @@
 					</a>
 				</li>
 			{/each}
+			<li>
+				<!-- Mirrors the top bar's shuffle, which is desktop-only: at 360px the
+				     bar cannot carry five controls, so the drawer owns Random on mobile. -->
+				<button
+					type="button"
+					class="{rowIdle} disabled:opacity-50"
+					disabled={randomInFlight}
+					onclick={handleRandom}
+				>
+					<ShuffleIcon size={18} />
+					Random anime
+				</button>
+			</li>
 		</ul>
 
 		<div class="my-3" style="border-top: var(--border-hairline);"></div>
 
 		<ul class="flex flex-col gap-1">
 			<li>
-				<button
-					type="button"
-					class="flex h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-left text-sm text-[var(--color-text-primary)]"
-					onclick={handleSettings}
+				<a
+					href="/profile"
+					class={itemClass(isActive('/profile'))}
+					aria-current={isActive('/profile') ? 'page' : undefined}
+					onclick={onclose}
 				>
+					<UserIcon size={18} />
+					Profile
+				</a>
+			</li>
+			<li>
+				<button type="button" class={rowIdle} onclick={handleSettings}>
 					<GearSixIcon size={18} />
 					Settings
 				</button>
 			</li>
-			<li>
-				<a
-					href="/profile"
-					class="flex h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm text-[var(--color-text-primary)]"
-					onclick={onclose}
-				>
-					Profile
-				</a>
-			</li>
 		</ul>
 
-		<div class="mt-auto pt-3">
-			<span
-				class="inline-block rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1 font-mono text-xs text-[var(--color-text-muted)]"
-			>
-				v{__APP_VERSION__}
-			</span>
+		<div class="mt-auto flex items-center justify-between pt-3">
+			<span class="text-[11px] text-[var(--color-text-muted)]">Eruki</span>
+			<VersionChip />
 		</div>
 	</nav>
 {/if}

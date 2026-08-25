@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 
 	try {
 		// `/api/anime/seasonal` is sorted POPULARITY_DESC server-side and is not
-		// selectable; the old `sort` param on trending was silently discarded.
+		// selectable; the old `sort` param was silently discarded upstream.
 		const res = await getSeasonal({ fetch }, { season, year, page, perPage: 24 });
 		return { season, year, page, items: res.items, hasNextPage: res.pageInfo.hasNextPage };
 	} catch {

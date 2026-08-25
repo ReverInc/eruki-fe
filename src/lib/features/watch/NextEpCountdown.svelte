@@ -26,7 +26,7 @@
 	>
 		<span class="text-sm font-semibold text-[var(--color-text-primary)]">
 			{#if reduced}
-				Episode {next.episode} · {formatAbsolute(next.airingAt)}
+				Episode {next.episode}, {formatAbsolute(next.airingAt)}
 			{:else}
 				Episode {next.episode} in {formatCountdown(msUntil)}
 			{/if}

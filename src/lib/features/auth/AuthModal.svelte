@@ -17,7 +17,7 @@
 	let previouslyFocused: HTMLElement | null = null;
 
 	const inputClass =
-		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2.5 py-2 text-sm text-[var(--color-text-primary)]';
+		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2.5 py-2 text-sm text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] focus:bg-[var(--color-bg-highest)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]';
 
 	function selectTab(next: Tab): void {
 		tab = next;
@@ -125,7 +125,6 @@
 							minlength="2"
 							autocomplete="name"
 							class={inputClass}
-							style="border: var(--border-strong);"
 						/>
 					</label>
 				{/if}
@@ -137,7 +136,6 @@
 						required
 						autocomplete="email"
 						class={inputClass}
-						style="border: var(--border-strong);"
 					/>
 				</label>
 				<label class="flex flex-col gap-1 text-xs text-[var(--color-text-muted)]">
@@ -149,7 +147,6 @@
 						minlength="8"
 						autocomplete={tab === 'signin' ? 'current-password' : 'new-password'}
 						class={inputClass}
-						style="border: var(--border-strong);"
 					/>
 				</label>
 

@@ -9,6 +9,8 @@ const EMPTY_SCHEDULE: ScheduleItem[] = [];
 
 const LATEST_LIMIT = 15;
 const LATEST_DAYS = 7;
+// Matched to LATEST_LIMIT so the sidebar column ends level with the grid.
+const SEASONAL_LIMIT = 15;
 const LATEST_FALLBACK_DAYS = 14;
 
 function settled<T>(r: PromiseSettledResult<T>, fallback: T): T {
@@ -33,7 +35,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		getTrending(ctx, { perPage: 10 }),
 		getSchedule(ctx, latest.from, latest.to),
 		getSchedule(ctx, week.from, week.to),
-		getSeasonal(ctx, { season: season.season, year: season.year, perPage: 10 })
+		getSeasonal(ctx, { season: season.season, year: season.year, perPage: SEASONAL_LIMIT })
 	]);
 
 	let latestItems = settled(latestAirings, { items: EMPTY_SCHEDULE }).items;
@@ -55,7 +57,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		schedule: settled(weekly, { items: EMPTY_SCHEDULE }).items,
 		seasonal: settled(seasonal, {
 			items: EMPTY_ANIME,
-			pageInfo: { page: 1, perPage: 10, hasNextPage: false }
+			pageInfo: { page: 1, perPage: SEASONAL_LIMIT, hasNextPage: false }
 		}).items,
 		season
 	};

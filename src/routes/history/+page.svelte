@@ -13,6 +13,7 @@
 	import ContinueCard from '$lib/ui/ContinueCard.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import Chip from '$lib/ui/Chip.svelte';
+	import Seo from '$lib/ui/Seo.svelte';
 
 	let entries: HistoryEntry[] = $state([]);
 	let loaded = $state(false);
@@ -37,22 +38,28 @@
 	}
 </script>
 
-<svelte:head>
-	<title>History · Eruki</title>
-</svelte:head>
+<!-- Somebody's viewing history: never indexed. -->
+<Seo title="History" description="The episodes you have watched." noindex />
 
-<div class="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6">
+<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
 	<h1 class="text-2xl font-extrabold text-[var(--color-text-primary)]">History</h1>
 
 	{#if !session.user}
 		<div
-			class="flex flex-col items-start gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+			class="flex flex-col items-start gap-3 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between"
 			style="border: var(--border-hairline);"
 		>
-			<p class="text-sm text-[var(--color-text-secondary)]">Sign in to sync your history across devices.</p>
+			<div class="flex flex-col gap-1">
+				<p class="text-sm font-semibold text-[var(--color-text-primary)]">
+					This history lives in this browser
+				</p>
+				<p class="text-[13px] text-[var(--color-text-muted)]">
+					Sign in to carry it to your other devices. Nothing here is lost either way.
+				</p>
+			</div>
 			<button
 				type="button"
-				class="rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
+				class="shrink-0 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-[13px] font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
 				onclick={openAuthModal}
 			>
 				Sign in
@@ -66,7 +73,7 @@
 		{#if continuing.length > 0}
 			<div class="flex flex-col gap-3">
 				<h2 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">Continue watching</h2>
-				<div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 					{#each continuing as entry (entry.animeId)}
 						<ContinueCard {entry} onremove={handleRemove} />
 					{/each}
@@ -77,11 +84,14 @@
 		{#if entries.length > 0}
 			<div class="flex flex-col gap-3">
 				<h2 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">History</h2>
-				<div class="flex flex-col gap-1">
+				<div
+					class="flex flex-col divide-y divide-[rgba(245,247,250,0.08)] rounded-[var(--radius-md)] bg-[var(--color-bg-surface)]"
+					style="border: var(--border-hairline);"
+				>
 					{#each entries as entry (entry.animeId)}
 						<a
 							href={watchHref(entry)}
-							class="flex items-center gap-3 rounded-[var(--radius-sm)] p-1.5 transition hover:bg-[var(--color-bg-elevated)]"
+							class="flex items-center gap-3 px-3 py-2 transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)]"
 						>
 							<div class="h-14 w-10 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]">
 								{#if entry.coverImage}
@@ -98,8 +108,11 @@
 							<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 								<span class="line-clamp-1 text-[13px] {entry.title ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)] italic'}">{displayTitle(entry)}</span>
 								<div class="flex items-center gap-1.5">
-									<span class="text-[11px] text-[var(--color-text-muted)]">
-										EP {entry.episodeNumber} · {entry.category === 'dub' ? 'Dub' : 'Sub'}
+									<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+										EP {entry.episodeNumber}
+									</span>
+									<span class="text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+										{entry.category === 'dub' ? 'Dub' : 'Sub'}
 									</span>
 									<Chip mono>{entry.completed ? 'Done' : progressFraction(entry.progressSec, entry.durationSec)}</Chip>
 								</div>

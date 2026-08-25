@@ -16,7 +16,7 @@
 		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">Related</h3>
 		<div class="flex flex-col gap-2">
 			{#each relations as item (item.id)}
-				{@const meta = [humanizeRelation(item.relationType), humanizeFormat(item.format)].filter(Boolean).join(' · ')}
+				{@const meta = [humanizeRelation(item.relationType), humanizeFormat(item.format)].filter(Boolean).join(', ')}
 				{#if item.id === currentId}
 					<div class="flex items-center gap-2 rounded-[var(--radius-sm)] p-1">
 						<div

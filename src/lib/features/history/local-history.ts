@@ -35,3 +35,13 @@ export function removeLocalHistory(animeId: number): void {
 	if (!hasLocalStorage()) return;
 	writeLocalHistory(readLocalHistory().filter((e) => e.animeId !== animeId));
 }
+
+/**
+ * Drops the browser's mirror only. The account's rows are untouched - there is
+ * no bulk delete on `/api/user/history` - so the profile must say so rather
+ * than implying this wipes everything.
+ */
+export function clearLocalHistory(): void {
+	if (!hasLocalStorage()) return;
+	writeLocalHistory([]);
+}

@@ -47,9 +47,36 @@ body { margin: 0; min-height: 100dvh; }
 
 ::selection { background: var(--color-accent-25); }
 
+/* Browser chrome we did not draw still ships with this page. A default light
+   scrollbar on a near-black surface is the loudest tell that nobody looked. */
+* { scrollbar-width: thin; scrollbar-color: rgba(245, 247, 250, 0.16) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 247, 250, 0.16);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(245, 247, 250, 0.28); background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+input, textarea { caret-color: var(--color-accent); }
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Form controls opt out of the offset accent ring: on a field it reads as a
+   stray box floating around the input rather than as part of it. They are not
+   left without an indicator - each one draws a tight neutral ring on its own
+   box instead, which WCAG 2.4.7 still requires and which sits flush with the
+   field's radius. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

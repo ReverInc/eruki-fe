@@ -33,13 +33,16 @@ export const SEARCH_SORTS = [
 ] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
 
-export const SEARCH_FORMATS = ['TV', 'TV_SHORT', 'MOVIE', 'SPECIAL', 'OVA', 'ONA'] as const;
-export type SearchFormat = (typeof SEARCH_FORMATS)[number];
-
+/**
+ * `format` is deliberately absent. The platform serves `format: TV` only and
+ * enforces it server-side, so `TV` is the sole accepted value and anything else
+ * is a `400 BAD_REQUEST` (api.md, "This platform serves format: TV only").
+ * Sending the one legal value adds nothing, and exposing the parameter would
+ * offer a filter whose every other setting is an error.
+ */
 export interface SearchParams extends PageParams {
 	q: string;
 	genre?: string;
-	format?: SearchFormat;
 	sort?: SearchSort;
 }
 
@@ -73,7 +76,6 @@ export function searchAnime(ctx: Ctx, params: SearchParams) {
 		page: params.page,
 		perPage: params.perPage,
 		genre: params.genre,
-		format: params.format,
 		sort: params.sort
 	});
 	return apiGet(ctx, `/api/anime/search${query}`, AnimeListResponseSchema);

@@ -98,14 +98,20 @@ describe('anime endpoints', () => {
 		await searchAnime(ctx, {
 			q: 'death note',
 			page: 3,
-			format: 'TV',
 			sort: 'SCORE_DESC',
 			genre: 'Thriller'
 		});
 		expect(fetchStub).toHaveBeenCalledWith(
-			`${BASE}/api/anime/search?q=death+note&page=3&genre=Thriller&format=TV&sort=SCORE_DESC`,
+			`${BASE}/api/anime/search?q=death+note&page=3&genre=Thriller&sort=SCORE_DESC`,
 			undefined
 		);
+	});
+
+	it('never sends format, which the platform accepts only as TV and 400s otherwise', async () => {
+		const { ctx, fetchStub } = makeCtx(LIST);
+		await searchAnime(ctx, { q: 'frieren', sort: 'SCORE_DESC' });
+		const url = fetchStub.mock.calls[0][0] as string;
+		expect(url).not.toContain('format');
 	});
 
 	it('searchAnime omits absent optional filters', async () => {

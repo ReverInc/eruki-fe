@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { CaretLeftIcon, CaretRightIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
+	import { MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
 	import PosterCard from '$lib/ui/PosterCard.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import Pager from '$lib/ui/Pager.svelte';
+	import Seo from '$lib/ui/Seo.svelte';
 	import FilterBar from '$lib/features/browse/FilterBar.svelte';
 	import type { PageData } from './$types';
 
@@ -11,7 +13,6 @@
 	interface SearchState {
 		q: string;
 		sort: string;
-		format?: string;
 		season?: string;
 		year?: number;
 		page: number;
@@ -28,7 +29,6 @@
 		const state: SearchState = {
 			q: data.q,
 			sort: data.sort,
-			format: data.format,
 			season: data.season,
 			year: data.year,
 			page: data.page,
@@ -37,7 +37,6 @@
 		const params = new URLSearchParams();
 		if (state.q) params.set('q', state.q);
 		if (state.sort) params.set('sort', state.sort);
-		if (state.format) params.set('format', state.format);
 		if (state.season) params.set('season', state.season);
 		if (state.year !== undefined) params.set('year', String(state.year));
 		params.set('page', String(state.page));
@@ -59,7 +58,6 @@
 
 	function handleFilterChange(partial: {
 		sort?: string;
-		format?: string;
 		season?: string;
 		year?: number;
 	}): void {
@@ -69,15 +67,34 @@
 	function goToPage(page: number): void {
 		goto(buildHref({ page }));
 	}
+
+	/**
+	 * Tracks are sized rather than counted so three results do not stretch into
+	 * six columns' worth of card, and the container is capped to the number of
+	 * results there actually are.
+	 */
+	const TRACK = 150;
+	const GAP = 12;
+	const gridStyle = $derived(
+		`grid-template-columns: repeat(auto-fill, minmax(${TRACK}px, 1fr));` +
+			(data.items.length > 0 && data.items.length < 8
+				? ` max-width: ${data.items.length * (TRACK + GAP)}px;`
+				: '')
+	);
 </script>
 
-<svelte:head>
-	<title>Search · Eruki</title>
-</svelte:head>
+<Seo
+	title={data.mode === 'search' ? `${data.q}` : 'Search'}
+	description={data.mode === 'search'
+		? `TV anime matching “${data.q}” on Eruki.`
+		: 'Search the TV anime catalogue by title, or browse a season.'}
+/>
 
-<div class="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-6">
+<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
 	<div class="flex flex-col gap-4">
-		<div class="flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-4">
+		<div
+			class="flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-4 transition-colors duration-[var(--transition-fast)] focus-within:bg-[var(--color-bg-highest)] focus-within:ring-1 focus-within:ring-[rgba(245,247,250,0.45)] md:hidden"
+		>
 			<MagnifyingGlassIcon size={18} class="shrink-0 text-[var(--color-text-muted)]" />
 			<input
 				bind:value={queryInput}
@@ -100,7 +117,6 @@
 
 		<FilterBar
 			sort={data.sort}
-			format={data.format}
 			season={data.season}
 			year={data.year}
 			mode={data.mode}
@@ -112,36 +128,21 @@
 		<h1 class="min-w-0 truncate text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">
 			{data.mode === 'search' ? `Results for "${data.q}"` : 'Browse'}
 		</h1>
-		<div class="flex shrink-0 items-center gap-1.5">
-			<button
-				type="button"
-				class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)] disabled:opacity-40"
-				aria-label="Previous page"
-				disabled={data.page <= 1}
-				onclick={() => goToPage(data.page - 1)}
-			>
-				<CaretLeftIcon size={16} />
-			</button>
-			<span class="font-mono text-xs text-[var(--color-text-muted)]">Page {data.page}</span>
-			<button
-				type="button"
-				class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-primary)] transition hover:bg-[var(--color-bg-elevated)] disabled:opacity-40"
-				aria-label="Next page"
-				disabled={!data.hasNextPage}
-				onclick={() => goToPage(data.page + 1)}
-			>
-				<CaretRightIcon size={16} />
-			</button>
-		</div>
+		<Pager page={data.page} hasNext={data.hasNextPage} onchange={goToPage} />
 	</div>
 
 	{#if data.items.length === 0}
 		<EmptyState message="No results. Try adjusting your filters." />
 	{:else}
-		<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+		<div class="grid gap-3" style={gridStyle}>
 			{#each data.items as anime (anime.id)}
 				<PosterCard {anime} />
 			{/each}
 		</div>
+		{#if data.items.length >= 12}
+			<div class="flex justify-center pt-2">
+				<Pager page={data.page} hasNext={data.hasNextPage} onchange={goToPage} />
+			</div>
+		{/if}
 	{/if}
 </div>

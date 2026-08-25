@@ -10,7 +10,7 @@
 	let previouslyFocused: HTMLElement | null = null;
 
 	const selectClass =
-		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)]';
+		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]';
 
 	function loadPrefs(): void {
 		spoilers = getPref('pref:spoilers', 'on') === 'on';
@@ -95,7 +95,7 @@
 						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Default audio</span>
 						<span class="text-xs text-[var(--color-text-muted)]">Preferred track when an episode has both</span>
 					</div>
-					<select class={selectClass} style="border: var(--border-strong);" value={category} onchange={handleCategory}>
+					<select class={selectClass} value={category} onchange={handleCategory}>
 						<option value="sub">Sub</option>
 						<option value="dub">Dub</option>
 					</select>
@@ -131,7 +131,7 @@
 						<span class="text-sm font-semibold text-[var(--color-text-primary)]">Episode list view</span>
 						<span class="text-xs text-[var(--color-text-muted)]">How the episode list displays by default</span>
 					</div>
-					<select class={selectClass} style="border: var(--border-strong);" value={epview} onchange={handleEpview}>
+					<select class={selectClass} value={epview} onchange={handleEpview}>
 						<option value="auto">Auto</option>
 						<option value="rows">Rows</option>
 						<option value="grid">Grid</option>

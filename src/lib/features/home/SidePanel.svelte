@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { CaretDownIcon, CaretUpIcon } from 'phosphor-svelte';
 	import ListRowCard from '$lib/ui/ListRowCard.svelte';
 	import type { Anime } from '$lib/api/schemas/anime';
 
@@ -9,9 +8,8 @@
 		to = 'watch'
 	}: { title: string; items: Anime[]; to?: 'watch' | 'info' } = $props();
 
-	let expanded = $state(false);
-
-	let visible = $derived(expanded ? items : items.slice(0, 5));
+	// No expander: the caller decides how many rows there are, and this column is
+	// sized to sit alongside the grid beside it rather than to be unfolded.
 </script>
 
 {#if items.length > 0}
@@ -21,23 +19,9 @@
 	>
 		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">{title}</h3>
 		<div class="flex flex-col gap-2">
-			{#each visible as anime (anime.id)}
+			{#each items as anime (anime.id)}
 				<ListRowCard {anime} {to} />
 			{/each}
 		</div>
-		{#if items.length > 5}
-			<button
-				type="button"
-				class="flex items-center justify-center rounded-[var(--radius-md)] py-1 text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-elevated)]"
-				aria-label={expanded ? 'Show less' : 'Show more'}
-				onclick={() => (expanded = !expanded)}
-			>
-				{#if expanded}
-					<CaretUpIcon size={16} />
-				{:else}
-					<CaretDownIcon size={16} />
-				{/if}
-			</button>
-		{/if}
 	</div>
 {/if}

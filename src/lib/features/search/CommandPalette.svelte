@@ -1,22 +1,35 @@
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
-	import { searchAnime } from '$lib/api/endpoints/anime';
-	import type { Anime } from '$lib/api/schemas/anime';
-	import { humanizeFormat } from '$lib/domain/status';
+	import { MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
 	import { slugify } from '$lib/domain/slug';
-	import { MagnifyingGlassIcon } from 'phosphor-svelte';
-	import Chip from '$lib/ui/Chip.svelte';
+	import type { Anime } from '$lib/api/schemas/anime';
+	import SearchResults from './SearchResults.svelte';
+	import {
+		closeSearchSheet,
+		loadRecent,
+		moveActive,
+		openSearchSheet,
+		queryChanged,
+		rememberQuery,
+		resetQuery,
+		search,
+		searchSheet,
+		trimmedQuery
+	} from './search.svelte';
 
-	let query = $state('');
+	/**
+	 * The inline field, `md` and up. Below that the bar shows `SearchTrigger`
+	 * instead, and the sheet itself is mounted by the layout - a `position:
+	 * fixed` overlay rendered inside the top bar is clipped to it, because
+	 * `backdrop-filter` makes the header a containing block for fixed
+	 * descendants.
+	 *
+	 * This stays mounted (hidden) below `md` so the `/` and Cmd-K shortcuts keep
+	 * working on a tablet with a keyboard attached.
+	 */
 	let open = $state(false);
-	let results: Anime[] = $state([]);
-	let activeIndex = $state(-1);
-
 	let rootEl: HTMLDivElement | undefined = $state();
 	let inputEl: HTMLInputElement | undefined = $state();
-
-	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
-	let searchToken = 0;
 
 	function isTypingTarget(target: EventTarget | null): boolean {
 		if (!(target instanceof HTMLElement)) return false;
@@ -27,71 +40,60 @@
 		if (isTypingTarget(event.target)) return;
 		const isSlash = event.key === '/';
 		const isCmdK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
-		if (isSlash || isCmdK) {
-			event.preventDefault();
+		if (!isSlash && !isCmdK) return;
+		event.preventDefault();
+		if (window.matchMedia('(min-width: 768px)').matches) {
+			loadRecent();
+			open = true;
 			inputEl?.focus();
+		} else {
+			openSearchSheet();
 		}
 	}
 
 	function handleWindowClick(event: MouseEvent): void {
-		if (!rootEl) return;
-		if (!rootEl.contains(event.target as Node)) {
-			open = false;
-		}
-	}
-
-	async function runSearch(trimmed: string): Promise<void> {
-		const token = ++searchToken;
-		try {
-			const ctx = { fetch: window.fetch };
-			const res = await searchAnime(ctx, { q: trimmed, page: 1 });
-			if (token !== searchToken) return;
-			results = res.items.slice(0, 6);
-			open = true;
-		} catch {
-			if (token !== searchToken) return;
-			results = [];
-			open = true;
-		}
+		if (!rootEl || searchSheet.open) return;
+		if (!rootEl.contains(event.target as Node)) open = false;
 	}
 
 	function handleInput(): void {
-		activeIndex = -1;
-		if (debounceTimer) clearTimeout(debounceTimer);
-		const trimmed = query.trim();
-		if (trimmed.length < 2) {
-			searchToken++;
-			results = [];
-			open = false;
-			return;
-		}
-		debounceTimer = setTimeout(() => runSearch(trimmed), 250);
+		open = true;
+		queryChanged();
 	}
 
 	function selectResult(anime: Anime): void {
+		rememberQuery(trimmedQuery());
 		open = false;
+		closeSearchSheet();
 		goto(`/watch/${anime.id}/${slugify(anime.title.romaji)}`);
 	}
 
+	function useRecent(term: string): void {
+		search.query = term;
+		queryChanged();
+		inputEl?.focus();
+	}
+
 	function commit(): void {
-		const active = activeIndex >= 0 ? results[activeIndex] : undefined;
-		open = false;
+		const active = search.activeIndex >= 0 ? search.results[search.activeIndex] : undefined;
 		if (active) {
-			goto(`/watch/${active.id}/${slugify(active.title.romaji)}`);
-		} else {
-			goto('/search?q=' + encodeURIComponent(query));
+			selectResult(active);
+			return;
 		}
+		const term = trimmedQuery();
+		if (term.length === 0) return;
+		rememberQuery(term);
+		open = false;
+		goto('/search?q=' + encodeURIComponent(term));
 	}
 
 	function handleInputKeydown(event: KeyboardEvent): void {
 		if (event.key === 'ArrowDown') {
 			event.preventDefault();
-			if (results.length === 0) return;
-			activeIndex = (activeIndex + 1) % results.length;
+			moveActive(1);
 		} else if (event.key === 'ArrowUp') {
 			event.preventDefault();
-			if (results.length === 0) return;
-			activeIndex = (activeIndex - 1 + results.length) % results.length;
+			moveActive(-1);
 		} else if (event.key === 'Enter') {
 			event.preventDefault();
 			commit();
@@ -108,80 +110,54 @@
 
 <svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
-<div class="relative w-full" bind:this={rootEl}>
-	<div class="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-2">
+<div class="relative w-full max-w-xl" bind:this={rootEl}>
+	<div
+		class="hidden h-10 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 transition-colors duration-[var(--transition-fast)] focus-within:bg-[var(--color-bg-highest)] focus-within:ring-1 focus-within:ring-[rgba(245,247,250,0.45)] md:flex"
+	>
 		<MagnifyingGlassIcon size={16} class="shrink-0 text-[var(--color-text-muted)]" />
 		<input
 			bind:this={inputEl}
-			bind:value={query}
+			bind:value={search.query}
 			type="text"
 			role="combobox"
 			aria-expanded={open}
 			aria-controls="palette-listbox"
-			aria-activedescendant={activeIndex >= 0 ? `palette-opt-${activeIndex}` : undefined}
+			aria-activedescendant={search.activeIndex >= 0
+				? `palette-opt-${search.activeIndex}`
+				: undefined}
 			placeholder="Search anime"
 			class="min-w-0 flex-1 bg-transparent text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]"
 			oninput={handleInput}
+			onfocus={() => {
+				loadRecent();
+				open = true;
+			}}
 			onkeydown={handleInputKeydown}
 		/>
-		<kbd class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1.5 py-0.5 text-xs text-[var(--color-text-muted)]">
-			⌘K
-		</kbd>
+		{#if search.query}
+			<button
+				type="button"
+				class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]"
+				aria-label="Clear search"
+				onclick={resetQuery}
+			>
+				<XIcon size={12} />
+			</button>
+		{:else}
+			<kbd
+				class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--color-text-muted)]"
+			>
+				⌘K
+			</kbd>
+		{/if}
 	</div>
 
-	{#if open}
+	{#if open && !searchSheet.open}
 		<div
-			class="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-surface)]"
+			class="absolute left-0 top-full z-50 mt-2 hidden w-full overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] md:block"
 			style="border: var(--border-hairline); box-shadow: var(--shadow-card);"
 		>
-			{#if results.length > 0}
-				<ul id="palette-listbox" role="listbox" class="max-h-96 overflow-y-auto">
-					{#each results as anime, i (anime.id)}
-						<!-- svelte-ignore a11y_click_events_have_key_events -->
-						<li
-							id={`palette-opt-${i}`}
-							role="option"
-							aria-selected={i === activeIndex}
-							class="flex cursor-pointer items-center gap-3 px-3 py-2 {i === activeIndex
-								? 'bg-[var(--color-accent-10)]'
-								: ''}"
-							onmouseenter={() => (activeIndex = i)}
-							onclick={() => selectResult(anime)}
-						>
-							<img
-								src={anime.coverImage ?? ''}
-								alt={anime.title.romaji}
-								loading="lazy"
-								referrerpolicy="no-referrer"
-								class="h-11 w-8 shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] object-cover"
-							/>
-							<span class="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{anime.title.romaji}</span>
-							<span class="flex shrink-0 items-center gap-1">
-								{#if humanizeFormat(anime.format)}
-									<Chip>{humanizeFormat(anime.format)}</Chip>
-								{/if}
-								{#if anime.episodes != null}
-									<Chip mono>{anime.episodes} ep</Chip>
-								{/if}
-								{#if anime.meanScore != null}
-									<Chip mono>★ {anime.meanScore}</Chip>
-								{/if}
-							</span>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="px-3 py-4 text-sm text-[var(--color-text-muted)]">No results</p>
-			{/if}
-			<div
-				class="flex items-center justify-between px-3 py-2 text-xs text-[var(--color-text-muted)]"
-				style="border-top: var(--border-hairline);"
-			>
-				<span>↑↓ navigate · ⏎ select · Esc close</span>
-				<a href={`/search?q=${encodeURIComponent(query)}`} class="text-[var(--color-accent)] hover:underline">
-					View all
-				</a>
-			</div>
+			<SearchResults onselect={selectResult} onrecent={useRecent} />
 		</div>
 	{/if}
 </div>

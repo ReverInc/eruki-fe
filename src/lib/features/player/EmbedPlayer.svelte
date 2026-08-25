@@ -256,6 +256,15 @@
 	</div>
 
 	{#if servers.length > 0}
+		<!-- The player is another origin: when a provider serves an error page
+		     instead of the episode, nothing here can detect it. Saying so beside
+		     the picker is the only honest help we can offer, and it points at the
+		     control that actually fixes it. -->
+		{#if servers.length > 1}
+			<p class="text-[11px] text-[var(--color-text-muted)]">
+				Video not loading? Switch to another server below.
+			</p>
+		{/if}
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">Servers</span>
 			{#each servers as server, i (server.id)}

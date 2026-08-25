@@ -1,28 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { dayWindow, groupByHour } from '$lib/domain/airing';
+	import { dayWindow, formatCountdown } from '$lib/domain/airing';
 	import { slugify } from '$lib/domain/slug';
-	import Chip from '$lib/ui/Chip.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import ScheduleDayStrip, { type DayOption } from '$lib/features/schedule/ScheduleDayStrip.svelte';
+	import ScheduleRows from '$lib/features/schedule/ScheduleRows.svelte';
+	import Seo from '$lib/ui/Seo.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-
-	const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-	const MONTHS = [
-		'Jan',
-		'Feb',
-		'Mar',
-		'Apr',
-		'May',
-		'Jun',
-		'Jul',
-		'Aug',
-		'Sep',
-		'Oct',
-		'Nov',
-		'Dec'
-	];
 
 	function toISODate(date: Date): string {
 		const y = date.getFullYear();
@@ -40,14 +25,8 @@
 		return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
 	}
 
-	function timeLabel(airingAt: number): string {
-		const d = new Date(airingAt * 1000);
-		return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-	}
-
 	// "Today" is fixed for the lifetime of this component instance (this page
-	// is not a live clock), matching the sibling ScheduleWidget's non-reactive
-	// `today`.
+	// is not a live clock), matching the home page's ScheduleBand.
 	const today = new Date();
 	const todayISO = toISODate(today);
 	const yesterdayISO = toISODate(addDays(today, -1));
@@ -88,7 +67,18 @@
 		return data.items.filter((it) => it.airingAt >= from && it.airingAt < to);
 	});
 
-	const hourGroups = $derived(groupByHour(dayItems));
+	// The strip carries a count per day, so the whole week has to be bucketed,
+	// not just the day on screen.
+	const dayOptions = $derived<DayOption[]>(
+		weekDates.map((date) => {
+			const { from, to } = dayWindow(date);
+			return {
+				id: toISODate(date),
+				date,
+				count: data.items.filter((it) => it.airingAt >= from && it.airingAt < to).length
+			};
+		})
+	);
 
 	function jumpTo(iso: string): void {
 		goto(`/schedule?d=${iso}`);
@@ -101,156 +91,103 @@
 	function shiftWeek(delta: number): void {
 		goto(`/schedule?d=${toISODate(addDays(selectedDate, delta * 7))}`);
 	}
+
+	const jumps = [
+		{ iso: yesterdayISO, label: 'Yesterday' },
+		{ iso: todayISO, label: 'Today' },
+		{ iso: tomorrowISO, label: 'Tomorrow' }
+	];
+
+	/**
+	 * The day you are already on reads as selected, not as unavailable. The
+	 * previous version disabled it, which rendered "Today" at 40% opacity on the
+	 * page's default view - the one state where it should be the clearest.
+	 */
+	function jumpClass(active: boolean): string {
+		const base =
+			'rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] font-semibold transition-colors duration-[var(--transition-fast)]';
+		return active
+			? `${base} bg-[var(--color-accent-10)] text-[var(--color-accent)]`
+			: `${base} bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]`;
+	}
 </script>
 
-<svelte:head>
-	<title>Airing schedule · Eruki</title>
-</svelte:head>
+<Seo
+	title="Airing schedule"
+	description="This week's TV anime broadcast schedule, day by day, in your own timezone."
+/>
 
-<div class="mx-auto flex w-full max-w-[900px] flex-col gap-6 px-4 py-6">
+<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
 	{#if highlights.length > 0}
-		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-			{#each highlights as item (`${item.anime.id}-${item.episode}`)}
-				<a
-					href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
-					class="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)]"
-					style="border: var(--border-hairline);"
-				>
-					{#if item.anime.coverImage}
-						<img
-							src={item.anime.coverImage}
-							alt=""
-							aria-hidden="true"
-							loading="lazy"
-							referrerpolicy="no-referrer"
-							class="absolute inset-0 h-full w-full object-cover brightness-50 transition duration-[var(--transition-fast)] group-hover:brightness-[0.35]"
-						/>
-					{/if}
-					<div
-						class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"
-					></div>
-					<div class="relative flex flex-col gap-1.5 p-3">
-						<span class="line-clamp-1 text-sm font-bold text-[var(--color-text-primary)]"
-							>{item.anime.title.romaji}</span
+		<section class="flex flex-col gap-2">
+			<h2 class="text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]">
+				Up next
+			</h2>
+			<!-- Panels rather than 16:9 banners: the only image available is the 2:3
+			     cover, and cropping it to landscape cut through the artwork on every
+			     card. -->
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+				{#each highlights as item (`${item.anime.id}-${item.episode}`)}
+					<a
+						href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
+						class="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-2 transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)]"
+						style="border: var(--border-hairline);"
+					>
+						<div
+							class="h-[72px] w-[52px] shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]"
 						>
-						<div class="flex gap-1.5">
-							<Chip mono>EP {item.episode}</Chip>
-							<Chip mono>{timeLabel(item.airingAt)}</Chip>
+							{#if item.anime.coverImage}
+								<img
+									src={item.anime.coverImage}
+									alt=""
+									aria-hidden="true"
+									loading="lazy"
+									referrerpolicy="no-referrer"
+									class="h-full w-full object-cover"
+								/>
+							{/if}
 						</div>
-					</div>
-				</a>
-			{/each}
-		</div>
+						<div class="flex min-w-0 flex-1 flex-col gap-1">
+							<span class="line-clamp-2 text-[13px] font-semibold leading-tight text-[var(--color-text-primary)]">
+								{item.anime.title.romaji}
+							</span>
+							<span class="font-mono text-[11px] text-[var(--color-accent)]">EP {item.episode}</span>
+							<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+								in {formatCountdown((item.airingAt - now) * 1000)}
+							</span>
+						</div>
+					</a>
+				{/each}
+			</div>
+		</section>
 	{/if}
 
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div class="flex gap-2">
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]"
-				onclick={() => jumpTo(yesterdayISO)}
-			>
-				Yesterday
-			</button>
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)] disabled:opacity-40"
-				disabled={data.selected === todayISO}
-				onclick={() => jumpTo(todayISO)}
-			>
-				Today
-			</button>
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]"
-				onclick={() => jumpTo(tomorrowISO)}
-			>
-				Tomorrow
-			</button>
-		</div>
-		<div class="flex gap-2">
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]"
-				onclick={() => shiftWeek(-1)}
-			>
-				Previous week
-			</button>
-			<button
-				type="button"
-				class="rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]"
-				onclick={() => shiftWeek(1)}
-			>
-				Next week
-			</button>
-		</div>
-	</div>
-
-	<div class="flex justify-between gap-1">
-		{#each weekDates as day (day.getTime())}
-			{@const selected = day.getTime() === selectedDate.getTime()}
-			<button
-				type="button"
-				class="flex flex-1 flex-col items-center gap-0.5 rounded-[var(--radius-md)] py-2 transition {selected
-					? 'text-[var(--color-accent)]'
-					: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)]'}"
-				onclick={() => selectDay(day)}
-			>
-				<span class={selected ? 'text-xl font-extrabold' : 'text-[15px] font-bold'}>
-					{WEEKDAYS[day.getDay()]}
-				</span>
-				{#if selected}
-					<span class="text-[11px] text-[var(--color-text-muted)]"
-						>{MONTHS[day.getMonth()]} {day.getDate()}</span
-					>
-				{/if}
-			</button>
-		{/each}
-	</div>
-
-	{#if hourGroups.length === 0}
-		<EmptyState message="Nothing scheduled this day." />
-	{:else}
-		<div class="flex flex-col gap-4">
-			{#each hourGroups as group (group.hourLabel)}
-				<div class="flex gap-3">
-					<span class="w-12 shrink-0 pt-1.5 font-mono text-[13px] text-[var(--color-text-muted)]">
-						{group.hourLabel}
-					</span>
-					<div class="flex flex-1 flex-col gap-1.5">
-						{#each group.items as item (`${item.anime.id}-${item.episode}`)}
-							<a
-								href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
-								class="flex items-center gap-3 rounded-[var(--radius-md)] p-1.5 transition hover:bg-[var(--color-bg-elevated)] {item.airingAt <
-								now
-									? 'opacity-50'
-									: ''}"
-							>
-								<div
-									class="h-14 w-10 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]"
-								>
-									{#if item.anime.coverImage}
-										<img
-											src={item.anime.coverImage}
-											alt={item.anime.title.romaji}
-											loading="lazy"
-											referrerpolicy="no-referrer"
-											class="h-full w-full object-cover"
-										/>
-									{/if}
-								</div>
-								<span class="line-clamp-1 flex-1 text-sm font-semibold text-[var(--color-text-primary)]">
-									{item.anime.title.romaji}
-								</span>
-								<span class="font-mono text-xs text-[var(--color-text-muted)]"
-									>{timeLabel(item.airingAt)}</span
-								>
-								<Chip mono>EP {item.episode}</Chip>
-							</a>
-						{/each}
-					</div>
-				</div>
+			{#each jumps as jump (jump.iso)}
+				<button
+					type="button"
+					class={jumpClass(data.selected === jump.iso)}
+					aria-current={data.selected === jump.iso ? 'date' : undefined}
+					onclick={() => jumpTo(jump.iso)}
+				>
+					{jump.label}
+				</button>
 			{/each}
 		</div>
-	{/if}
+		<div class="flex gap-2">
+			<button type="button" class={jumpClass(false)} onclick={() => shiftWeek(-1)}>
+				Previous week
+			</button>
+			<button type="button" class={jumpClass(false)} onclick={() => shiftWeek(1)}>Next week</button>
+		</div>
+	</div>
+
+	<ScheduleDayStrip
+		days={dayOptions}
+		selectedId={data.selected}
+		onselect={(iso) => selectDay(parseISODate(iso))}
+	/>
+
+	<ScheduleRows items={dayItems} {now} />
 </div>
