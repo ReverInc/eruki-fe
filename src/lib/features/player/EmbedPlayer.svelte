@@ -210,6 +210,19 @@
 					  no allow-downloads       -> no drive-by downloads
 					A provider losing a convenience that depends on one of these is an
 					accepted trade; a provider redirecting the viewer is not.
+
+					referrerpolicy is NOT a hardening knob here - do not set it back to
+					"no-referrer". megaplay requires a Referer to resolve sources: with
+					"no-referrer" it never issues /stream/getSources at all and renders its
+					"we can't find the file you are looking for" page, which reads as a
+					dead provider rather than as a header we withheld. Verified on the
+					deployed site by flipping only this attribute.
+
+					"strict-origin-when-cross-origin" sends the ORIGIN only
+					(https://eruki.walver.dev) to a cross-origin provider, never the
+					/watch/<id>/<ep> path, so what the viewer is watching still does not
+					leak. It is stated explicitly rather than left to the browser default
+					so the choice is visible at the call site.
 				-->
 				<iframe
 					src={selected.url}
@@ -217,7 +230,7 @@
 					class="h-full w-full border-0"
 					sandbox="allow-scripts allow-same-origin"
 					allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-					referrerpolicy="no-referrer"
+					referrerpolicy="strict-origin-when-cross-origin"
 				></iframe>
 			{/key}
 

@@ -85,6 +85,11 @@ test('player mounts a sandboxed iframe and lists servers', async ({ page }) => {
 	// provider domain, which the postMessage origin check depends on.
 	await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
 
+	// Pinned because it looks like a hardening knob and is not one: megaplay makes
+	// no getSources call at all without a Referer, so 'no-referrer' silently turns
+	// the primary server into a dead one. See the comment in EmbedPlayer.svelte.
+	await expect(frame).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+
 	const serverButtons = page.locator('button[aria-pressed]', { hasText: /Primary|Server \d|No ads/ });
 	expect(await serverButtons.count()).toBeGreaterThanOrEqual(2);
 	await expect(page.getByRole('button', { name: 'Report' })).toBeVisible();
