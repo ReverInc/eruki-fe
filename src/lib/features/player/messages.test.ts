@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { isTrustedOrigin, parsePlayerMessage } from './messages';
 
 const megaplay = { id: 'megaplay', origin: 'https://megaplay.buzz' };
-const vidnest = { id: 'vidnest', origin: null };
+// The live origin-less provider is now 4animo; vidnest is disabled server-side.
+const originless = { id: '4animo', origin: null };
 
 describe('isTrustedOrigin', () => {
 	it('accepts a message from the selected server origin', () => {
@@ -16,8 +17,8 @@ describe('isTrustedOrigin', () => {
 	});
 
 	it('rejects everything when the selected server has no known origin', () => {
-		expect(isTrustedOrigin('https://vidnest.fun', vidnest)).toBe(false);
-		expect(isTrustedOrigin('null', vidnest)).toBe(false);
+		expect(isTrustedOrigin('https://4animo.net', originless)).toBe(false);
+		expect(isTrustedOrigin('null', originless)).toBe(false);
 	});
 
 	it('rejects when no server is selected', () => {
@@ -119,5 +120,112 @@ describe('parsePlayerMessage', () => {
 			currentTime: 10,
 			duration: null
 		});
+	});
+});
+
+describe('parsePlayerMessage: anilink dialect', () => {
+	// Measured 2026-09-05 in a sandboxed iframe from https://anilink.cc.
+	// Three departures from every other dialect at once: the values sit under
+	// `payload`, the time field is spelled `position`, and the type string is
+	// namespaced so it cannot collide with the bare event names.
+	const progress = {
+		type: 'anilink-player:progress',
+		payload: {
+			anilistId: 198409,
+			episodeNumber: 9,
+			variant: 'sub',
+			position: 20.032465,
+			duration: 1420.061995
+		}
+	};
+
+	it('reads a progress event from the payload', () => {
+		expect(parsePlayerMessage(progress)).toEqual({
+			kind: 'progress',
+			currentTime: 20.032465,
+			duration: 1420.061995
+		});
+	});
+
+	it('reads the same event when posted as a JSON string', () => {
+		expect(parsePlayerMessage(JSON.stringify(progress))).toEqual({
+			kind: 'progress',
+			currentTime: 20.032465,
+			duration: 1420.061995
+		});
+	});
+
+	it('reports a progress event with no duration rather than dropping it', () => {
+		const { duration, ...rest } = progress.payload;
+		expect(parsePlayerMessage({ ...progress, payload: rest })).toEqual({
+			kind: 'progress',
+			currentTime: 20.032465,
+			duration: null
+		});
+	});
+
+	it('reads an error event', () => {
+		expect(parsePlayerMessage({ type: 'anilink-player:error', payload: {} })).toEqual({
+			kind: 'error'
+		});
+	});
+
+	// The error payload shape was never captured, so nothing may be read from it.
+	it.each([undefined, null, 'boom', 42, []])(
+		'reads an error event whatever the payload is (%s)',
+		(payload) => {
+			expect(parsePlayerMessage({ type: 'anilink-player:error', payload })).toEqual({
+				kind: 'error'
+			});
+		}
+	);
+
+	// Diagnostic only - dropping them is the intended behaviour, not an oversight.
+	it('ignores markerschange', () => {
+		expect(
+			parsePlayerMessage({
+				type: 'anilink-player:markerschange',
+				payload: { anilistId: 198409, episodeNumber: 9, variant: 'sub', markers: [] }
+			})
+		).toBeNull();
+	});
+
+	it('ignores serverschange', () => {
+		expect(
+			parsePlayerMessage({
+				type: 'anilink-player:serverschange',
+				payload: { anilistId: 198409, checkingServerKey: 'bonk', servers: [] }
+			})
+		).toBeNull();
+	});
+
+	it.each([undefined, null, 'nope', 42, []])(
+		'ignores a progress event whose payload is missing or malformed (%s)',
+		(payload) => {
+			expect(parsePlayerMessage({ type: 'anilink-player:progress', payload })).toBeNull();
+		}
+	);
+
+	it('ignores a progress event with a non-numeric position', () => {
+		expect(
+			parsePlayerMessage({ type: 'anilink-player:progress', payload: { position: 'halfway' } })
+		).toBeNull();
+	});
+
+	it('ignores a negative position', () => {
+		expect(
+			parsePlayerMessage({ type: 'anilink-player:progress', payload: { position: -5 } })
+		).toBeNull();
+	});
+
+	// `position` belongs to this dialect only; it must not leak into the others.
+	it('does not read position from a bare timeupdate', () => {
+		expect(parsePlayerMessage({ type: 'timeupdate', position: 30 })).toBeNull();
+	});
+
+	it('ignores an unknown anilink event', () => {
+		expect(
+			parsePlayerMessage({ type: 'anilink-player:seeked', payload: { position: 30 } })
+		).toBeNull();
 	});
 });
