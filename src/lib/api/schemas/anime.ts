@@ -105,7 +105,7 @@ export const EpisodeSchema = z.looseObject({
 	score: z.number().nullable()
 });
 
-export const EPISODE_SOURCES = ['jikan', 'synthesized', 'mixed'] as const;
+export const EPISODE_SOURCES = ['anizip', 'jikan', 'synthesized', 'mixed'] as const;
 
 /**
  * `provisional` splits `synthesized` into its two very different meanings:

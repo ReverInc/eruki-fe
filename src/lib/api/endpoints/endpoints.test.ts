@@ -162,6 +162,12 @@ describe('anime endpoints', () => {
 		expect(result.items[0].filler).toBeNull();
 	});
 
+	it('getEpisodes accepts the anizip source', async () => {
+		const { ctx } = makeCtx({ items: [], source: 'anizip', provisional: false });
+		const result = await getEpisodes(ctx, 153406);
+		expect(result.source).toBe('anizip');
+	});
+
 	it('throws ApiError carrying the envelope code on a 404 detail', async () => {
 		const fetchStub = vi
 			.fn()
