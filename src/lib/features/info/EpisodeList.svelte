@@ -152,27 +152,27 @@
 							? 'bg-[var(--color-accent-10)]'
 							: ''}"
 					>
-						<span class="w-10 shrink-0 font-mono text-[11px] text-[var(--color-text-muted)]">
+						<span class="w-10 shrink-0 font-mono text-xs text-[var(--color-text-muted)]">
 							EP {ep.number}
 						</span>
 						<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 							<!-- A placeholder row names itself; "Untitled" states the gap a
 							     second time when the muted weight already says it. -->
 							<span
-								class="line-clamp-1 text-[13px] {ep.title
+								class="line-clamp-1 text-sm {ep.title
 									? 'text-[var(--color-text-primary)]'
 									: 'text-[var(--color-text-muted)]'}"
 							>
 								{ep.title ?? `Episode ${ep.number}`}
 							</span>
 							{#if ep.titleJapanese && ep.titleJapanese !== ep.title}
-								<span class="line-clamp-1 text-[11px] text-[var(--color-text-muted)]">
+								<span class="line-clamp-1 text-xs text-[var(--color-text-muted)]">
 									{ep.titleJapanese}
 								</span>
 							{/if}
 						</span>
 						{#if ep.score !== null}
-							<span class="shrink-0 font-mono text-[11px] text-[var(--color-text-muted)]">
+							<span class="shrink-0 font-mono text-xs text-[var(--color-text-muted)]">
 								★ {ep.score}
 							</span>
 						{/if}
@@ -181,21 +181,21 @@
 						     the episode at all - neither earns a chip. -->
 						{#if ep.filler === true}
 							<span
-								class="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] text-[var(--color-status-upcoming)]"
+								class="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs text-[var(--color-status-upcoming)]"
 								style="background: rgba(232,180,91,0.12);"
 							>
 								Filler
 							</span>
 						{:else if ep.recap === true}
 							<span
-								class="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] text-[var(--color-status-finished)]"
+								class="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs text-[var(--color-status-finished)]"
 								style="background: rgba(91,168,232,0.12);"
 							>
 								Recap
 							</span>
 						{/if}
 						{#if airedDate(ep.aired)}
-							<span class="hidden shrink-0 font-mono text-[11px] text-[var(--color-text-muted)] sm:block">
+							<span class="hidden shrink-0 font-mono text-xs text-[var(--color-text-muted)] sm:block">
 								{airedDate(ep.aired)}
 							</span>
 						{/if}

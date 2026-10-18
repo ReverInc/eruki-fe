@@ -58,7 +58,7 @@
 				>
 					<PlayIcon size={22} weight="fill" />
 				</span>
-				<span class="text-[11px] uppercase tracking-[0.08em] text-[var(--color-text-secondary)]">
+				<span class="text-xs text-[var(--color-text-secondary)]">
 					Play trailer on YouTube
 				</span>
 			</span>

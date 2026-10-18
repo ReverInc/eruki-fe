@@ -10,7 +10,7 @@
 	let previouslyFocused: HTMLElement | null = null;
 
 	const selectClass =
-		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]';
+		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]';
 
 	function loadPrefs(): void {
 		spoilers = getPref('pref:spoilers', 'on') === 'on';
@@ -83,12 +83,12 @@
 			class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-y-auto rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-5"
 			style="border: var(--border-hairline); box-shadow: var(--shadow-card);"
 		>
-			<h2 class="text-lg font-bold text-[var(--color-text-primary)]">Settings</h2>
+			<h2 class="text-lg font-semibold text-[var(--color-text-primary)]">Settings</h2>
 
 			<!-- Autoplay, auto-skip and auto-next lived here until the embed migration;
 	     all three needed control of a video element that now belongs to the
 	     provider's iframe. -->
-	<p class="mt-4 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">Playback</p>
+	<p class="mt-4 text-xs font-semibold text-[var(--color-text-muted)]">Playback</p>
 			<div class="mt-2 flex flex-col gap-3">
 				<div class="flex items-center justify-between gap-4">
 					<div class="flex flex-col">
@@ -103,7 +103,7 @@
 
 			</div>
 
-			<p class="mt-5 text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">App</p>
+			<p class="mt-5 text-xs font-semibold text-[var(--color-text-muted)]">App</p>
 			<div class="mt-2 flex flex-col gap-3">
 				<div class="flex items-center justify-between gap-4">
 					<div class="flex flex-col">

@@ -92,7 +92,7 @@
 			/>
 			<button
 				type="button"
-				class="shrink-0 rounded-[var(--radius-md)] px-2 py-1 text-[13px] font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-text-primary)]"
+				class="shrink-0 rounded-[var(--radius-md)] px-2 py-1 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-text-primary)]"
 				onclick={closeSearchSheet}
 			>
 				Cancel

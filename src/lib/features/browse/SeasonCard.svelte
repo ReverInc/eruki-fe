@@ -40,7 +40,7 @@
 	<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 		<a
 			href="/info/{anime.id}/{slug}"
-			class="line-clamp-2 text-[15px] font-bold text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
+			class="line-clamp-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
 		>
 			{anime.title.romaji}
 		</a>
@@ -48,12 +48,12 @@
 			<span class="line-clamp-1 text-xs text-[var(--color-text-muted)]">{anime.title.native}</span>
 		{/if}
 		{#if description}
-			<p class="line-clamp-3 text-[13px] text-[var(--color-text-secondary)]">{description}</p>
+			<p class="line-clamp-3 text-sm text-[var(--color-text-secondary)]">{description}</p>
 		{/if}
 		<div class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
 			<div class="flex items-center gap-1">
 				<StatusDot status={anime.status} />
-				<span class="text-[11px] text-[var(--color-text-secondary)]">{statusLabel(anime.status)}</span>
+				<span class="text-xs text-[var(--color-text-secondary)]">{statusLabel(anime.status)}</span>
 			</div>
 			{#if anime.episodes !== null}
 				<Chip>{anime.episodes} ep</Chip>

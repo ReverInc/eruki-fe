@@ -11,7 +11,7 @@
 	let { data }: { data: PageData } = $props();
 
 	const sectionLabel =
-		'text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]';
+		'text-sm font-semibold text-[var(--color-text-secondary)]';
 </script>
 
 <Seo
@@ -29,7 +29,7 @@
 			<div class="flex items-center gap-2">
 				<h2 class={sectionLabel}>Latest episodes</h2>
 				<span
-					class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]"
+					class="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]"
 				>
 					<span class="h-1.5 w-1.5 rounded-full bg-[var(--color-status-airing)]"></span>
 					Live

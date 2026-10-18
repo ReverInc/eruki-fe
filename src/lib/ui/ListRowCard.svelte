@@ -43,7 +43,7 @@
 	<div class="relative flex min-w-0 flex-1 flex-col gap-1">
 		<div class="flex items-center gap-1.5">
 			<StatusDot status={anime.status} />
-			<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
+			<span class="line-clamp-1 text-sm font-semibold text-[var(--color-text-primary)]">
 				{anime.title.romaji}
 			</span>
 		</div>

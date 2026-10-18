@@ -41,7 +41,7 @@
 
 <div class="flex flex-col gap-2">
 	<div class="flex flex-wrap items-start justify-between gap-3">
-		<h1 class="text-[18px] font-bold text-[var(--color-text-primary)]">
+		<h1 class="text-[18px] font-semibold text-[var(--color-text-primary)]">
 			{episode.number}. {episode.title || `Episode ${episode.number}`}
 		</h1>
 		<div class="flex shrink-0 items-center gap-3">

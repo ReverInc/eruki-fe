@@ -59,7 +59,7 @@
 
 <button
 	type="button"
-	class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] font-semibold transition hover:bg-[var(--color-bg-elevated)] {isFavorite
+	class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-sm font-semibold transition hover:bg-[var(--color-bg-elevated)] {isFavorite
 		? 'text-[var(--color-accent)]'
 		: 'text-[var(--color-text-primary)]'}"
 	style="border: var(--border-hairline);"

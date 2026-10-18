@@ -45,17 +45,17 @@
 						{/if}
 					</div>
 					<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-						<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
+						<span class="line-clamp-1 text-sm font-semibold text-[var(--color-text-primary)]">
 							{character.name}
 						</span>
-						<span class="text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+						<span class="text-xs text-[var(--color-text-muted)]">
 							{humanizeRole(character.role)}
 						</span>
 					</div>
 					{#if character.voiceActor}
 						<div class="flex min-w-0 shrink-0 items-center gap-2">
 							<span
-								class="line-clamp-1 max-w-[120px] text-right text-[11px] text-[var(--color-text-secondary)]"
+								class="line-clamp-1 max-w-[120px] text-right text-xs text-[var(--color-text-secondary)]"
 							>
 								{character.voiceActor.name}
 							</span>
@@ -82,7 +82,7 @@
 		{#if characters.length > INITIAL}
 			<button
 				type="button"
-				class="self-start text-[13px] text-[var(--color-accent)] hover:underline"
+				class="self-start text-sm text-[var(--color-accent)] hover:underline"
 				onclick={() => (expanded = !expanded)}
 			>
 				{expanded ? 'Show fewer' : `Show all ${characters.length}`}

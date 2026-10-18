@@ -171,7 +171,7 @@
 		</ul>
 
 		<div class="mt-auto flex items-center justify-between pt-3">
-			<span class="text-[11px] text-[var(--color-text-muted)]">Eruki</span>
+			<span class="text-xs text-[var(--color-text-muted)]">Eruki</span>
 			<VersionChip />
 		</div>
 	</nav>

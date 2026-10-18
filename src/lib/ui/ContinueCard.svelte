@@ -48,15 +48,15 @@
 
 	<div class="flex min-w-0 flex-1 flex-col gap-1">
 		<span
-			class="line-clamp-2 pr-5 text-[13px] font-semibold leading-tight {entry.title
+			class="line-clamp-2 pr-5 text-sm font-semibold leading-tight {entry.title
 				? 'text-[var(--color-text-primary)]'
 				: 'italic text-[var(--color-text-muted)]'}"
 		>
 			{displayTitle(entry)}
 		</span>
-		<span class="font-mono text-[11px] text-[var(--color-accent)]">EP {entry.episodeNumber}</span>
+		<span class="font-mono text-xs text-[var(--color-accent)]">EP {entry.episodeNumber}</span>
 		<div class="flex flex-col gap-1">
-			<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+			<span class="font-mono text-xs text-[var(--color-text-muted)]">
 				{progressFraction(entry.progressSec, entry.durationSec)}
 			</span>
 			{#if entry.durationSec !== null}

@@ -17,7 +17,7 @@
 		class="flex flex-col gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-3"
 		style="border: var(--border-hairline);"
 	>
-		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">{title}</h3>
+		<h3 class="text-sm font-semibold text-[var(--color-text-secondary)]">{title}</h3>
 		<div class="flex flex-col gap-2">
 			{#each items as anime (anime.id)}
 				<ListRowCard {anime} {to} />

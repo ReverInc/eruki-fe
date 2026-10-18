@@ -52,12 +52,12 @@
 
 <div class="mx-auto flex w-full max-w-[1760px] flex-col px-4 py-20 lg:px-8">
 	<div class="flex max-w-[60ch] flex-col gap-5">
-		<span class="font-mono text-[64px] font-extrabold leading-none text-[var(--color-bg-highest)]">
+		<span class="font-mono text-[64px] font-bold leading-none text-[var(--color-bg-highest)]">
 			{status}
 		</span>
 
 		<div class="flex flex-col gap-2">
-			<h1 class="text-2xl font-extrabold text-[var(--color-text-primary)]">{heading}</h1>
+			<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">{heading}</h1>
 			<p class="text-sm leading-relaxed text-[var(--color-text-secondary)]">{body}</p>
 			{#if page.error?.message && !isNotFound && !isUpstream}
 				<p class="font-mono text-xs text-[var(--color-text-muted)]">{page.error.message}</p>
@@ -86,14 +86,14 @@
 		</div>
 
 		<div class="flex flex-col gap-2 pt-2" style="border-top: var(--border-hairline);">
-			<span class="pt-4 text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+			<span class="pt-4 text-xs text-[var(--color-text-muted)]">
 				Or start from
 			</span>
 			<nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Suggested pages">
 				{#each destinations as item (item.href)}
 					<a
 						href={item.href}
-						class="text-[13px] text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
+						class="text-sm text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
 					>
 						{item.label}
 					</a>

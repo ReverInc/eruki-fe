@@ -31,6 +31,6 @@
 				Episode {next.episode} in {formatCountdown(msUntil)}
 			{/if}
 		</span>
-		<span class="text-[11px] text-[var(--color-text-muted)]">{formatAbsolute(next.airingAt)}</span>
+		<span class="text-xs text-[var(--color-text-muted)]">{formatAbsolute(next.airingAt)}</span>
 	</div>
 {/if}

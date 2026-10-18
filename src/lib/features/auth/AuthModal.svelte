@@ -25,7 +25,7 @@
 	}
 
 	function tabClass(active: boolean): string {
-		const base = 'rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] font-bold uppercase transition';
+		const base = 'rounded-[var(--radius-md)] px-3 py-1.5 text-sm font-semibold transition';
 		return active
 			? `${base} bg-[var(--color-accent-10)] text-[var(--color-accent)]`
 			: `${base} text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)]`;

@@ -43,7 +43,7 @@
 		{#each groups as group (group.hourLabel)}
 			<div class="flex flex-col gap-2">
 				<h3
-					class="font-mono text-[13px] font-bold tracking-[0.04em] text-[var(--color-text-secondary)]"
+					class="font-mono text-sm font-semibold text-[var(--color-text-secondary)]"
 				>
 					{group.hourLabel}
 				</h3>
@@ -93,20 +93,20 @@
 
 							<div class="relative flex min-w-0 flex-1 flex-col gap-0.5">
 								<span
-									class="line-clamp-1 text-[13px] font-semibold {aired
+									class="line-clamp-1 text-sm font-semibold {aired
 										? 'text-[var(--color-text-secondary)]'
 										: 'text-[var(--color-text-primary)]'}"
 									title={item.anime.title.romaji}
 								>
 									{item.anime.title.romaji}
 								</span>
-								<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+								<span class="font-mono text-xs text-[var(--color-text-muted)]">
 									EP {item.episode}
 								</span>
 							</div>
 
 							<span
-								class="relative shrink-0 rounded-[var(--radius-sm)] px-1.5 py-1 font-mono text-[11px] leading-none {aired
+								class="relative shrink-0 rounded-[var(--radius-sm)] px-1.5 py-1 font-mono text-xs leading-none {aired
 									? 'text-[var(--color-text-muted)]'
 									: 'text-[var(--color-text-primary)]'}"
 								style={aired ? '' : 'background: rgba(10,13,17,0.6);'}

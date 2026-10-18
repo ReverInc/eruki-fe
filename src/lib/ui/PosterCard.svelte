@@ -64,7 +64,7 @@
 		</div>
 		{#if badge}
 			<span
-				class="pointer-events-none absolute left-2 top-2 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none text-[var(--color-text-primary)]"
+				class="pointer-events-none absolute left-2 top-2 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-xs font-semibold leading-none text-[var(--color-text-primary)]"
 				style="background: rgba(10,13,17,0.86); backdrop-filter: blur(4px);"
 			>
 				{badge}
@@ -81,7 +81,7 @@
 				.title.romaji}
 		</p>
 		{#if caption}
-			<span class="-mt-0.5 font-mono text-[11px] text-[var(--color-text-muted)]">{caption}</span>
+			<span class="-mt-0.5 font-mono text-xs text-[var(--color-text-muted)]">{caption}</span>
 		{/if}
 		{#if showMeta}
 			<div class="flex flex-wrap gap-1">

@@ -27,7 +27,7 @@
 	style="border: var(--border-hairline);"
 >
 	<div class="flex flex-col gap-0.5">
-		<span class="text-[13px] font-semibold text-[var(--color-text-primary)]">
+		<span class="text-sm font-semibold text-[var(--color-text-primary)]">
 			{reason === 'provisional' ? 'Still loading episodes' : "Couldn't load episodes"}
 		</span>
 		<span class="text-xs text-[var(--color-text-muted)]">

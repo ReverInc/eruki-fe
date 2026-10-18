@@ -94,7 +94,7 @@
 	style="border: var(--border-hairline);"
 >
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">Episodes</h3>
+		<h3 class="text-sm font-semibold text-[var(--color-text-secondary)]">Episodes</h3>
 		<div class="flex items-center gap-1.5">
 			<button
 				type="button"
@@ -200,20 +200,20 @@
 							<div class="flex items-center gap-1.5">
 								<Chip mono>EP {ep.number}</Chip>
 								{#if isCurrent}
-									<span class="font-mono text-[10px] font-bold uppercase text-[var(--color-accent)]">
+									<span class="font-mono text-xs font-semibold text-[var(--color-accent)]">
 										Now playing
 									</span>
 								{/if}
 							</div>
 							<span
-								class="line-clamp-1 text-[13px] text-[var(--color-text-primary)]"
+								class="line-clamp-1 text-sm text-[var(--color-text-primary)]"
 								class:blur-sm={blurred}
 								aria-hidden="true"
 							>
 								{ep.title || `Episode ${ep.number}`}
 							</span>
 							{#if airedDate(ep.aired)}
-								<span class="text-[11px] text-[var(--color-text-muted)]">{airedDate(ep.aired)}</span>
+								<span class="text-xs text-[var(--color-text-muted)]">{airedDate(ep.aired)}</span>
 							{/if}
 						</div>
 					</button>

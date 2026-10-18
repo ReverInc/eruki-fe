@@ -60,12 +60,12 @@
 			{#each rows as row (row.label)}
 				<div class="flex items-baseline gap-3">
 					<dt
-						class="w-[88px] shrink-0 text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]"
+						class="w-[88px] shrink-0 text-xs text-[var(--color-text-muted)]"
 					>
 						{row.label}
 					</dt>
 					<dd
-						class="min-w-0 flex-1 text-[13px] text-[var(--color-text-primary)] {row.mono
+						class="min-w-0 flex-1 text-sm text-[var(--color-text-primary)] {row.mono
 							? 'font-mono'
 							: ''}"
 						title={row.value}
@@ -79,7 +79,7 @@
 
 	{#if anime.genres.length > 0}
 		<div class="flex flex-col gap-2 p-4" style={rows.length > 0 ? 'border-top: var(--border-hairline);' : ''}>
-			<span class="text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+			<span class="text-xs text-[var(--color-text-muted)]">
 				Genres
 			</span>
 			<!-- Read-only. The API has no genre filter, so these must never look

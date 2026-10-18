@@ -13,7 +13,7 @@
 		class="flex flex-col gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-3"
 		style="border: var(--border-hairline);"
 	>
-		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">Related</h3>
+		<h3 class="text-sm font-semibold text-[var(--color-text-secondary)]">Related</h3>
 		<div class="flex flex-col gap-2">
 			{#each relations as item (item.id)}
 				{@const meta = [humanizeRelation(item.relationType), humanizeFormat(item.format)].filter(Boolean).join(', ')}
@@ -33,15 +33,15 @@
 							{/if}
 						</div>
 						<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-							<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
+							<span class="line-clamp-1 text-sm font-semibold text-[var(--color-text-primary)]">
 								{item.title}
 							</span>
 							{#if meta}
-								<span class="text-[11px] text-[var(--color-text-muted)]">{meta}</span>
+								<span class="text-xs text-[var(--color-text-muted)]">{meta}</span>
 							{/if}
 						</div>
 						<span
-							class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-accent-10)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--color-accent)]"
+							class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-accent-10)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-accent)]"
 						>
 							Watching
 						</span>
@@ -65,11 +65,11 @@
 							{/if}
 						</div>
 						<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-							<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
+							<span class="line-clamp-1 text-sm font-semibold text-[var(--color-text-primary)]">
 								{item.title}
 							</span>
 							{#if meta}
-								<span class="text-[11px] text-[var(--color-text-muted)]">{meta}</span>
+								<span class="text-xs text-[var(--color-text-muted)]">{meta}</span>
 							{/if}
 						</div>
 					</a>

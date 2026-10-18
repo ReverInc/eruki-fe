@@ -105,7 +105,7 @@
 	 */
 	function jumpClass(active: boolean): string {
 		const base =
-			'rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] font-semibold transition-colors duration-[var(--transition-fast)]';
+			'rounded-[var(--radius-md)] px-3 py-1.5 text-sm font-semibold transition-colors duration-[var(--transition-fast)]';
 		return active
 			? `${base} bg-[var(--color-accent-10)] text-[var(--color-accent)]`
 			: `${base} bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]`;
@@ -120,7 +120,7 @@
 <div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
 	{#if highlights.length > 0}
 		<section class="flex flex-col gap-2">
-			<h2 class="text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]">
+			<h2 class="text-sm font-semibold text-[var(--color-text-secondary)]">
 				Up next
 			</h2>
 			<!-- Panels rather than 16:9 banners: the only image available is the 2:3
@@ -148,11 +148,11 @@
 							{/if}
 						</div>
 						<div class="flex min-w-0 flex-1 flex-col gap-1">
-							<span class="line-clamp-2 text-[13px] font-semibold leading-tight text-[var(--color-text-primary)]">
+							<span class="line-clamp-2 text-sm font-semibold leading-tight text-[var(--color-text-primary)]">
 								{item.anime.title.romaji}
 							</span>
-							<span class="font-mono text-[11px] text-[var(--color-accent)]">EP {item.episode}</span>
-							<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+							<span class="font-mono text-xs text-[var(--color-accent)]">EP {item.episode}</span>
+							<span class="font-mono text-xs text-[var(--color-text-muted)]">
 								in {formatCountdown((item.airingAt - now) * 1000)}
 							</span>
 						</div>

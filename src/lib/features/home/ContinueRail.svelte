@@ -41,7 +41,7 @@
 	{#if !session.loading}
 		<section class="flex flex-col gap-3">
 			<h2
-				class="text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]"
+				class="text-sm font-semibold text-[var(--color-text-secondary)]"
 			>
 				Continue watching
 			</h2>
@@ -53,13 +53,13 @@
 					<p class="text-sm font-semibold text-[var(--color-text-primary)]">
 						Pick up where you left off
 					</p>
-					<p class="text-[13px] text-[var(--color-text-muted)]">
+					<p class="text-sm text-[var(--color-text-muted)]">
 						Sign in to carry your progress between devices. History already works on this device.
 					</p>
 				</div>
 				<button
 					type="button"
-					class="shrink-0 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-[13px] font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
+					class="shrink-0 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
 					onclick={openAuthModal}
 				>
 					Sign in
@@ -71,7 +71,7 @@
 	<section class="flex flex-col gap-3">
 		<div class="flex items-center justify-between">
 			<h2
-				class="text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]"
+				class="text-sm font-semibold text-[var(--color-text-secondary)]"
 			>
 				Continue watching
 			</h2>

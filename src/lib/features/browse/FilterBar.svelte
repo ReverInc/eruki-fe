@@ -69,7 +69,7 @@
 	}
 
 	const selectClass =
-		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)] disabled:opacity-50 disabled:hover:bg-[var(--color-bg-elevated)]';
+		'rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)] disabled:opacity-50 disabled:hover:bg-[var(--color-bg-elevated)]';
 </script>
 
 <div class="flex flex-col gap-2">

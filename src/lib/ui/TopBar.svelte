@@ -68,7 +68,7 @@
 			class="flex items-center gap-2 text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
 		>
 			<Logo size={24} />
-			<span class="text-lg font-bold tracking-[-0.01em]">Eruki</span>
+			<span class="text-lg font-semibold tracking-[-0.01em]">Eruki</span>
 		</a>
 	</div>
 
@@ -77,7 +77,7 @@
 			<a
 				href={item.href}
 				aria-current={isActive(item.href) ? 'page' : undefined}
-				class="rounded-[var(--radius-md)] px-2.5 py-1.5 text-[13px] font-semibold transition-colors duration-[var(--transition-fast)] {isActive(
+				class="rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm font-semibold transition-colors duration-[var(--transition-fast)] {isActive(
 					item.href
 				)
 					? 'text-[var(--color-accent)]'
@@ -118,7 +118,7 @@
 		{#if session.user}
 			<a
 				href="/profile"
-				class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)] text-sm font-bold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
+				class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)] text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
 				aria-label="Profile"
 			>
 				{avatarInitial}

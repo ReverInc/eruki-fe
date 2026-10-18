@@ -112,10 +112,10 @@
 		addToast('Local history cleared', 'success');
 	}
 
-	const sectionLabel = 'text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]';
+	const sectionLabel = 'text-sm font-semibold text-[var(--color-text-secondary)]';
 	const panel = 'rounded-[var(--radius-md)] bg-[var(--color-bg-surface)]';
 	const dataButton =
-		'h-9 shrink-0 rounded-[var(--radius-md)] px-3 text-[13px] font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]';
+		'h-9 shrink-0 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]';
 </script>
 
 <!-- Per-user page: never indexed. -->
@@ -139,13 +139,13 @@
 					/>
 				{:else}
 					<div
-						class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-2xl font-extrabold text-[var(--color-on-accent)]"
+						class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-2xl font-bold text-[var(--color-on-accent)]"
 					>
 						{avatarInitial}
 					</div>
 				{/if}
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-					<h1 class="truncate text-2xl font-extrabold text-[var(--color-text-primary)]">
+					<h1 class="truncate text-2xl font-bold text-[var(--color-text-primary)]">
 						{session.user.name}
 					</h1>
 					<span class="truncate text-sm text-[var(--color-text-muted)]">{session.user.email}</span>
@@ -168,7 +168,7 @@
 			</section>
 		{:else}
 			<section class="flex flex-col gap-3">
-				<h1 class="text-2xl font-extrabold text-[var(--color-text-primary)]">Your profile</h1>
+				<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">Your profile</h1>
 				<p class="max-w-[60ch] text-sm text-[var(--color-text-secondary)]">
 					Sign in to sync favorites across devices and keep your watch history when you switch
 					browsers. Everything below is stored in this browser and works without an account.
@@ -201,13 +201,13 @@
 						<dd class="font-mono text-2xl font-semibold leading-none text-[var(--color-text-primary)]">
 							{figure.value}
 						</dd>
-						<dt class="text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+						<dt class="text-xs text-[var(--color-text-muted)]">
 							{figure.label}
 						</dt>
 					</div>
 				{/each}
 			</dl>
-			<p class="text-[11px] text-[var(--color-text-muted)]">
+			<p class="text-xs text-[var(--color-text-muted)]">
 				Counted from your most recent episodes. Older activity is not retained.
 			</p>
 		</section>
@@ -217,7 +217,7 @@
 			<section class="flex flex-col gap-3">
 				<div class="flex items-center justify-between">
 					<h2 class={sectionLabel}>Continue watching</h2>
-					<a href="/history" class="text-[13px] text-[var(--color-accent)] hover:underline">
+					<a href="/history" class="text-sm text-[var(--color-accent)] hover:underline">
 						View history
 					</a>
 				</div>
@@ -258,7 +258,7 @@
 						{/if}
 					</h2>
 					{#if nearFavoritesCap}
-						<span class="font-mono text-[11px] text-[var(--color-text-muted)]">
+						<span class="font-mono text-xs text-[var(--color-text-muted)]">
 							{FAVORITES_CAP} max
 						</span>
 					{/if}
@@ -288,8 +288,8 @@
 									class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] p-2 text-center"
 									style="border: var(--border-hairline);"
 								>
-									<span class="text-[11px] text-[var(--color-text-muted)]">Unavailable</span>
-									<span class="font-mono text-[11px] text-[var(--color-text-muted)]">#{item.animeId}</span>
+									<span class="text-xs text-[var(--color-text-muted)]">Unavailable</span>
+									<span class="font-mono text-xs text-[var(--color-text-muted)]">#{item.animeId}</span>
 								</div>
 							{/if}
 						{/each}

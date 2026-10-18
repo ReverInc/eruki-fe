@@ -61,13 +61,13 @@
 		</a>
 		<div class="flex min-w-0 flex-1 flex-col gap-2">
 			<div>
-				<h2 class="text-lg font-bold text-[var(--color-text-primary)]">{info.title.romaji}</h2>
+				<h2 class="text-lg font-semibold text-[var(--color-text-primary)]">{info.title.romaji}</h2>
 				{#if info.title.native}
 					<p class="text-sm text-[var(--color-text-muted)]">{info.title.native}</p>
 				{/if}
 			</div>
 			<div class="flex flex-wrap items-center gap-1.5">
-				<span class="inline-flex items-center gap-1.5 text-[13px] text-[var(--color-text-secondary)]">
+				<span class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
 					<StatusDot status={info.status} />
 					{statusLabel(info.status)}
 				</span>
@@ -101,7 +101,7 @@
 			</p>
 			<button
 				type="button"
-				class="text-[13px] text-[var(--color-accent)] hover:underline"
+				class="text-sm text-[var(--color-accent)] hover:underline"
 				aria-expanded={descExpanded}
 				onclick={() => (descExpanded = !descExpanded)}
 			>
@@ -112,16 +112,16 @@
 
 	<!-- Only what the chip row above cannot carry. Format and status live up
 	     there, and repeating them was the same duplication the info page had. -->
-	<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+	<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
 		{#if seasonLabel}
 			<div class="flex flex-col gap-0.5">
-				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Season</span>
+				<span class="text-xs text-[var(--color-text-muted)]">Season</span>
 				<span class="text-[var(--color-text-primary)]">{seasonLabel}</span>
 			</div>
 		{/if}
 		{#if info.studios.length}
 			<div class="flex flex-col gap-0.5">
-				<span class="text-[11px] uppercase text-[var(--color-text-muted)]">Studios</span>
+				<span class="text-xs text-[var(--color-text-muted)]">Studios</span>
 				<span class="text-[var(--color-text-primary)]">{info.studios.join(', ')}</span>
 			</div>
 		{/if}
@@ -131,7 +131,7 @@
 		{#if embedUrl}
 			<button
 				type="button"
-				class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
+				class="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-3 py-1.5 text-sm font-semibold text-[var(--color-on-accent)] transition hover:opacity-90"
 				onclick={() => (trailerOpen = true)}
 			>
 				<PlayIcon size={14} weight="fill" />
@@ -143,7 +143,7 @@
 			href="https://anilist.co/anime/{info.id}"
 			target="_blank"
 			rel="noreferrer"
-			class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-elevated)]"
+			class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-elevated)]"
 			style="border: var(--border-hairline);"
 		>
 			AniList
@@ -154,7 +154,7 @@
 				href="https://myanimelist.net/anime/{info.malId}"
 				target="_blank"
 				rel="noreferrer"
-				class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-[13px] text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-elevated)]"
+				class="flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-elevated)]"
 				style="border: var(--border-hairline);"
 			>
 				MAL

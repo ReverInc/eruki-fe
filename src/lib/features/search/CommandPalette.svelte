@@ -145,7 +145,7 @@
 			</button>
 		{:else}
 			<kbd
-				class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--color-text-muted)]"
+				class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1.5 py-0.5 font-mono text-xs leading-none text-[var(--color-text-muted)]"
 			>
 				⌘K
 			</kbd>

@@ -19,7 +19,7 @@
 		class="flex flex-col gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-3"
 		style="border: var(--border-hairline);"
 	>
-		<h3 class="text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">
+		<h3 class="text-sm font-semibold text-[var(--color-text-secondary)]">
 			You might also like
 		</h3>
 		<div class="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
@@ -42,7 +42,7 @@
 						{/if}
 					</div>
 					<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-						<span class="line-clamp-1 text-[13px] font-semibold text-[var(--color-text-primary)]">
+						<span class="line-clamp-1 text-sm font-semibold text-[var(--color-text-primary)]">
 							{item.title}
 						</span>
 					</div>

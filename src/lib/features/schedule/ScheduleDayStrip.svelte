@@ -57,12 +57,12 @@
 		>
 			<span
 				class="leading-none tracking-[-0.02em] {selected
-					? 'text-[26px] font-extrabold md:text-[40px]'
-					: 'text-[22px] font-bold md:text-[32px]'}"
+					? 'text-[26px] font-bold md:text-[40px]'
+					: 'text-[22px] font-semibold md:text-[32px]'}"
 			>
 				{WEEKDAYS[day.date.getDay()]}
 			</span>
-			<span class="mt-1 flex items-center gap-1.5 font-mono text-[11px]">
+			<span class="mt-1 flex items-center gap-1.5 font-mono text-xs">
 				<span class={selected ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}>
 					{MONTHS[day.date.getMonth()]}
 					{day.date.getDate()}

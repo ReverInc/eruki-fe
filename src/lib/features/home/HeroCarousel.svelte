@@ -100,11 +100,11 @@
 				{/if}
 			</div>
 			<h2
-				class="line-clamp-2 text-xl font-extrabold tracking-[-0.02em] leading-[1.05] text-[var(--color-text-primary)] md:text-[40px]"
+				class="line-clamp-2 text-xl font-bold tracking-[-0.02em] leading-[1.05] text-[var(--color-text-primary)] md:text-[40px]"
 			>
 				{active.title.romaji}
 			</h2>
-			<p class="text-[13px] text-[var(--color-text-secondary)]">
+			<p class="text-sm text-[var(--color-text-secondary)]">
 				<span>{genresLine}</span>
 				{#if studio}
 					<span class="opacity-70">{studio}</span>

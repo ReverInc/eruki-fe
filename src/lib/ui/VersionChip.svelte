@@ -9,7 +9,7 @@
 </script>
 
 <span
-	class="inline-block shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--color-text-muted)]"
+	class="inline-block shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-1.5 py-0.5 font-mono text-xs leading-none text-[var(--color-text-muted)]"
 	style="border: var(--border-hairline);"
 >
 	v{__APP_VERSION__}

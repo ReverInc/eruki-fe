@@ -53,20 +53,20 @@
 					href={seasonHref(season)}
 					aria-current={season === data.season ? 'page' : undefined}
 					class="shrink-0 transition-colors duration-[var(--transition-fast)] {season === data.season
-						? 'text-[32px] font-extrabold tracking-[-0.02em] text-[var(--color-text-primary)]'
-						: 'text-[24px] font-bold text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'}"
+						? 'text-[32px] font-bold tracking-[-0.02em] text-[var(--color-text-primary)]'
+						: 'text-[24px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'}"
 				>
 					{SEASON_LABELS[season]}
 				</a>
 			{/each}
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
-			<label class="flex items-center gap-2 text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+			<label class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
 				Year
 				<select
 					value={data.year}
 					onchange={handleYearChange}
-					class="rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-[13px] text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]"
+					class="rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)] focus:ring-1 focus:ring-[rgba(245,247,250,0.45)]"
 				>
 					{#each years as year (year)}
 						<option value={year}>{year}</option>

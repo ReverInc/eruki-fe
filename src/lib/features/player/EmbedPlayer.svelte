@@ -274,12 +274,12 @@
 		     the picker is the only honest help we can offer, and it points at the
 		     control that actually fixes it. -->
 		{#if servers.length > 1}
-			<p class="text-[11px] text-[var(--color-text-muted)]">
+			<p class="text-xs text-[var(--color-text-muted)]">
 				Video not loading? Switch to another server below.
 			</p>
 		{/if}
 		<div class="flex flex-wrap items-center gap-2">
-			<span class="text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">Servers</span>
+			<span class="text-xs text-[var(--color-text-muted)]">Servers</span>
 			{#each servers as server, i (server.id)}
 				<button
 					type="button"
@@ -294,7 +294,7 @@
 					{server.label ?? `Server ${i + 1}`}
 					{#if server.origin === null}
 						<span
-							class="rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1 py-0.5 text-[10px] font-normal text-[var(--color-text-muted)]"
+							class="rounded-[var(--radius-sm)] bg-[var(--color-bg-highest)] px-1 py-0.5 text-xs font-normal text-[var(--color-text-muted)]"
 						>
 							no progress
 						</span>

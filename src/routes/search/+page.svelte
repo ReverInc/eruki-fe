@@ -125,7 +125,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h1 class="min-w-0 truncate text-[13px] font-bold uppercase text-[var(--color-text-secondary)]">
+		<h1 class="min-w-0 truncate text-sm font-semibold text-[var(--color-text-secondary)]">
 			{data.mode === 'search' ? `Results for "${data.q}"` : 'Browse'}
 		</h1>
 		<Pager page={data.page} hasNext={data.hasNextPage} onchange={goToPage} />

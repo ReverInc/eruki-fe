@@ -78,7 +78,7 @@
 					{/if}
 					{#if item.tag}
 						<span
-							class="pointer-events-none absolute left-2 top-2 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] leading-none text-[var(--color-text-primary)]"
+							class="pointer-events-none absolute left-2 top-2 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs leading-none text-[var(--color-text-primary)]"
 							style="background: rgba(10,13,17,0.86); backdrop-filter: blur(4px);"
 						>
 							{humanizeTag(item.tag)}
@@ -86,12 +86,12 @@
 					{/if}
 				</div>
 				<p
-					class="line-clamp-2 h-10 text-[13px] font-semibold leading-5 text-[var(--color-text-primary)]"
+					class="line-clamp-2 h-10 text-sm font-semibold leading-5 text-[var(--color-text-primary)]"
 				>
 					{item.title}
 				</p>
 				{#if item.score != null}
-					<span class="-mt-1 font-mono text-[11px] text-[var(--color-text-muted)]">★ {item.score}</span>
+					<span class="-mt-1 font-mono text-xs text-[var(--color-text-muted)]">★ {item.score}</span>
 				{/if}
 			</a>
 		{/each}

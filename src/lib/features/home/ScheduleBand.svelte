@@ -50,10 +50,10 @@
 {#if active}
 	<section class="flex flex-col gap-3">
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h2 class="text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]">
+			<h2 class="text-sm font-semibold text-[var(--color-text-secondary)]">
 				Airing schedule
 			</h2>
-			<a href="/schedule" class="text-[13px] text-[var(--color-accent)] hover:underline">
+			<a href="/schedule" class="text-sm text-[var(--color-accent)] hover:underline">
 				Full schedule
 			</a>
 		</div>
@@ -72,10 +72,10 @@
 						: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)]'}"
 					onclick={() => (selectedId = bucket.id)}
 				>
-					<span class="text-[13px] font-bold">
+					<span class="text-sm font-semibold">
 						{bucket.offset === 0 ? 'Today' : WEEKDAYS[bucket.date.getDay()]}
 					</span>
-					<span class="font-mono text-[11px] opacity-70">
+					<span class="font-mono text-xs opacity-70">
 						{MONTHS[bucket.date.getMonth()]}
 						{bucket.date.getDate()}
 					</span>

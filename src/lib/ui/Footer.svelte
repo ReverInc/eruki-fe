@@ -30,9 +30,9 @@
 	];
 
 	const linkClass =
-		'text-[13px] text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]';
+		'text-sm text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]';
 	const headingClass =
-		'text-[11px] font-normal uppercase tracking-[0.08em] text-[var(--color-text-muted)]';
+		'text-xs font-normal text-[var(--color-text-muted)]';
 </script>
 
 <footer class="mt-12" style="border-top: var(--border-hairline);">
@@ -42,7 +42,7 @@
 		<div class="flex max-w-[46ch] flex-col gap-3">
 			<div class="flex items-center gap-2.5 text-[var(--color-text-primary)]">
 				<Logo size={30} />
-				<span class="text-lg font-bold tracking-[-0.01em]">Eruki</span>
+				<span class="text-lg font-semibold tracking-[-0.01em]">Eruki</span>
 			</div>
 			<p class="text-xs leading-relaxed text-[var(--color-text-muted)]">
 				Eruki does not host or store any video. Playback is served by third-party embeds, and

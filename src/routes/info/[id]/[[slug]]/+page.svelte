@@ -120,7 +120,7 @@
 	const outLink =
 		'flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-xs text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]';
 	const sectionLabel =
-		'text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-secondary)]';
+		'text-sm font-semibold text-[var(--color-text-secondary)]';
 </script>
 
 <Seo
@@ -185,13 +185,13 @@
 			<div class="flex min-w-0 flex-1 flex-col gap-3">
 				<div class="flex flex-col gap-1">
 					<h1
-						class="line-clamp-3 text-xl font-extrabold leading-tight text-[var(--color-text-primary)] sm:text-2xl md:text-[28px]"
+						class="line-clamp-3 text-xl font-bold leading-tight text-[var(--color-text-primary)] sm:text-2xl md:text-[28px]"
 					>
 						{heading}
 					</h1>
 					{#if altTitles.length > 0}
 						<p
-							class="flex min-w-0 flex-wrap items-baseline gap-x-3 text-[13px] text-[var(--color-text-muted)]"
+							class="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm text-[var(--color-text-muted)]"
 							title={altTitles.join(' / ')}
 						>
 							{#each altTitles as alt, i (alt)}
@@ -202,7 +202,7 @@
 				</div>
 
 				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="inline-flex items-center gap-1.5 text-[13px] text-[var(--color-text-secondary)]">
+					<span class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
 						<StatusDot status={anime.status} />
 						{statusLabel(anime.status)}
 					</span>
@@ -254,7 +254,7 @@
 							id="tab-{item.id}"
 							aria-selected={tab === item.id}
 							aria-controls="panel-{item.id}"
-							class="shrink-0 rounded-[var(--radius-md)] px-3 py-2 text-[13px] font-bold uppercase tracking-[0.04em] transition-colors duration-[var(--transition-fast)] {tab ===
+							class="shrink-0 rounded-[var(--radius-md)] px-3 py-2 text-sm font-semibold transition-colors duration-[var(--transition-fast)] {tab ===
 							item.id
 								? 'bg-[var(--color-accent-10)] text-[var(--color-accent)]'
 								: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]'}"
@@ -278,7 +278,7 @@
 								</p>
 								<button
 									type="button"
-									class="text-[13px] text-[var(--color-accent)] hover:underline"
+									class="text-sm text-[var(--color-accent)] hover:underline"
 									aria-expanded={descriptionExpanded}
 									onclick={() => (descriptionExpanded = !descriptionExpanded)}
 								>

@@ -34,10 +34,10 @@
 	</div>
 {:else if showRecent}
 	<div class="flex items-center justify-between px-3 pt-2.5">
-		<span class="text-[11px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]">Recent</span>
+		<span class="text-xs text-[var(--color-text-muted)]">Recent</span>
 		<button
 			type="button"
-			class="text-[11px] text-[var(--color-text-muted)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-text-primary)]"
+			class="text-xs text-[var(--color-text-muted)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-text-primary)]"
 			onclick={clearRecent}
 		>
 			Clear
@@ -85,7 +85,7 @@
 						{anime.title.romaji}
 					</span>
 					<span
-						class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--color-text-muted)]"
+						class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--color-text-muted)]"
 					>
 						{#if anime.seasonYear}<span class="font-mono">{anime.seasonYear}</span>{/if}
 						{#if anime.episodes != null}<span class="font-mono">{anime.episodes} ep</span>{/if}
@@ -106,7 +106,7 @@
 {/if}
 
 <div
-	class="flex items-center justify-between px-3 py-2 text-[11px] text-[var(--color-text-muted)]"
+	class="flex items-center justify-between px-3 py-2 text-xs text-[var(--color-text-muted)]"
 	style="border-top: var(--border-hairline);"
 >
 	<span class="hidden md:inline">
