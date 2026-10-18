@@ -94,6 +94,6 @@ export function getAnimeDetail(ctx: Ctx, id: number) {
 	return apiGet(ctx, `/api/anime/${id}`, AnimeDetailSchema);
 }
 
-export function getEpisodes(ctx: Ctx, id: number) {
-	return apiGet(ctx, `/api/anime/${id}/episodes`, EpisodesResponseSchema);
+export function getEpisodes(ctx: Ctx, id: number, init?: RequestInit) {
+	return apiGet(ctx, `/api/anime/${id}/episodes`, EpisodesResponseSchema, { init });
 }

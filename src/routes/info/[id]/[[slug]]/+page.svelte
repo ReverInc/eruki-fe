@@ -16,7 +16,9 @@
 	import TitleGrid, { type GridItem } from '$lib/features/info/TitleGrid.svelte';
 	import TrailerEmbed from '$lib/features/info/TrailerEmbed.svelte';
 	import Seo from '$lib/ui/Seo.svelte';
+	import Skeleton from '$lib/ui/Skeleton.svelte';
 	import { readLocalHistory } from '$lib/features/history/local-history';
+	import { trackEpisodes } from '$lib/features/watch/episodes-state.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -57,8 +59,9 @@
 			.map((r) => ({ id: r.id, title: r.title, coverImage: r.coverImage, score: r.meanScore }))
 	);
 
-	const episodes = $derived(data.episodes.items);
-	const episodesBroken = $derived(data.episodes.failed || data.episodes.provisional);
+	const episodesState = trackEpisodes(() => data.episodes);
+	const episodes = $derived(episodesState.current.items);
+	const episodesBroken = $derived(episodesState.current.failed || episodesState.current.provisional);
 	const airedCount = $derived(episodes.length > 0 ? episodes.length : null);
 
 	// The contract carries the trailer as `{ id, site }`, and only YouTube is
@@ -299,9 +302,15 @@
 					</div>
 				{:else if tab === 'episodes'}
 					<div id="panel-episodes" role="tabpanel" aria-labelledby="tab-episodes">
-						{#if episodesBroken}
+						{#if episodesState.pending}
+							<div class="flex flex-col gap-2" aria-busy="true" aria-label="Loading episodes">
+								{#each Array.from({ length: 6 }) as _, i (i)}
+									<Skeleton class="h-14 w-full" />
+								{/each}
+							</div>
+						{:else if episodesBroken}
 							<EpisodesNotice
-								reason={data.episodes.failed ? 'failed' : 'provisional'}
+								reason={episodesState.current.failed ? 'failed' : 'provisional'}
 								{retrying}
 								onRetry={retryEpisodes}
 							/>

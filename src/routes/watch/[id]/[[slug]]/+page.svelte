@@ -20,12 +20,15 @@
 	import { addToast } from '$lib/ui/toasts.svelte';
 	import Seo from '$lib/ui/Seo.svelte';
 	import type { EmbedServer, SkipTimes } from '$lib/api/schemas/embeds';
+	import { trackEpisodes } from '$lib/features/watch/episodes-state.svelte';
+	import Skeleton from '$lib/ui/Skeleton.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const animeId = $derived(data.detail.id);
-	const episodes = $derived(data.episodes.items);
+	const episodesState = trackEpisodes(() => data.episodes);
+	const episodes = $derived(episodesState.current.items);
 	const episodeNumbers = $derived(episodes.map((e) => e.number));
 	// A relation can be a manga, whose id belongs to a different id space. With
 	// the backend enforcing TV-only this can now filter down to nothing at all,
@@ -217,9 +220,15 @@
 
 	<div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
 		<div class="order-4">
-			{#if data.episodes.failed || data.episodes.provisional}
+			{#if episodesState.pending}
+				<div class="flex flex-col gap-2" aria-busy="true" aria-label="Loading episodes">
+					{#each Array.from({ length: 6 }) as _, i (i)}
+						<Skeleton class="h-14 w-full" />
+					{/each}
+				</div>
+			{:else if episodesState.current.failed || episodesState.current.provisional}
 				<EpisodesNotice
-					reason={data.episodes.failed ? 'failed' : 'provisional'}
+					reason={episodesState.current.failed ? 'failed' : 'provisional'}
 					{retrying}
 					onRetry={retryEpisodes}
 				/>
