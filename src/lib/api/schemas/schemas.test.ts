@@ -372,6 +372,18 @@ describe('EmbedsResponseSchema', () => {
 		expect(EmbedsResponseSchema.parse({ servers: [] }).servers).toEqual([]);
 	});
 
+	// Backends before 2.1.0 do not send `sandbox`; those servers stay sandboxed.
+	it('defaults a missing sandbox flag to true', () => {
+		const parsed = EmbedsResponseSchema.parse({ servers: [server] });
+		expect(parsed.servers[0].capabilities.sandbox).toBe(true);
+	});
+
+	it('keeps sandbox: false from the backend', () => {
+		const unsandboxed = { ...server, capabilities: { ...server.capabilities, sandbox: false } };
+		const parsed = EmbedsResponseSchema.parse({ servers: [unsandboxed] });
+		expect(parsed.servers[0].capabilities.sandbox).toBe(false);
+	});
+
 	it('rejects a server missing its capability flags', () => {
 		const { capabilities, ...withoutCaps } = server;
 		expect(() => EmbedsResponseSchema.parse({ servers: [withoutCaps] })).toThrow();

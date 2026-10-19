@@ -20,7 +20,12 @@ export const EmbedServerSchema = z.looseObject({
 	capabilities: z.looseObject({
 		resume: z.boolean(),
 		progressEvents: z.boolean(),
-		dub: z.boolean()
+		dub: z.boolean(),
+		/**
+		 * Plays inside a sandboxed iframe. `false` (megaplay) means mount it
+		 * unsandboxed. Backends before 2.1.0 omit it, so missing means sandboxed.
+		 */
+		sandbox: z.boolean().default(true)
 	})
 });
 

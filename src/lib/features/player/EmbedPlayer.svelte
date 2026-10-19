@@ -211,6 +211,12 @@
 					A provider losing a convenience that depends on one of these is an
 					accepted trade; a provider redirecting the viewer is not.
 
+					The one exception is a server whose `capabilities.sandbox` is false.
+					megaplay blocks any sandboxed frame: a sandboxed frame cannot assign
+					`document.domain` whatever its flags, and megaplay treats that throw as
+					a sandbox and shows "Opss! Sandboxed our player is not allowed". That
+					server is mounted without a sandbox attribute.
+
 					referrerpolicy is NOT a hardening knob here - do not set it back to
 					"no-referrer". megaplay requires a Referer to resolve sources: with
 					"no-referrer" it never issues /stream/getSources at all and renders its
@@ -228,7 +234,7 @@
 					src={selected.url}
 					title={`${title} episode ${episodeNumber}`}
 					class="h-full w-full border-0"
-					sandbox="allow-scripts allow-same-origin"
+					sandbox={selected.capabilities.sandbox ? 'allow-scripts allow-same-origin' : undefined}
 					allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
 					referrerpolicy="strict-origin-when-cross-origin"
 				></iframe>
