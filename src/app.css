@@ -415,6 +415,20 @@
 	.pager .seg.is-active span::after {
 		transform: scaleX(1);
 	}
+	/* While the hero rotates, the active segment fills over the dwell time and
+	   its animationend advances the slide (Hero.svelte). */
+	.hero.is-auto .pager .seg.is-active span::after {
+		animation: hero-dwell var(--hero-dwell) linear;
+	}
+	/* As specific as the rule above, whose shorthand would reset the play state. */
+	.hero.is-auto.is-paused .pager .seg.is-active span::after {
+		animation-play-state: paused;
+	}
+	@keyframes hero-dwell {
+		from {
+			transform: scaleX(0);
+		}
+	}
 	.pager .seg:hover:not(.is-active) span {
 		background: rgb(205 214 244 / 0.4);
 	}

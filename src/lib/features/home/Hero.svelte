@@ -11,19 +11,30 @@
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	/**
-	 * Up to four discovery slides. No auto-rotation: the pager, arrow keys or a
-	 * swipe change the title, with a 400ms crossfade. Titles already in this
+	 * Up to four discovery slides with a 400ms crossfade. Titles already in this
 	 * browser's history move to the end so the hero doesn't repeat Continue
 	 * watching, and their button resumes instead of starting at Ep 1.
+	 *
+	 * The hero advances every DWELL_MS. The active pager segment fills over that
+	 * time and its animationend moves to the next slide, so the bar is the timer
+	 * and pausing is just animation-play-state. It pauses while a mouse is over
+	 * the hero, focus is inside it or the tab is hidden, and stops for good once
+	 * the viewer picks a slide. Reduced motion never starts it.
 	 */
 	let { items }: { items: Anime[] } = $props();
 
 	const MAX = 4;
+	const DWELL_MS = 8000;
 	let history = $state<HistoryEntry[]>([]);
 	let current = $state(0);
+	let auto = $state(false);
+	let hovered = $state(false);
+	let focused = $state(false);
+	let hidden = $state(false);
 
 	onMount(() => {
 		history = readLocalHistory();
+		auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 	});
 
 	const watched = $derived(new Map(history.map((h) => [h.animeId, h])));
@@ -58,9 +69,19 @@
 		current = (n + slides.length) % slides.length;
 	}
 
+	function pick(n: number): void {
+		auto = false;
+		go(n);
+	}
+
 	function onkeydown(e: KeyboardEvent): void {
-		if (e.key === 'ArrowRight') go(current + 1);
-		else if (e.key === 'ArrowLeft') go(current - 1);
+		if (e.key === 'ArrowRight') pick(current + 1);
+		else if (e.key === 'ArrowLeft') pick(current - 1);
+	}
+
+	function onfocusout(e: FocusEvent): void {
+		const to = e.relatedTarget;
+		focused = to instanceof Node && (e.currentTarget as HTMLElement).contains(to);
 	}
 
 	let x0: number | null = null;
@@ -71,19 +92,26 @@
 		if (x0 === null) return;
 		const dx = e.clientX - x0;
 		x0 = null;
-		if (Math.abs(dx) > 48) go(current + (dx < 0 ? 1 : -1));
+		if (Math.abs(dx) > 48) pick(current + (dx < 0 ? 1 : -1));
 	}
 </script>
+
+<svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
 {#if slides.length > 0}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<section
-		class="hero"
+		class={['hero', auto && 'is-auto', (hovered || focused || hidden) && 'is-paused']}
+		style:--hero-dwell="{DWELL_MS}ms"
 		aria-roledescription="carousel"
 		aria-label="Featured"
 		{onkeydown}
 		{onpointerdown}
 		{onpointerup}
+		onpointerenter={(e) => (hovered = e.pointerType === 'mouse')}
+		onpointerleave={() => (hovered = false)}
+		onfocusin={() => (focused = true)}
+		{onfocusout}
 	>
 		{#each slides as a, i (a.id)}
 			{@const name = mainTitle(a.title)}
@@ -134,7 +162,8 @@
 								class={['seg', i === current && 'is-active']}
 								aria-label={mainTitle(a.title)}
 								aria-current={i === current}
-								onclick={() => go(i)}><span></span></button
+								onclick={() => pick(i)}
+								onanimationend={() => auto && go(current + 1)}><span></span></button
 							>
 						{/each}
 					</div>
