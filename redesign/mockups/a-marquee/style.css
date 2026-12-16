@@ -45,9 +45,9 @@ body { font-family: var(--font-sans); color: var(--color-ink); background: var(-
 /* ---------- Header ---------- */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 50; }
 .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(to bottom, rgb(19 17 15 / .82), rgb(19 17 15 / 0)); transition: opacity var(--duration-base) var(--ease-out); }
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-canvas) 82%, transparent), color-mix(in srgb, var(--color-canvas) 0%, transparent)); transition: opacity var(--duration-base) var(--ease-out); }
 .site-header::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
-  background: rgb(28 25 22 / .92); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  background: color-mix(in srgb, var(--color-surface-1) 92%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
   box-shadow: 0 1px 0 var(--color-line); transition: opacity var(--duration-base) var(--ease-out); }
 .site-header.is-solid::after { opacity: 1; }
 .site-header.is-solid::before { opacity: 0; }
@@ -64,7 +64,7 @@ body { font-family: var(--font-sans); color: var(--color-ink); background: var(-
 /* Search */
 .search { position: relative; width: min(420px, 34vw); }
 .search input { width: 100%; height: 42px; border-radius: 999px; padding: 0 44px 0 42px; font-size: 15px;
-  background: rgb(52 47 41 / .62); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line);
+  background: color-mix(in srgb, var(--color-surface-3) 62%, transparent); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line);
   transition: background var(--duration-fast), box-shadow var(--duration-fast); }
 .search input::placeholder { color: var(--color-ink-3); }
 .search input:focus { outline: none; background: var(--color-surface-2); box-shadow: inset 0 0 0 1.5px var(--color-accent-ink); }
@@ -82,7 +82,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 
 /* Mobile bottom nav */
 .tabbar { position: fixed; inset: auto 0 0 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgb(28 25 22 / .94);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--color-surface-1) 94%, transparent);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 -1px 0 var(--color-line); }
 .tabbar a { min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 11px; font-weight: 600;
   color: var(--color-ink-3); border-radius: 12px; }
@@ -164,7 +164,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 .card .play-badge { opacity: 0; transform: scale(.85); transition: opacity var(--duration-fast), transform var(--duration-base) var(--ease-out); }
 .card:hover .play-badge, .card:focus-visible .play-badge { opacity: 1; transform: none; }
 .ep-badge { font: 700 12px/1 var(--font-sans); letter-spacing: .04em; padding: 6px 9px; border-radius: 999px;
-  background: rgb(19 17 15 / .78); color: var(--color-ink); backdrop-filter: blur(6px); }
+  background: color-mix(in srgb, var(--color-canvas) 78%, transparent); color: var(--color-ink); backdrop-filter: blur(6px); }
 
 
 /* ---------- Hero ---------- */
@@ -173,8 +173,8 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 .hero-slide.is-active { opacity: 1; }
 .hero-slide::after { content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, rgb(19 17 15 / .94) 0%, rgb(19 17 15 / .72) 34%, rgb(19 17 15 / .1) 70%),
-    linear-gradient(0deg, var(--color-canvas) 0%, rgb(19 17 15 / 0) 42%),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 72%, transparent) 34%, color-mix(in srgb, var(--color-canvas) 10%, transparent) 70%),
+    linear-gradient(0deg, var(--color-canvas) 0%, color-mix(in srgb, var(--color-canvas) 0%, transparent) 42%),
     radial-gradient(60% 90% at 18% 100%, color-mix(in oklab, var(--tint) 30%, transparent), transparent 70%); }
 .hero-copy > * { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out); }
 .hero-slide.is-active .hero-copy > * { opacity: 1; transform: none; }
