@@ -39,7 +39,6 @@
 		"zod": "^4.6.7"
 	},
 	"imports": {
-		"#lib": "./src/lib/index.ts",
 		"#lib/*": "./src/lib/*"
 	},
 	"pnpm": {
