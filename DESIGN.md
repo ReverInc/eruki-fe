@@ -78,7 +78,7 @@ spacing:
 
 **Eruki looks like a premium streaming service, not a dashboard.** The interface is a quiet Mocha stage. Colour comes from two places only: one blue accent that marks the action to take, and each title's own `coverColor`, which tints its hero, cards and pages.
 
-Read this before building any screen. Tokens live in `redesign/tokens.css` (a Tailwind v4 `@theme` block) and move into `src/app.css` in phase 3. The reference mockup is `redesign/mockups/a-marquee/`.
+Read this before building any screen. Tokens live in `src/app.css` (a Tailwind v4 `@theme` block). The built pages in `src/routes/` are the reference.
 
 ## Rules that matter most
 
@@ -216,7 +216,7 @@ Every control has hover, visible focus (2px `accent-ink` ring), pressed and disa
 | 1280–1535px (laptop, 1440×900 target) | Watch page goes two-column; rails show 4–5 posters |
 | 1536px and up (desktop, 1920×1032 target) | Title page episodes go two-column; rails show 6–7 posters |
 
-Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px. Check every screen at 1920, 1440, 1024, 768 and 375px wide, with and without history (`?fresh` in the mockups).
+Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px. Check every screen at 1920, 1440, 1024, 768 and 375px wide, with and without history.
 
 ## Agent prompt guide
 
@@ -224,4 +224,4 @@ Paste this when asking an agent to build or change a screen:
 
 > Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Hide empty sections and never show account UI. Check it at 1920, 1440, 1024, 768 and 375px wide, with and without history, with no horizontal scroll.
 
-When a screen isn't covered here, copy the closest pattern from `redesign/mockups/a-marquee/` and say what you added.
+When a screen isn't covered here, copy the closest pattern from an existing page in `src/routes/` and say what you added.
