@@ -251,7 +251,7 @@ a.ep-row:hover { background: var(--color-surface-2); }
   /* Player width is capped by viewport height so the frame and its controls always fit. */
   .theater { grid-template-columns: minmax(0, calc((100dvh - 172px) * 16 / 9)) 340px; justify-content: center; }
   .theater .ep-col { position: relative; }
-  .theater .ep-col > div { position: absolute; inset: 0; }
+  .theater .ep-col > div { position: absolute; inset: 0 0 auto; max-height: 100%; } /* hugs short lists, scrolls long ones */
 }
 @media (max-width: 1023.98px) {
   .player-sticky { position: sticky; top: 64px; z-index: 30; margin-inline: calc(-1 * clamp(16px, 2vw, 40px)); }
