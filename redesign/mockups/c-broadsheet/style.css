@@ -1,0 +1,88 @@
+/* Broadsheet: pieces that read better as plain CSS than as utility strings. */
+:root { color-scheme: dark; --gutter: clamp(16px, 2.6vw, 48px); --header-h: 64px; }
+html { background: var(--color-ink); scroll-padding-top: 80px; }
+body { background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "tnum"; }
+.jp { font-family: var(--font-jp); font-feature-settings: normal; }
+.num { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum", "tnum"; }
+.kicker { font-family: var(--font-mono); font-size: .75rem; line-height: 1rem; letter-spacing: .08em; text-transform: uppercase; }
+.wrap { width: min(100% - 2 * var(--gutter), 1720px); margin-inline: auto; }
+.vert { writing-mode: vertical-rl; text-orientation: mixed; }
+
+/* Skip link and focus */
+.skip { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 10px 14px; background: var(--color-paper); color: var(--color-ink);
+  font-weight: 600; border-radius: 2px; transform: translateY(-160%); transition: transform .14s var(--ease-out); }
+.skip:focus { transform: none; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 2px; }
+
+/* Cover fallback, restyled as a printed plate: tinted field, title set in the display face. */
+.eruki-img { background:
+    linear-gradient(180deg, transparent 40%, color-mix(in oklab, var(--tint) 12%, #0d0c0b) 100%),
+    radial-gradient(90% 70% at 25% 15%, color-mix(in oklab, var(--tint) 62%, #f4efe6 8%), transparent 70%),
+    color-mix(in oklab, var(--tint) 30%, #141311); }
+.eruki-img::after { font: italic 400 clamp(13px, 1.15vw, 20px)/1.05 var(--font-display); letter-spacing: -.005em;
+  color: color-mix(in oklab, var(--tint) 22%, #f4efe6); inset: auto 9% 8% 9%; -webkit-line-clamp: 4; }
+.eruki-img.lg::after { font-size: clamp(22px, 2.2vw, 40px); }
+.eruki-img.sm::after { font-size: 11px; -webkit-line-clamp: 3; }
+.eruki-img.xs::after { display: none; }
+.eruki-img > img { transition: transform .5s var(--ease-out); }
+.zoom:hover .eruki-img > img, .zoom:focus-visible .eruki-img > img { transform: scale(1.035); }
+
+/* Progress: a hairline that fills by transform only. */
+.bar { position: relative; height: 2px; background: var(--color-rule-2); overflow: hidden; }
+.bar > i { position: absolute; inset: 0; background: var(--color-signal); transform-origin: left; transform: scaleX(var(--p, 0));
+  animation: fill .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms + 200ms); }
+@keyframes fill { from { transform: scaleX(0); } }
+
+/* Entrance: rails cascade in. */
+.rise { animation: rise .48s var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 9) * 32ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Press feedback */
+.press { transition: transform .14s var(--ease-out), background-color .14s, color .14s, opacity .14s; }
+.press:active { transform: scale(.97); }
+.nudge { transition: transform .2s var(--ease-out); }
+a:hover .nudge, button:hover .nudge, a:focus-visible .nudge { transform: translateX(3px); }
+
+/* Underline link */
+.ul { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 1px; }
+
+/* Rows in typographic lists: a quiet hover wash that slides in. */
+.row { position: relative; isolation: isolate; }
+.row::before { content: ""; position: absolute; inset: 0 -12px; z-index: -1; background: var(--color-ink-3); border-radius: 4px;
+  opacity: 0; transform: scaleX(.985); transition: opacity .18s, transform .24s var(--ease-out); }
+.row:hover::before, .row:focus-visible::before { opacity: 1; transform: none; }
+.row[aria-current]::before { opacity: 1; transform: none; background: color-mix(in oklab, var(--color-signal) 9%, var(--color-ink-2)); }
+
+/* Scroll containers */
+.scroll-y { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-rule-2) transparent; }
+.snap-x { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.snap-x::-webkit-scrollbar { display: none; }
+.snap-x > * { scroll-snap-align: start; }
+.fade-b { mask-image: linear-gradient(#000 calc(100% - 48px), transparent); }
+
+/* Search suggestions */
+.suggest { transform-origin: top; animation: pop .18s var(--ease-out) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.99); } }
+mark { background: none; color: var(--color-signal); }
+
+/* Toggle switch drawn in CSS */
+.switch { width: 30px; height: 18px; border-radius: 99px; background: var(--color-rule-2); position: relative; flex: none; transition: background-color .18s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 99px; background: var(--color-paper);
+  transition: transform .22s var(--ease-out); }
+[aria-checked="true"] .switch { background: var(--color-signal); }
+[aria-checked="true"] .switch::after { transform: translateX(12px); background: var(--color-ink); }
+
+/* Player sizing: as wide as the column allows, never taller than the viewport leaves room for. */
+.player { width: min(100%, calc((100dvh - var(--header-h) - 150px) * 16 / 9)); aspect-ratio: 16 / 9; }
+@media (max-width: 1023px) { .player { width: 100%; } }
+.scrub > i { transform-origin: left; }
+.player .chrome { transition: opacity .2s; }
+
+/* Bottom nav (phones) */
+.botnav a[aria-current="page"] { color: var(--color-paper); }
+.botnav a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; background: var(--color-signal); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+}

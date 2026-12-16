@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Episode 9 · The Apothecary Diaries Season 3 · Eruki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
+<link rel="stylesheet" href="../shared/fallback.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
+<script src="../shared/data.js"></script>
+<script src="app.js"></script>
+</head>
+<body class="pb-20 md:pb-0">
+<a class="skip" href="#main">Skip to player</a>
+<main id="main" class="relative isolate overflow-x-clip"></main>
+
+<script>
+(() => {
+  const { img, esc, detail: d } = ERUKI;
+  const { fmt, historyFor } = MQ;
+  MQ.shell({ solid: true, wide: true });
+  const h = historyFor(d.id);
+  const ep = d.episodeList[h.episode - 1];
+  const p = h.position / h.duration;
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const cap = (s) => s[0] + s.slice(1).toLowerCase();
+  const aired = d.episodeList.filter((e) => !e.unaired).length;
+
+  const list = d.episodeList.map((e) => {
+    const cur = e.number === ep.number;
+    const title = e.title ? esc(e.title) : `Episode ${e.number}`;
+    const inner = `
+      <span class="n num">${e.number}</span>
+      <span class="min-w-0">
+        <span class="block text-small font-semibold leading-snug clamp-1">${title}</span>
+        <span class="block text-[12.5px] text-ink-3 num mt-0.5">${e.unaired ? `Airs ${fmt.day(d.next.airingAt)}` : cur ? `Playing · ${fmt.left(h)}` : fmt.day(Date.parse(e.aired) / 1000)}</span>
+      </span>
+      ${cur ? '<span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>' : e.unaired ? '<i class="ph ph-lock-simple text-ink-3" aria-hidden="true"></i>' : ''}`;
+    return e.unaired
+      ? `<li><div class="ep-mini is-unaired">${inner}</div></li>`
+      : `<li><a class="ep-mini${cur ? ' is-current' : ''}" href="watch.html" ${cur ? 'aria-current="page" data-current' : ''}>${inner}</a></li>`;
+  }).join('');
+
+  document.getElementById('main').innerHTML = `
+  <div class="relative" style="--tint:${esc(d.coverColor)}">
+    <div class="ambience opacity-70"></div>
+    <div class="wrap-wide pt-[64px] lg:pt-[76px]">
+      <div class="theater">
+        <div class="min-w-0">
+          <div class="player-sticky">
+            <div class="player" role="region" aria-label="Video player, episode ${ep.number}">
+              ${img(d.banner, '', d.coverColor, 'art-quiet absolute inset-0 opacity-70')}
+              <div class="scrim"></div>
+              <div class="absolute inset-x-0 top-0 p-4 md:p-6 flex items-start gap-4">
+                <div class="min-w-0">
+                  <p class="text-[13px] md:text-small text-white/75 clamp-1">${esc(d.title)}</p>
+                  <p class="font-display font-bold text-[17px] md:text-[22px] tracking-tight leading-tight clamp-1">Episode ${ep.number} · ${esc(ep.title)}</p>
+                </div>
+                <span class="ml-auto chip !bg-black/40 !text-white/85 hidden sm:inline-flex">SUB · Server 1</span>
+              </div>
+              <button class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-16 md:size-20 rounded-full bg-ink text-canvas grid place-items-center shadow-[var(--shadow-float)] transition-transform hover:scale-105 active:scale-95" aria-label="Play">
+                <i class="ph-fill ph-play text-2xl md:text-3xl translate-x-0.5"></i>
+              </button>
+              <div class="absolute inset-x-0 bottom-0 px-3 md:px-5 pb-2 md:pb-3">
+                <div class="scrub" style="--p:${p.toFixed(3)}" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="${h.duration}" aria-valuenow="${h.position}" aria-valuetext="${mmss(h.position)} of ${mmss(h.duration)}">
+                  <div class="track"><span class="buffer"></span><span class="intro" title="Intro"></span><span class="played"></span></div>
+                  <span class="knob"></span>
+                </div>
+                <div class="flex items-center gap-0.5 md:gap-1 text-white">
+                  <button class="icon-btn !text-white" aria-label="Play"><i class="ph-fill ph-play"></i></button>
+                  <button class="icon-btn !text-white hidden sm:inline-grid" aria-label="Back 10 seconds"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                  <button class="icon-btn !text-white hidden sm:inline-grid" aria-label="Forward 10 seconds"><i class="ph ph-arrow-clockwise"></i></button>
+                  <button class="icon-btn !text-white" aria-label="Mute"><i class="ph ph-speaker-high"></i></button>
+                  <span class="ml-1 text-small num text-white/85">${mmss(h.position)} <span class="text-white/50">/ ${mmss(h.duration)}</span></span>
+                  <span class="ml-auto"></span>
+                  <button class="icon-btn !text-white hidden sm:inline-grid" aria-label="Next episode"><i class="ph-fill ph-skip-forward"></i></button>
+                  <button class="icon-btn !text-white" aria-label="Subtitles"><i class="ph ph-subtitles"></i></button>
+                  <button class="icon-btn !text-white hidden sm:inline-grid" aria-label="Settings"><i class="ph ph-gear-six"></i></button>
+                  <button class="icon-btn !text-white hidden md:inline-grid" aria-label="Picture in picture"><i class="ph ph-picture-in-picture"></i></button>
+                  <button class="icon-btn !text-white" aria-label="Fullscreen"><i class="ph ph-corners-out"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:items-center">
+            <a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Previous: episode 8"><i class="ph ph-caret-left"></i>Ep 8</a>
+            <a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Next: episode 10">Ep 10<i class="ph ph-caret-right"></i></a>
+            <span class="w-px h-6 bg-line mx-1 hidden lg:block"></span>
+            <div class="col-span-2 order-last lg:order-none flex items-center gap-1 -ml-2.5 lg:ml-0">
+              <button class="toggle" role="switch" aria-checked="true"><span class="sw"></span>Auto-next</button>
+              <button class="toggle" role="switch" aria-checked="false"><span class="sw"></span>Skip intro</button>
+            </div>
+            <div class="col-span-2 flex items-center gap-2 lg:ml-auto">
+              <div class="seg-ctl flex-1 lg:flex-none [&>button]:flex-1" role="group" aria-label="Audio">
+                <button aria-pressed="true">SUB</button><button aria-pressed="false">DUB</button>
+              </div>
+              <label class="relative flex-1 lg:flex-none">
+                <span class="sr-only">Server</span>
+                <select class="w-full appearance-none h-11 rounded-full bg-surface-2 pl-4 pr-10 text-small font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] focus:outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
+                  <option>Server 1</option><option>Server 2</option><option>Server 3</option>
+                </select>
+                <i class="ph ph-caret-down absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ink-3" aria-hidden="true"></i>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="ep-col min-h-0" aria-labelledby="eps">
+          <div class="flex flex-col rounded-[var(--radius-lg)] bg-surface-1 overflow-hidden shadow-[0_0_0_1px_var(--color-line)]">
+            <div class="flex items-center gap-3 px-4 pt-4 pb-3">
+              <div>
+                <h2 id="eps" class="font-display text-heading font-bold">Episodes</h2>
+                <p class="text-[13px] text-ink-3 num">${aired} of ${d.episodes} aired</p>
+              </div>
+              <label class="relative ml-auto">
+                <span class="sr-only">Go to episode</span>
+                <i class="ph ph-hash absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm" aria-hidden="true"></i>
+                <input inputmode="numeric" placeholder="Go to" class="h-11 w-24 rounded-full bg-surface-2 pl-8 pr-3 text-small placeholder:text-ink-3 focus:outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
+              </label>
+            </div>
+            <ol class="ep-list relative flex-1 min-h-0 overflow-y-auto px-2 pb-2 max-h-[420px] lg:max-h-none" id="ep-list" style="--tint:${esc(d.coverColor)}">${list}</ol>
+            <p class="flex items-center gap-2.5 px-4 py-3.5 border-t border-line text-small text-ink-2 num">
+              <i class="ph ph-calendar-blank text-accent-ink text-lg" aria-hidden="true"></i>
+              Ep ${d.next.episode} airs ${fmt.day(d.next.airingAt)}, ${fmt.time(d.next.airingAt)} WIB
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="mt-12 md:mt-16 pb-24 grid grid-cols-[88px_minmax(0,1fr)] md:grid-cols-[140px_minmax(0,1fr)] gap-x-5 md:gap-x-8 gap-y-5 max-w-[1240px]" aria-labelledby="title">
+        <a href="info.html" class="card self-start" style="--tint:${esc(d.coverColor)}">${img(d.cover, d.title, d.coverColor, 'art aspect-[2/3] w-full')}</a>
+        <div class="min-w-0">
+          <p class="eyebrow mb-2 num">Episode ${ep.number} · Aired ${fmt.day(Date.parse(ep.aired) / 1000)}</p>
+          <h1 id="title" class="font-display font-bold text-title text-balance"><a href="info.html" class="hover:underline decoration-accent decoration-2 underline-offset-4">${esc(d.title)}</a></h1>
+          <p class="mt-2 text-small text-ink-2">${esc(d.romaji)} · <span class="jp" lang="ja">${esc(d.native)}</span></p>
+          <p class="mt-3 text-small text-ink-2 dot-sep num"><span class="text-ink font-semibold"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${d.meanScore}</span><span>${esc(d.studios[0])}</span><span>${cap(d.season)} ${d.seasonYear}</span><span>${d.genres.join(', ')}</span></p>
+        </div>
+        <div class="col-span-2 md:col-start-2 md:col-span-1">
+          <p class="max-w-[68ch] text-ink-2 leading-relaxed clamp-3">${esc(d.description.split('\n\n')[0])}</p>
+          <a href="info.html" class="inline-flex items-center gap-1.5 mt-3 text-small font-semibold text-ink hover:text-accent-ink min-h-11">Title details<i class="ph ph-arrow-right"></i></a>
+        </div>
+      </section>
+    </div>
+  </div>`;
+
+  // Open the list on the current episode by scrolling the list itself, never the page.
+  const listEl = document.getElementById('ep-list');
+  const curEl = listEl.querySelector('[data-current]');
+  // Re-centre while the layout settles (fonts, styles), until the viewer scrolls the list.
+  let touched = false;
+  const centre = () => { if (!touched) listEl.scrollTop = curEl.offsetTop - listEl.clientHeight / 2 + curEl.offsetHeight / 2; };
+  new ResizeObserver(centre).observe(listEl);
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => listEl.addEventListener(t, () => (touched = true), { passive: true }));
+
+  document.querySelectorAll('.toggle').forEach((t) => t.addEventListener('click', () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true')));
+  document.querySelectorAll('.seg-ctl button').forEach((b) => b.addEventListener('click', () => b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))));
+})();
+</script>
+</body>
+</html>
