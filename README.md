@@ -1,42 +1,42 @@
-# sv
+# Eruki frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Eruki is an anime streaming site. This repository is the SvelteKit frontend. The API lives in [eruki-be](https://github.com/ReverInc/eruki-be).
 
-## Creating a project
+## Run it locally
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+Requires Node 22.17 or later and pnpm 10.
 
 ```sh
-# recreate this project
-npx sv@0.16.1 create --template minimal --types ts --no-install eruki-tmp
+pnpm install
+cp .env.example .env   # point PUBLIC_API_BASE at an API
+pnpm dev
 ```
 
-## Developing
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server on http://localhost:5173 |
+| `pnpm build` | Production build for Cloudflare Workers |
+| `pnpm preview` | Runs the built Worker locally in `workerd` |
+| `pnpm check` | Type check |
+| `pnpm test` | Unit tests |
+| `pnpm test:e2e` | Playwright smoke test |
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Deploy on Cloudflare Workers
 
-```sh
-npm run dev
+The site deploys as the Worker `eruki-web`, configured in `cloudflare.config.ts`. `PUBLIC_API_BASE` is set there, so the Worker needs no dashboard variables.
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+Deploys run through [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connected to this repository:
 
-## Building
+| Setting | Value |
+|---|---|
+| Production branch | `master` |
+| Build command | `pnpm build` |
+| Deploy command | `npx cf deploy` |
+| Preview builds | On, for every other branch |
+| Preview command | `npx cf previews deploy` |
 
-To create a production version of your app:
+Each push to a branch other than `master` gets a preview URL. The API answers browsers only from origins listed in its `CORS_ORIGIN`, so add a preview's origin there before testing it in a browser.
 
-```sh
-npm run build
-```
+## Design
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Read [DESIGN.md](DESIGN.md) before changing the UI. Tokens live in `src/app.css`.
