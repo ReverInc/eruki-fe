@@ -95,6 +95,8 @@
 		if (event.key !== '/' || event.defaultPrevented) return;
 		const el = document.activeElement;
 		if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+		// Below lg the field is hidden; let the key through rather than focus nothing.
+		if (!input || input.offsetParent === null) return;
 		event.preventDefault();
 		input?.focus();
 	}
@@ -204,7 +206,11 @@
 		{#if term.length >= MIN_QUERY}
 			{#if options.length === 0}
 				<p class="px-4 py-6 text-small text-ink-2" role="status">
-					{search.loading ? 'Searching…' : `No titles match “${term}”. Try the romaji or Japanese title.`}
+					{search.loading
+						? 'Searching…'
+						: search.failed
+							? 'Search isn’t responding right now. Press Enter to try the full results page.'
+							: `No titles match “${term}”. Try the romaji or Japanese title.`}
 				</p>
 			{/if}
 			<div class="mt-1 flex items-center justify-between gap-4 border-t border-line px-3 pt-3 pb-2 text-label text-ink-3">

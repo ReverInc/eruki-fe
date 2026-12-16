@@ -1,86 +1,100 @@
-import { searchAnime } from '#lib/api/endpoints/anime.ts';
-import type { Anime } from '#lib/api/schemas/anime.ts';
+import { searchAnime } from "#lib/api/endpoints/anime.ts";
+import type { Anime } from "#lib/api/schemas/anime.ts";
 
 /**
  * Search state for the header's inline suggestions: the query, the latest
  * results and the browser's recent searches. Phones search on /search.
  */
-export const RECENT_KEY = 'eruki:recent:v1';
+export const RECENT_KEY = "eruki:recent:v1";
 export const RECENT_MAX = 6;
 export const MIN_QUERY = 2;
 
 export const search: {
-	query: string;
-	results: Anime[];
-	recent: string[];
-	loading: boolean;
+  query: string;
+  results: Anime[];
+  recent: string[];
+  loading: boolean;
+  /** The last request failed, so an empty list means nothing about the catalogue. */
+  failed: boolean;
 } = $state({
-	query: '',
-	results: [],
-	recent: [],
-	loading: false
+  query: "",
+  results: [],
+  recent: [],
+  loading: false,
+  failed: false,
 });
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let searchToken = 0;
 
 export function trimmedQuery(): string {
-	return search.query.trim();
+  return search.query.trim();
 }
 
 export function loadRecent(): void {
-	try {
-		const raw = localStorage.getItem(RECENT_KEY);
-		const parsed = raw ? JSON.parse(raw) : [];
-		search.recent = Array.isArray(parsed) ? parsed.filter((t) => typeof t === 'string') : [];
-	} catch {
-		search.recent = [];
-	}
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    search.recent = Array.isArray(parsed)
+      ? parsed.filter((t) => typeof t === "string")
+      : [];
+  } catch {
+    search.recent = [];
+  }
 }
 
 export function rememberQuery(term: string): void {
-	if (term.length < MIN_QUERY) return;
-	search.recent = [term, ...search.recent.filter((t) => t !== term)].slice(0, RECENT_MAX);
-	try {
-		localStorage.setItem(RECENT_KEY, JSON.stringify(search.recent));
-	} catch {
-		/* private mode; the dropdown just will not remember */
-	}
+  if (term.length < MIN_QUERY) return;
+  search.recent = [term, ...search.recent.filter((t) => t !== term)].slice(
+    0,
+    RECENT_MAX,
+  );
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(search.recent));
+  } catch {
+    /* private mode; the dropdown just will not remember */
+  }
 }
 
 export function clearRecent(): void {
-	search.recent = [];
-	try {
-		localStorage.removeItem(RECENT_KEY);
-	} catch {
-		/* non-fatal */
-	}
+  search.recent = [];
+  try {
+    localStorage.removeItem(RECENT_KEY);
+  } catch {
+    /* non-fatal */
+  }
 }
 
 async function run(term: string): Promise<void> {
-	const token = ++searchToken;
-	search.loading = true;
-	try {
-		const res = await searchAnime({ fetch: window.fetch }, { q: term, page: 1 });
-		if (token !== searchToken) return;
-		search.results = res.items.slice(0, 6);
-	} catch {
-		if (token !== searchToken) return;
-		search.results = [];
-	} finally {
-		if (token === searchToken) search.loading = false;
-	}
+  const token = ++searchToken;
+  search.loading = true;
+  try {
+    const res = await searchAnime(
+      { fetch: window.fetch },
+      { q: term, page: 1 },
+    );
+    if (token !== searchToken) return;
+    search.results = res.items.slice(0, 6);
+    search.failed = false;
+  } catch {
+    if (token !== searchToken) return;
+    search.results = [];
+    search.failed = true;
+  } finally {
+    if (token === searchToken) search.loading = false;
+  }
 }
 
 /** Debounced; safe to call on every keystroke. */
 export function queryChanged(): void {
-	if (debounceTimer) clearTimeout(debounceTimer);
-	const term = trimmedQuery();
-	if (term.length < MIN_QUERY) {
-		searchToken++;
-		search.results = [];
-		search.loading = false;
-		return;
-	}
-	debounceTimer = setTimeout(() => run(term), 250);
+  if (debounceTimer) clearTimeout(debounceTimer);
+  const term = trimmedQuery();
+  if (term.length < MIN_QUERY) {
+    searchToken++;
+    search.results = [];
+    search.loading = false;
+    search.failed = false;
+    return;
+  }
+  debounceTimer = setTimeout(() => run(term), 250);
 }

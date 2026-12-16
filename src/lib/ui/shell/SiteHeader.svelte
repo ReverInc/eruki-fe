@@ -2,6 +2,8 @@
 	import { page } from '$app/state';
 	import HeaderSearch from './HeaderSearch.svelte';
 	import SettingsPopover from './SettingsPopover.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import { MagnifyingGlassIcon } from 'phosphor-svelte';
 	import { isActive, MAIN_NAV } from './nav.ts';
 
 	// Transparent over the page's art, solid surface-1 with blur after 24px of scroll (DESIGN.md: Header).
@@ -21,7 +23,7 @@
 <header class="site-header fixed inset-x-0 top-0 z-50" class:is-solid={isSolid}>
 	<div class={[wide ? 'wrap-wide' : 'wrap', 'flex h-16 items-center gap-6 lg:gap-10']}>
 		<a href="/" class="wordmark" aria-label="Eruki home"><i aria-hidden="true"></i>eruki</a>
-		<nav aria-label="Main" class="hidden items-center gap-7 md:flex">
+		<nav aria-label="Main" class="hidden items-center gap-5 md:flex lg:gap-7">
 			{#each MAIN_NAV as item (item.href)}
 				<a
 					href={item.href}
@@ -33,9 +35,17 @@
 			{/each}
 		</nav>
 		<div class="ml-auto flex items-center gap-2">
-			<div class="hidden md:block">
+			<!-- The field needs room; between md and lg a link to /search keeps search one tap away. -->
+			<div class="hidden lg:block">
 				<HeaderSearch />
 			</div>
+			<a
+				href="/search"
+				class={[buttonVariants({ variant: 'icon', size: 'icon' }), 'hidden md:inline-flex lg:hidden']}
+				aria-label="Search"
+			>
+				<MagnifyingGlassIcon size={20} aria-hidden="true" />
+			</a>
 			<SettingsPopover />
 		</div>
 	</div>
