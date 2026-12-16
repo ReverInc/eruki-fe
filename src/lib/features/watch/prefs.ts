@@ -5,7 +5,8 @@ export type PrefKey =
 	| 'pref:category'
 	| 'pref:spoilers'
 	| 'pref:epview'
-	| 'pref:autonext';
+	| 'pref:autonext'
+	| 'pref:server';
 
 function hasLocalStorage(): boolean {
 	try {

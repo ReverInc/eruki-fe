@@ -174,7 +174,7 @@ Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only f
 - Content is centred, max 1552px, with 24px gutters on desktop and 16px on phones.
 - Home order: hero, Continue watching (only with history), Latest episodes, Airing next, Popular this season. Continue watching starts above the fold at 1440×900.
 - Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button, synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Related; cast is collapsed; recommendations last.
-- Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing? Try another server" link opens the same panel. Details and recommendations sit below the fold.
+- Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing, or can't pause? Try another server" link opens the same panel, and the server picked there is remembered for later episodes. Details and recommendations sit below the fold.
 - Skip intro and the next-episode prompt appear on the player only when the API gives intro or outro times; don't fake them.
 - Sections are separated by space (`section-gap`, 56px), not borders or boxes.
 
