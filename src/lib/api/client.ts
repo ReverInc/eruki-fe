@@ -87,6 +87,18 @@ function resolveBase(ctx: Ctx): string {
 	);
 }
 
+/**
+ * Calls `ctx.fetch` detached from `ctx`. Browsers throw "Illegal invocation"
+ * when `window.fetch` runs with any `this` other than the window, and callers
+ * pass `{ fetch: window.fetch }`, so `ctx.fetch(...)` broke every client-side
+ * call (search, embeds, skip times) while SSR, using SvelteKit's fetch, kept
+ * working.
+ */
+function send(ctx: Ctx, url: string, init?: RequestInit): Promise<Response> {
+	const doFetch = ctx.fetch;
+	return doFetch(url, init);
+}
+
 async function readErrorBody(res: Response): Promise<unknown> {
 	const text = await res.text();
 	try {
@@ -108,7 +120,7 @@ export async function apiGet<S extends ZodType>(
 	opts?: RequestOpts
 ): Promise<z.infer<S>> {
 	const base = resolveBase(ctx);
-	const res = await ctx.fetch(`${base}${path}`, withCredentials(opts?.init, opts?.auth));
+	const res = await send(ctx, `${base}${path}`, withCredentials(opts?.init, opts?.auth));
 	if (!res.ok) {
 		throw new ApiError(res.status, await readErrorBody(res));
 	}
@@ -123,7 +135,7 @@ export async function apiSend<S extends ZodType>(
 	opts: { method: string; body?: unknown }
 ): Promise<z.infer<S>> {
 	const base = resolveBase(ctx);
-	const res = await ctx.fetch(`${base}${path}`, {
+	const res = await send(ctx, `${base}${path}`, {
 		method: opts.method,
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(opts.body ?? {}),

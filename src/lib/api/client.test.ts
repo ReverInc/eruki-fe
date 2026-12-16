@@ -98,6 +98,19 @@ describe('apiGet', () => {
 	});
 });
 
+describe('fetch binding', () => {
+	it('calls ctx.fetch without ctx as `this`, so window.fetch does not throw', async () => {
+		const seen: unknown[] = [];
+		const fetch = vi.fn(function (this: unknown) {
+			seen.push(this);
+			return Promise.resolve(new Response('{"ok":true}'));
+		});
+		const ctx = { fetch: fetch as unknown as typeof globalThis.fetch, base: 'https://api.test' };
+		await apiGet(ctx, '/x', z.object({ ok: z.boolean() }));
+		expect(seen[0]).not.toBe(ctx);
+	});
+});
+
 describe('resolveBase', () => {
 	// The suite stubs $app/environment with dev = true, which is the dev path.
 	it('falls back to localhost in dev when PUBLIC_API_BASE is unset', async () => {
