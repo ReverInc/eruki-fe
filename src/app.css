@@ -296,15 +296,18 @@
 	}
 
 	/* ---------- Home hero ---------- */
+	/* Slides share one grid cell, so the hero grows to its tallest slide instead
+	   of letting a two-line title push the copy up under the fixed header. */
 	.hero {
 		position: relative;
-		height: clamp(400px, 41vh + 80px, 480px);
+		display: grid;
+		min-height: clamp(400px, 41vh + 80px, 480px);
 		overflow: hidden;
 		isolation: isolate;
 	}
 	.hero-slide {
-		position: absolute;
-		inset: 0;
+		position: relative;
+		grid-area: 1 / 1;
 		opacity: 0;
 		visibility: hidden;
 		transition:
