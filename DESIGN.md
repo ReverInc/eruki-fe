@@ -158,7 +158,7 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Poster card | custom | 2:3 art, `rounded-md`, lifts 4px on hover, title and meta below the art |
 | Continue card | custom | 16:9 art, progress bar along the bottom edge, opens `/watch`; the remove button shows on hover or focus with a mouse and is always visible on touch |
 | Episode row | custom | Number in the display face, title, date; current row is `surface-3` with a 3px accent bar; unaired row has a lock and is not a link |
-| Hero | custom | 440px desktop, 380px phone; up to 4 discovery slides, titles already in Continue watching go last; no auto-rotation, changed by the pager, arrow keys or a swipe; 400ms crossfade |
+| Hero | custom | 440px desktop, 380px phone; up to 4 discovery slides, titles already in Continue watching go last; advances every 8s while the active pager segment fills, pauses on mouse hover, focus inside or a hidden tab, and stops once the viewer uses the pager, arrow keys or a swipe; reduced motion never rotates; 400ms crossfade |
 | Disclosure | `Collapsible` | "Read more" on synopses over 4 lines, "More details", cast, playback options; caret turns on open |
 | Episode jump | `Input` | Only for series over 24 episodes |
 | Header | custom | Transparent over the hero, `surface-1` at 92% with blur after 24px of scroll |
@@ -205,7 +205,7 @@ Every control has hover, visible focus (2px `accent-ink` ring), pressed and disa
 - Put borders around every card; use surfaces and space.
 - Make buttons pill-shaped, or link a poster straight to `/watch`.
 - Say "in now" or similar for anything that has already aired.
-- Auto-rotate the hero, or show login, avatars, notification bells or comments.
+- Show login, avatars, notification bells or comments.
 
 ## Responsive
 
