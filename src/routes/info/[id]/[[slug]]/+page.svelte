@@ -7,7 +7,6 @@
 	import { metaDescription } from '#lib/domain/text.ts';
 	import Chip from '#lib/ui/Chip.svelte';
 	import StatusDot from '#lib/ui/StatusDot.svelte';
-	import FavoriteButton from '#lib/features/auth/FavoriteButton.svelte';
 	import NextEpCountdown from '#lib/features/watch/NextEpCountdown.svelte';
 	import EpisodesNotice from '#lib/features/watch/EpisodesNotice.svelte';
 	import EpisodeList from '#lib/features/info/EpisodeList.svelte';
@@ -222,7 +221,6 @@
 						<PlayIcon size={16} weight="fill" />
 						{ctaLabel}
 					</a>
-					<FavoriteButton animeId={anime.id} />
 					<span class="flex items-center gap-1">
 						<a href="https://anilist.co/anime/{anime.id}" target="_blank" rel="noopener" class={outLink}>
 							AniList

@@ -4,9 +4,8 @@ import { z, type ZodType } from 'zod';
 
 /**
  * Backend errors are `{ error: { code, message } }` with a SCREAMING_SNAKE
- * `code` that is the stable, machine-readable part. better-auth's own routes
- * (`/api/auth/*`) do NOT use that envelope, so `code` is null for those and
- * callers must read `body` directly.
+ * `code` that is the stable, machine-readable part. `code` is null for a body
+ * that does not use that envelope.
  */
 export type ApiErrorCode =
 	| 'BAD_REQUEST'
@@ -38,30 +37,12 @@ function readErrorCode(body: unknown): string | null {
 	return typeof code === 'string' ? code : null;
 }
 
-/**
- * Human-readable message from either dialect: the envelope's
- * `error.message`, or a top-level `message` as better-auth sends.
- */
-export function errorMessage(body: unknown, fallback: string): string {
-	if (typeof body !== 'object' || body === null) return fallback;
-	const error = (body as { error?: unknown }).error;
-	if (typeof error === 'object' && error !== null) {
-		const message = (error as { message?: unknown }).message;
-		if (typeof message === 'string' && message.length > 0) return message;
-	}
-	const top = (body as { message?: unknown }).message;
-	if (typeof top === 'string' && top.length > 0) return top;
-	return fallback;
-}
-
 export interface Ctx {
 	fetch: typeof globalThis.fetch;
 	base?: string;
 }
 
 export interface RequestOpts {
-	/** Send the session cookie. Required on /api/auth/* and every /api/user/* route. */
-	auth?: boolean;
 	init?: RequestInit;
 }
 
@@ -96,11 +77,6 @@ async function readErrorBody(res: Response): Promise<unknown> {
 	}
 }
 
-function withCredentials(init: RequestInit | undefined, auth: boolean | undefined): RequestInit | undefined {
-	if (!auth) return init;
-	return { ...init, credentials: 'include' };
-}
-
 export async function apiGet<S extends ZodType>(
 	ctx: Ctx,
 	path: string,
@@ -108,7 +84,7 @@ export async function apiGet<S extends ZodType>(
 	opts?: RequestOpts
 ): Promise<z.infer<S>> {
 	const base = resolveBase(ctx);
-	const res = await ctx.fetch(`${base}${path}`, withCredentials(opts?.init, opts?.auth));
+	const res = await ctx.fetch(`${base}${path}`, opts?.init);
 	if (!res.ok) {
 		throw new ApiError(res.status, await readErrorBody(res));
 	}
@@ -126,8 +102,7 @@ export async function apiSend<S extends ZodType>(
 	const res = await ctx.fetch(`${base}${path}`, {
 		method: opts.method,
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(opts.body ?? {}),
-		credentials: 'include'
+		body: JSON.stringify(opts.body ?? {})
 	});
 	if (!res.ok) {
 		throw new ApiError(res.status, await readErrorBody(res));

@@ -20,8 +20,7 @@
 	];
 
 	const library = [
-		{ href: '/history', label: 'History' },
-		{ href: '/profile', label: 'Profile' }
+		{ href: '/history', label: 'History' }
 	];
 
 	const social = [

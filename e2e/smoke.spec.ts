@@ -280,7 +280,7 @@ test('shared links carry a real preview card', async ({ page }) => {
 		/\/info\/1535\/death-note$/
 	);
 
-	// Per-user routes stay out of the index.
-	await page.goto('/profile');
+	// Per-browser routes stay out of the index.
+	await page.goto('/history');
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

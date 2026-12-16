@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { GearSixIcon, ListIcon, ShuffleIcon, UserIcon } from 'phosphor-svelte';
+	import { GearSixIcon, ListIcon, ShuffleIcon } from 'phosphor-svelte';
 	import CommandPalette from '#lib/features/search/CommandPalette.svelte';
 	import SearchTrigger from '#lib/features/search/SearchTrigger.svelte';
 	import Logo from './Logo.svelte';
-	import { openAuthModal, session } from '#lib/features/auth/session.svelte.ts';
 	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
 	import { randomWatchHref } from '#lib/features/browse/random.ts';
 	import { addToast } from './toasts.svelte';
@@ -13,15 +12,12 @@
 	let { onmenu }: { onmenu: () => void } = $props();
 
 	let randomInFlight = $state(false);
-	const avatarInitial = $derived(
-		session.user ? (session.user.name || session.user.email).charAt(0).toUpperCase() : ''
-	);
 
 	/**
 	 * Above `lg` these links ARE the navigation and the hamburger is gone - a
 	 * menu button next to the same four destinations it opens is a control that
 	 * duplicates what is already on screen. Below `lg` the drawer takes over and
-	 * carries the rest (Random, Profile, Settings) with it.
+	 * carries the rest (Random, Settings) with it.
 	 */
 	const navItems = [
 		{ href: '/', label: 'Home' },
@@ -115,23 +111,5 @@
 		>
 			<GearSixIcon size={20} />
 		</button>
-		{#if session.user}
-			<a
-				href="/profile"
-				class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)] text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
-				aria-label="Profile"
-			>
-				{avatarInitial}
-			</a>
-		{:else}
-			<button
-				type="button"
-				class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-highest)]"
-				aria-label="Account"
-				onclick={openAuthModal}
-			>
-				<UserIcon size={18} />
-			</button>
-		{/if}
 	</div>
 </header>

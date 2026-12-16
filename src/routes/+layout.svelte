@@ -1,10 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import { onMount } from 'svelte';
 	import { navigating } from '$app/state';
 	import favicon from '#lib/assets/eruki.svg';
-	import AuthModal from '#lib/features/auth/AuthModal.svelte';
-	import { checkSession } from '#lib/features/auth/session.svelte.ts';
 	import SettingsModal from '#lib/features/settings/SettingsModal.svelte';
 	import SearchSheet from '#lib/features/search/SearchSheet.svelte';
 	import Drawer from '#lib/ui/Drawer.svelte';
@@ -15,10 +12,6 @@
 	let { children } = $props();
 
 	let drawerOpen = $state(false);
-
-	onMount(() => {
-		void checkSession();
-	});
 
 	function openDrawer(): void {
 		drawerOpen = true;
@@ -53,7 +46,6 @@
 </div>
 
 <Toasts />
-<AuthModal />
 <SettingsModal />
 <SearchSheet />
 

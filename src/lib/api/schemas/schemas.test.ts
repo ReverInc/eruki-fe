@@ -6,13 +6,6 @@ import {
 	ScheduleResponseSchema
 } from './anime';
 import { EmbedsResponseSchema, SkipTimesSchema } from './embeds';
-import {
-	ContinueResponseSchema,
-	FavoriteStatusSchema,
-	FavoritesResponseSchema,
-	HistoryResponseSchema,
-	UserResponseSchema
-} from './user';
 
 const ANIME = {
 	id: 1535,
@@ -236,111 +229,6 @@ describe('ScheduleResponseSchema', () => {
 
 	it('does not require pageInfo', () => {
 		expect(ScheduleResponseSchema.parse({ items: [] })).toBeTruthy();
-	});
-});
-
-const HISTORY_ROW = {
-	animeId: 1535,
-	episode: 5,
-	positionSeconds: 320,
-	durationSeconds: 1400,
-	completed: false,
-	updatedAt: '2026-07-01T00:00:00.000Z',
-	unexpectedKey: 'ignored'
-};
-
-describe('UserResponseSchema', () => {
-	it('parses the wrapped three-field user', () => {
-		const fixture = {
-			user: { id: 'user_1', email: 'test@example.com', name: 'Ada', unexpectedKey: 'ignored' },
-			unexpectedKey: 'ignored'
-		};
-		expect(UserResponseSchema.parse(fixture)).toBeTruthy();
-	});
-
-	it('rejects the old flat user payload', () => {
-		expect(() =>
-			UserResponseSchema.parse({ id: 'user_1', email: 'a@b.c', username: 'ada', avatarUrl: null })
-		).toThrow();
-	});
-});
-
-describe('HistoryResponseSchema', () => {
-	it('parses the items envelope with no anime field', () => {
-		const parsed = HistoryResponseSchema.parse({ items: [HISTORY_ROW] });
-		expect(parsed.items[0].updatedAt).toBe('2026-07-01T00:00:00.000Z');
-	});
-
-	it('accepts a null durationSeconds', () => {
-		expect(
-			HistoryResponseSchema.parse({ items: [{ ...HISTORY_ROW, durationSeconds: null }] })
-		).toBeTruthy();
-	});
-
-	it('rejects the old row shape', () => {
-		expect(() =>
-			HistoryResponseSchema.parse({
-				items: [
-					{
-						id: 'hist_1',
-						animeId: 1,
-						episodeNumber: 5,
-						progressSec: 320,
-						durationSec: 1400,
-						completed: false,
-						category: 'sub',
-						watchedAt: '2026-07-01T00:00:00.000Z'
-					}
-				],
-				page: 1
-			})
-		).toThrow();
-	});
-});
-
-describe('ContinueResponseSchema', () => {
-	it('parses a hydrated row', () => {
-		const parsed = ContinueResponseSchema.parse({ items: [{ ...HISTORY_ROW, anime: ANIME }] });
-		expect(parsed.items[0].anime?.title.romaji).toBe('Death Note');
-	});
-
-	// Ids are never validated on write, so this is a normal row, not an error.
-	it('parses a row whose anime could not be resolved', () => {
-		const parsed = ContinueResponseSchema.parse({ items: [{ ...HISTORY_ROW, anime: null }] });
-		expect(parsed.items[0].anime).toBeNull();
-	});
-
-	it('requires the anime key to be present, even as null', () => {
-		expect(() => ContinueResponseSchema.parse({ items: [HISTORY_ROW] })).toThrow();
-	});
-});
-
-describe('FavoritesResponseSchema', () => {
-	const row = { animeId: 1535, createdAt: '2026-07-01T00:00:00.000Z', anime: ANIME };
-
-	it('parses the items envelope with createdAt', () => {
-		expect(FavoritesResponseSchema.parse({ items: [row] })).toBeTruthy();
-	});
-
-	it('parses an unresolvable favorite', () => {
-		const parsed = FavoritesResponseSchema.parse({ items: [{ ...row, anime: null }] });
-		expect(parsed.items[0].anime).toBeNull();
-	});
-
-	it('rejects the old addedAt row', () => {
-		expect(() =>
-			FavoritesResponseSchema.parse({ items: [{ animeId: 1, addedAt: null }] })
-		).toThrow();
-	});
-});
-
-describe('FavoriteStatusSchema', () => {
-	it('parses { favorite: false } as a normal answer', () => {
-		expect(FavoriteStatusSchema.parse({ favorite: false }).favorite).toBe(false);
-	});
-
-	it('rejects the old { isFavorite } shape', () => {
-		expect(() => FavoriteStatusSchema.parse({ isFavorite: true })).toThrow();
 	});
 });
 

@@ -5,7 +5,6 @@
 	import { stripHtml } from '#lib/domain/text.ts';
 	import Chip from '#lib/ui/Chip.svelte';
 	import StatusDot from '#lib/ui/StatusDot.svelte';
-	import FavoriteButton from '#lib/features/auth/FavoriteButton.svelte';
 	import type { AnimeDetail } from '#lib/api/schemas/anime.ts';
 
 	let { info }: { info: AnimeDetail } = $props();
@@ -138,7 +137,6 @@
 				Trailer
 			</button>
 		{/if}
-		<FavoriteButton animeId={info.id} />
 		<a
 			href="https://anilist.co/anime/{info.id}"
 			target="_blank"

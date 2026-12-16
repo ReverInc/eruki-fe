@@ -7,8 +7,7 @@
 		GearSixIcon,
 		HouseIcon,
 		ShuffleIcon,
-		TrendUpIcon,
-		UserIcon
+		TrendUpIcon
 	} from 'phosphor-svelte';
 	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
 	import { randomWatchHref } from '#lib/features/browse/random.ts';
@@ -151,17 +150,6 @@
 		<div class="my-3" style="border-top: var(--border-hairline);"></div>
 
 		<ul class="flex flex-col gap-1">
-			<li>
-				<a
-					href="/profile"
-					class={itemClass(isActive('/profile'))}
-					aria-current={isActive('/profile') ? 'page' : undefined}
-					onclick={onclose}
-				>
-					<UserIcon size={18} />
-					Profile
-				</a>
-			</li>
 			<li>
 				<button type="button" class={rowIdle} onclick={handleSettings}>
 					<GearSixIcon size={18} />

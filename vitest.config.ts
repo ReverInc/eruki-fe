@@ -5,8 +5,8 @@ import { defineConfig } from 'vitest/config';
 // Plain-node unit tests for src/lib (domain, api). SvelteKit virtual modules
 // are aliased to test stubs; component tests get their own project later.
 // The svelte plugin is included (runes forced on) only so `.svelte.ts` rune
-// stores (e.g. session.svelte.ts) can be imported directly by tests; it does
-// not compile `.svelte` components for this project.
+// stores can be imported directly by tests; it does not compile `.svelte`
+// components for this project.
 export default defineConfig({
 	plugins: [
 		svelte({
@@ -19,7 +19,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'$app/env/public': fileURLToPath(new URL('./src/test/env-stub.ts', import.meta.url)),
-			'$app/env/private': fileURLToPath(new URL('./src/test/env-stub.ts', import.meta.url)),
 			'$app/env': fileURLToPath(new URL('./src/test/app-env-stub.ts', import.meta.url))
 		}
 	},
