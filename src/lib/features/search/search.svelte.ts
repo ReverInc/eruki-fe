@@ -2,11 +2,8 @@ import { searchAnime } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
 
 /**
- * One search state, two presentations. The inline field in the top bar and the
- * full-screen sheet on mobile are separate components because they live in
- * different places in the DOM - the sheet cannot live inside the header, whose
- * `backdrop-filter` makes it a containing block and clips any `position: fixed`
- * descendant to the header's own 64px box.
+ * Search state for the header's inline suggestions: the query, the latest
+ * results and the browser's recent searches. Phones search on /search.
  */
 export const RECENT_KEY = 'eruki:recent:v1';
 export const RECENT_MAX = 6;
@@ -17,17 +14,12 @@ export const search: {
 	results: Anime[];
 	recent: string[];
 	loading: boolean;
-	activeIndex: number;
 } = $state({
 	query: '',
 	results: [],
 	recent: [],
-	loading: false,
-	activeIndex: -1
+	loading: false
 });
-
-/** Whether the mobile sheet is mounted. The layout owns the element. */
-export const searchSheet: { open: boolean } = $state({ open: false });
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let searchToken = 0;
@@ -82,7 +74,6 @@ async function run(term: string): Promise<void> {
 
 /** Debounced; safe to call on every keystroke. */
 export function queryChanged(): void {
-	search.activeIndex = -1;
 	if (debounceTimer) clearTimeout(debounceTimer);
 	const term = trimmedQuery();
 	if (term.length < MIN_QUERY) {
@@ -92,27 +83,4 @@ export function queryChanged(): void {
 		return;
 	}
 	debounceTimer = setTimeout(() => run(term), 250);
-}
-
-export function resetQuery(): void {
-	searchToken++;
-	search.query = '';
-	search.results = [];
-	search.activeIndex = -1;
-	search.loading = false;
-}
-
-export function moveActive(delta: number): void {
-	if (search.results.length === 0) return;
-	const next = search.activeIndex + delta;
-	search.activeIndex = (next + search.results.length) % search.results.length;
-}
-
-export function openSearchSheet(): void {
-	loadRecent();
-	searchSheet.open = true;
-}
-
-export function closeSearchSheet(): void {
-	searchSheet.open = false;
 }

@@ -1,0 +1,249 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { MagnifyingGlassIcon, StarIcon, ClockCounterClockwiseIcon } from 'phosphor-svelte';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
+	import { altTitle, infoHref, mainTitle } from '#lib/domain/title.ts';
+	import {
+		clearRecent,
+		loadRecent,
+		MIN_QUERY,
+		queryChanged,
+		rememberQuery,
+		search,
+		trimmedQuery
+	} from '#lib/features/search/search.svelte.ts';
+
+	// Inline search for tablet and up (DESIGN.md: "Search"). Phones use the /search page from the tab bar.
+	type Option = { kind: 'title'; anime: Anime } | { kind: 'recent'; term: string };
+
+	let input: HTMLInputElement | undefined = $state();
+	let box: HTMLElement | undefined = $state();
+	let open = $state(false);
+	let active = $state(-1);
+
+	const term = $derived(trimmedQuery());
+	const options: Option[] = $derived(
+		term.length >= MIN_QUERY
+			? search.results.slice(0, 5).map((anime) => ({ kind: 'title', anime }))
+			: search.recent.map((t) => ({ kind: 'recent', term: t }))
+	);
+	const showPanel = $derived(
+		open && (term.length >= MIN_QUERY || search.recent.length > 0)
+	);
+
+	function cap(s: string): string {
+		return s.charAt(0) + s.slice(1).toLowerCase();
+	}
+
+	function onfocus(): void {
+		loadRecent();
+		open = true;
+	}
+
+	function oninput(): void {
+		active = -1;
+		open = true;
+		queryChanged();
+	}
+
+	function close(): void {
+		open = false;
+		active = -1;
+	}
+
+	function choose(option: Option): void {
+		if (option.kind === 'recent') {
+			search.query = option.term;
+			queryChanged();
+			input?.focus();
+			return;
+		}
+		rememberQuery(term);
+		close();
+		input?.blur();
+		void goto(infoHref(option.anime));
+	}
+
+	function seeAll(): void {
+		if (term.length < MIN_QUERY) return;
+		rememberQuery(term);
+		close();
+		input?.blur();
+		void goto(`/search?q=${encodeURIComponent(term)}`);
+	}
+
+	function onkeydown(event: KeyboardEvent): void {
+		const n = options.length;
+		if (event.key === 'ArrowDown' && n) {
+			active = (active + 1) % n;
+			open = true;
+			event.preventDefault();
+		} else if (event.key === 'ArrowUp' && n) {
+			active = (active - 1 + n) % n;
+			event.preventDefault();
+		} else if (event.key === 'Enter') {
+			event.preventDefault();
+			if (active >= 0 && options[active]) choose(options[active]);
+			else seeAll();
+		} else if (event.key === 'Escape') {
+			close();
+			input?.blur();
+		}
+	}
+
+	function onWindowKeydown(event: KeyboardEvent): void {
+		if (event.key !== '/' || event.defaultPrevented) return;
+		const el = document.activeElement;
+		if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+		event.preventDefault();
+		input?.focus();
+	}
+
+	function onWindowPointerdown(event: PointerEvent): void {
+		if (open && box && !box.contains(event.target as Node)) close();
+	}
+
+	// Highlights the typed text inside a title without trusting it as HTML.
+	function parts(text: string, q: string): [string, string, string] {
+		const i = text.toLowerCase().indexOf(q.toLowerCase());
+		if (!q || i < 0) return [text, '', ''];
+		return [text.slice(0, i), text.slice(i, i + q.length), text.slice(i + q.length)];
+	}
+</script>
+
+<svelte:window onkeydown={onWindowKeydown} onpointerdown={onWindowPointerdown} />
+
+{#snippet marked(text: string)}
+	{@const [a, b, c] = parts(text, term)}{a}{#if b}<mark class="bg-transparent text-accent-ink">{b}</mark>{/if}{c}
+{/snippet}
+
+<div class="relative w-[min(420px,34vw)]" role="search" bind:this={box}>
+	<MagnifyingGlassIcon
+		class="pointer-events-none absolute top-1/2 left-[15px] size-[18px] -translate-y-1/2 text-ink-3"
+		aria-hidden="true"
+	/>
+	<input
+		bind:this={input}
+		bind:value={search.query}
+		type="search"
+		placeholder="Search titles, romaji or 日本語"
+		autocomplete="off"
+		spellcheck="false"
+		role="combobox"
+		aria-label="Search anime"
+		aria-autocomplete="list"
+		aria-controls="header-search-list"
+		aria-expanded={showPanel}
+		aria-activedescendant={showPanel && active >= 0 ? `hs-opt-${active}` : undefined}
+		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-[42px] text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+		{onfocus}
+		{oninput}
+		{onkeydown}
+	/>
+	<kbd class="absolute top-1/2 right-[11px] -translate-y-1/2" aria-hidden="true">/</kbd>
+
+	<div
+		class="panel absolute top-[calc(100%+10px)] right-0 w-[max(100%,460px)] rounded-lg bg-surface-2 p-2 shadow-float"
+		class:is-open={showPanel}
+		aria-hidden={!showPanel}
+	>
+		{#if term.length < MIN_QUERY}
+			<div class="flex items-center justify-between px-3 pt-1 pb-2 text-label text-ink-3">
+				<span>Recent searches</span>
+				<button type="button" class="rounded-full px-2 py-1 hover:text-ink" onclick={clearRecent}>Clear</button>
+			</div>
+		{/if}
+		<ul id="header-search-list" role="listbox" aria-label="Suggestions">
+			{#each options as option, i (option.kind === 'title' ? option.anime.id : option.term)}
+				<!-- Options are picked with the arrow keys and Enter from the input, which keeps focus. -->
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<li
+					id="hs-opt-{i}"
+					role="option"
+					aria-selected={i === active}
+					class={[
+						'grid cursor-pointer items-center gap-3.5 rounded-[10px] px-2.5 py-2 hover:bg-surface-3 aria-selected:bg-surface-3',
+						option.kind === 'title' ? 'grid-cols-[44px_1fr_auto]' : 'grid-cols-[20px_1fr]'
+					]}
+					onpointerenter={() => (active = i)}
+					onclick={() => choose(option)}
+				>
+					{#if option.kind === 'title'}
+						{@const a = option.anime}
+						{@const alt = altTitle(a.title)}
+						<span
+							class="eruki-img art-quiet aspect-[2/3] w-11 rounded-md"
+							style:--tint-raw={a.coverColor ?? undefined}
+						>
+							{#if a.coverImage}<img src={a.coverImage} alt="" loading="lazy" referrerpolicy="no-referrer" />{/if}
+						</span>
+						<span class="min-w-0">
+							<span class="clamp-1 text-[15px] leading-snug font-semibold">{@render marked(mainTitle(a.title))}</span>
+							{#if alt}<span class="clamp-1 text-small text-ink-3">{@render marked(alt)}</span>{/if}
+							<span class="dot-sep num mt-1 block text-label text-ink-2">
+								{#if a.season && a.seasonYear}<span>{cap(a.season)} {a.seasonYear}</span>{/if}
+								{#if a.format}<span>{a.format.replace('_', ' ')}</span>{/if}
+								{#if a.episodes}<span>{a.episodes} eps</span>{/if}
+							</span>
+						</span>
+						{#if a.meanScore != null}
+							<span class="num flex items-center gap-1 text-small font-semibold text-ink-2">
+								<StarIcon weight="fill" class="text-accent-ink" aria-hidden="true" />{a.meanScore}
+							</span>
+						{:else}
+							<span></span>
+						{/if}
+					{:else}
+						<ClockCounterClockwiseIcon class="size-4 text-ink-3" aria-hidden="true" />
+						<span class="clamp-1 text-small text-ink-2">{option.term}</span>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+
+		{#if term.length >= MIN_QUERY}
+			{#if options.length === 0}
+				<p class="px-4 py-6 text-small text-ink-2" role="status">
+					{search.loading ? 'Searching…' : `No titles match “${term}”. Try the romaji or Japanese title.`}
+				</p>
+			{/if}
+			<div class="mt-1 flex items-center justify-between gap-4 border-t border-line px-3 pt-3 pb-2 text-label text-ink-3">
+				<a
+					href="/search?q={encodeURIComponent(term)}"
+					class="font-semibold text-ink-2 hover:text-ink"
+					onclick={() => {
+						rememberQuery(term);
+						close();
+					}}
+				>
+					All results for “{term}”
+				</a>
+				<span class="flex items-center gap-1.5" aria-hidden="true">
+					<kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close
+				</span>
+			</div>
+		{/if}
+	</div>
+</div>
+
+<style>
+	.panel {
+		z-index: 60;
+		opacity: 0;
+		transform: translateY(-6px) scale(0.985);
+		transform-origin: top right;
+		pointer-events: none;
+		visibility: hidden;
+		transition:
+			opacity var(--duration-fast) var(--ease-out),
+			transform var(--duration-base) var(--ease-out),
+			visibility 0s linear var(--duration-base);
+	}
+	.panel.is-open {
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+</style>

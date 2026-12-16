@@ -1,0 +1,60 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { isActive, TAB_NAV } from './nav.ts';
+
+	// Phones only (DESIGN.md: Tab bar). 52px items plus the safe area; the active icon sits in an accent pill.
+</script>
+
+<nav class="tabbar fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 md:hidden" aria-label="Main">
+	{#each TAB_NAV as item (item.href)}
+		{@const current = isActive(page.url.pathname, item.href)}
+		<a href={item.href} aria-current={current ? 'page' : undefined}>
+			<span class="pill">
+				<item.icon weight={current ? 'fill' : 'regular'} aria-hidden="true" />
+			</span>
+			{item.label}
+		</a>
+	{/each}
+</nav>
+
+<style>
+	.tabbar {
+		padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+		background: color-mix(in srgb, var(--color-surface-1) 94%, transparent);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+		box-shadow: 0 -1px 0 var(--color-line);
+	}
+	a {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: 3px;
+		min-height: 52px;
+		border-radius: 12px;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--color-ink-3);
+	}
+	.pill {
+		display: grid;
+		place-items: center;
+		width: 52px;
+		height: 28px;
+		border-radius: 999px;
+		font-size: 22px;
+		transition:
+			background var(--duration-fast),
+			transform var(--duration-fast) var(--ease-out);
+	}
+	a:active .pill {
+		transform: scale(0.92);
+	}
+	a[aria-current='page'] {
+		color: var(--color-ink);
+	}
+	a[aria-current='page'] .pill {
+		background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+		color: var(--color-accent-ink);
+	}
+</style>
