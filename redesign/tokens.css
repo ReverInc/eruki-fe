@@ -1,7 +1,7 @@
 /*
  * Eruki design tokens (see DESIGN.md). Tailwind v4 @theme block.
  * Phase 3 moves this into src/app.css after `@import "tailwindcss";`
- * and the @fontsource-variable imports for Familjen Grotesk,
+ * and the @fontsource-variable imports for Figtree,
  * Instrument Sans and Noto Sans JP.
  */
 @theme {
@@ -22,7 +22,7 @@
   --color-warning: #f9e2af;
   --color-danger: #f38ba8;
 
-  --font-display: "Familjen Grotesk Variable", "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Figtree Variable", "Instrument Sans Variable", system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", system-ui, "Noto Sans JP Variable", sans-serif;
   --font-jp: "Noto Sans JP Variable", "Hiragino Sans", sans-serif;
 

@@ -1,6 +1,6 @@
 # Direction A: Marquee
 
-> **Picked on 2026-12-16.** The mockup now uses the final DESIGN.md: Catppuccin Mocha with a blue accent, Familjen Grotesk headlines, clamped cover tints, no button glow or uppercase labels, pills only for chips and segments, and a hero that starts on your last title. The colour and font notes below describe the first draft.
+> **Picked on 2026-12-16.** The mockup now uses the final DESIGN.md: Catppuccin Mocha with a blue accent, Figtree headlines, clamped cover tints, no button glow or uppercase labels, pills only for chips and segments, and a hero that starts on your last title. The colour and font notes below describe the first draft.
 
 Eruki as a premium streaming service: a quiet warm-graphite stage where the artwork supplies the colour and one vermilion accent marks the action to take. Each title's `coverColor` tints its hero, its card wash on hover and the ambience of its title and watch pages, so the interface changes mood with the show instead of wearing a fixed theme.
 

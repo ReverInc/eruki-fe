@@ -17,7 +17,7 @@ document.head.insertAdjacentHTML('beforeend', `<style type="text/tailwindcss">
   --color-on-accent: #1e1e2e;
   --color-live: #a6e3a1;
 
-  --font-display: "Familjen Grotesk", "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Figtree", "Instrument Sans", system-ui, sans-serif;
   --font-sans: "Instrument Sans", system-ui, "Noto Sans JP", sans-serif;
   --font-jp: "Noto Sans JP", "Hiragino Sans", sans-serif;
 

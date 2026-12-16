@@ -20,19 +20,19 @@ colors:
   danger: "#f38ba8"
 typography:
   display-xl:
-    fontFamily: "Familjen Grotesk Variable"
+    fontFamily: "Figtree Variable"
     fontSize: "clamp(2.25rem, 1.1rem + 3.1vw, 4.25rem)"
     fontWeight: 700
     lineHeight: 0.96
     letterSpacing: "-0.02em"
   display:
-    fontFamily: "Familjen Grotesk Variable"
+    fontFamily: "Figtree Variable"
     fontSize: "clamp(2rem, 1.2rem + 2.2vw, 3.5rem)"
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Familjen Grotesk Variable"
+    fontFamily: "Figtree Variable"
     fontSize: "clamp(1.5rem, 1.05rem + 1.1vw, 2.25rem)"
     fontWeight: 700
     lineHeight: 1.05
@@ -123,7 +123,7 @@ Every tint lands at the same lightness with capped chroma, so a neon pink cover 
 
 ## Typography
 
-- **Familjen Grotesk** for display: hero titles, page titles, section heads, episode numbers. It is slightly condensed, so long romaji titles wrap less.
+- **Figtree** for display: hero titles, page titles, section heads, episode numbers. Simple, open letterforms that stay friendly at hero size.
 - **Instrument Sans** for everything else: UI, body, metadata.
 - **Noto Sans JP** for native titles and Japanese episode names.
 - All three load from `@fontsource-variable/*`. No Google Fonts request in production.
@@ -213,6 +213,6 @@ Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways 
 
 Paste this when asking an agent to build or change a screen:
 
-> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Familjen Grotesk, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Check it at 1920×1032, 1440×900 and 390×844 with no horizontal scroll.
+> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Check it at 1920×1032, 1440×900 and 390×844 with no horizontal scroll.
 
 When a screen isn't covered here, copy the closest pattern from `redesign/mockups/a-marquee/` and say what you added.
