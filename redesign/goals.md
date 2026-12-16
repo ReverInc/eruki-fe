@@ -11,7 +11,7 @@ The evidence for every goal is in [the audit](audit.md). Each finding there cite
 - [The stack stays on Svelte and adds shadcn-svelte](#the-stack-stays-on-svelte-and-adds-shadcn-svelte)
 - [Login leaves the frontend and history stays in the browser](#login-leaves-the-frontend-and-history-stays-in-the-browser)
 - [Each page is checked the same way before it ships](#each-page-is-checked-the-same-way-before-it-ships)
-- [Some decisions are still open](#some-decisions-are-still-open)
+- [The five open decisions are settled](#the-five-open-decisions-are-settled)
 
 ## The redesign has six goals
 
@@ -24,7 +24,7 @@ The evidence for every goal is in [the audit](audit.md). Each finding there cite
 
 ## The redesign leaves some things out
 
-- **Backend changes.** `eruki-be` is not touched in this redesign. Gaps that only the backend can close, such as smaller cover images, are listed as open questions.
+- **Large backend changes.** `eruki-be` gets only the small fixes the frontend needs, such as smaller cover images. No new features or schema changes.
 - **Accounts.** Sign-in, sign-up, profile and server favorites leave the frontend. The backend keeps its auth routes, unused.
 - **A framework switch.** Svelte 5 is not the cause of the problems in the audit. The problems are layout, CSS and flow problems, so they would follow the code to Solid or React.
 - **New social features.** Comments, ratings and lists are out of scope.
@@ -46,7 +46,7 @@ The removal deletes 8 source files and changes 14 more. Four parts need new work
 
 - **The home "Continue watching" rail reads only the server today.** It must read local history, and its remove button must delete the stored entry.
 - **Export and Clear history live only on `/profile`.** They move to `/history` or the settings dialog before `/profile` is deleted.
-- **Favorites are stored only on the server.** They are dropped, or rebuilt on `localStorage` with a list view. See [the open decisions](#some-decisions-are-still-open).
+- **Favorites are stored only on the server.** They leave with login, and history covers the need for now. See [the decisions](#the-five-open-decisions-are-settled).
 - **The local history store needs hardening.** Its reads and writes are not wrapped in `try`, and its writes skip the position checks that the server path applies.
 
 The full file list is in [the audit](audit.md#removing-login-touches-22-files-and-7-test-files).
@@ -60,10 +60,20 @@ Each rebuilt page passes these checks before it merges into `redesign/v2`:
 - **An axe scan** with no serious or critical issues.
 - **`pnpm check` and `pnpm test` pass,** and every route in the Playwright smoke test passes.
 
-## Some decisions are still open
+## The five open decisions are settled
 
-1. **Favorites.** Drop them for now, or rebuild them as a local list? Dropping is less work. A local list is about one component and one storage key.
-2. **Existing accounts.** If other people use Eruki with an account, their favorites and history on other devices disappear from the UI. A one-time release that copies server data into `localStorage` would avoid that loss. If you are the only user, no copy is needed.
-3. **Cover image sizes.** The API returns only the extra-large cover, so a 40 pixel thumbnail downloads a cover of about 460 pixels. A smaller size needs a backend change.
-4. **Mobile navigation.** The audit suggests a bottom navigation bar on phones. This choice belongs to phase 2, with the mockups.
-5. **Deploy target.** The frontend repository says Cloudflare Pages and the backend deploy guide says Workers with static assets. Phase 3 needs one answer before cache headers are tested.
+The owner answered these on 16 December 2026.
+
+1. **Favorites are dropped for now.** History alone covers the need while Eruki has one user. Favorites can return with a future login, or as a local list if history turns out not to be enough. This waits on the owner's final confirmation.
+2. **No accounts need migrating.** The owner is the only user, so no release copies server data into `localStorage`.
+3. **Covers get a smaller size from the backend.** The owner approved the backend changes this needs. The API adds a medium cover next to the extra-large one, and thumbnails use the medium size.
+4. **Phones get a bottom navigation bar.** It is designed in phase 2 with the mockups, and it follows common patterns so it needs no learning. Patterns worth taking from miruro.tv, from a study in another chat that this audit did not check:
+   - Search suggestions appear while typing, with year, format and score.
+   - History is stored on the device and can be searched and cleared.
+   - The episode, audio and filters live in the URL, so they survive a refresh and can be shared.
+
+   Its weak spots to avoid are a banner that fills the top of a phone screen, a player that leaves the screen on scroll, and episode buttons about 28 pixels tall.
+5. **The frontend deploys on Cloudflare Pages.** The backend's deploy guide, which says Workers, is wrong. Nothing in the deploy has to change for the redesign:
+   - `wrangler.jsonc` says Pages builds from the dashboard's own settings, which points to Pages git integration. Pages makes a preview deployment for each pushed branch by default, so `redesign/v2` may already have a preview URL. Check the project's Deployments tab, because branch previews can be turned off.
+   - Cache headers come from `setHeaders` in each `load` function, which `adapter-cloudflare` passes through on Pages.
+   - `wrangler.jsonc` uses the Workers format (`main` and `assets`), so Pages likely ignores it and it serves only `wrangler dev`. A Pages-format file with `pages_build_output_dir` would end the Pages-or-Workers confusion. That is an optional cleanup, not a blocker.
