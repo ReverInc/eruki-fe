@@ -21,13 +21,12 @@
 <main id="main">
   <h1 class="sr-only">Eruki home</h1>
 
-  <!-- Hero: compact, crossfades between featured titles -->
+  <!-- Hero: compact; changes only when you pick another title -->
   <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
     <div id="slides"></div>
     <div class="absolute inset-x-0 bottom-0 z-10">
       <div class="wrap flex items-center justify-end pb-6 gap-1">
         <div class="pager" id="pager" role="group" aria-label="Choose featured title"></div>
-        <button class="icon-btn" id="hero-pause" aria-label="Pause rotation"><i class="ph ph-pause"></i></button>
       </div>
     </div>
   </section>
@@ -35,7 +34,7 @@
   <div class="wrap relative z-10 grid grid-cols-[minmax(0,1fr)] gap-[clamp(40px,4.4vw,72px)] pb-24 -mt-2">
 
     <!-- Continue watching -->
-    <section aria-labelledby="cw">
+    <section aria-labelledby="cw" id="cw-section">
       <div class="section-head">
         <h2 id="cw">Continue watching</h2>
         <div class="aside"><a class="see-all" href="#">History</a></div>
@@ -100,14 +99,14 @@
   const cap = (s) => s[0] + s.slice(1).toLowerCase();
 
   // ---------- Hero ----------
-  // First slide is the title you were last watching, if any; the rest are trending picks.
-  const picks = [205909, 189123, 206949, 195516];
-  const lastId = history[0]?.anime?.id;
-  const featured = [...new Set([lastId, ...picks].filter(Boolean))].slice(0, 4).map((id) => trending.find((a) => a.id === id)).filter(Boolean);
+  // The hero is for discovery. Titles already in Continue watching go last, so it doesn't repeat that row.
+  const picks = [205909, 189123, 206949, 195516, 21];
+  const watched = new Set(history.map((h) => h.anime.id));
+  const featured = [...picks.filter((id) => !watched.has(id)), ...picks.filter((id) => watched.has(id))].slice(0, 4).map((id) => trending.find((a) => a.id === id)).filter(Boolean);
   document.getElementById('slides').innerHTML = featured.map((a, i) => {
     const h = historyFor(a.id);
     const ep = a.next.episode - 1;
-    const action = h ? `Continue Ep ${h.episode}` : `Watch Ep ${ep}`;
+    const action = h ? `Continue Ep ${h.episode}` : 'Watch Ep 1';
     return `
     <article class="hero-slide${i === 0 ? ' is-active' : ''}" style="--tint-raw:${esc(a.coverColor)}" aria-roledescription="slide" aria-label="${i + 1} of ${featured.length}" ${i ? 'aria-hidden="true"' : ''}>
       ${img(a.banner, '', a.coverColor, 'art-quiet')}
@@ -131,9 +130,7 @@
   pager.innerHTML = featured.map((a, i) => `<button class="seg${i === 0 ? ' is-active' : ''}" aria-label="${esc(a.title)}" aria-current="${i === 0}"><span></span></button>`).join('');
   const slides = [...hero.querySelectorAll('.hero-slide')];
   const segs = [...pager.children];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 0, timer, paused = reduce;
-  const INTERVAL = 7000;
+  let cur = 0;
   const go = (n) => {
     cur = (n + slides.length) % slides.length;
     slides.forEach((s, i) => {
@@ -142,31 +139,28 @@
       s.querySelectorAll('a').forEach((a) => (i === cur ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
     });
     segs.forEach((b, i) => {
-      b.classList.remove('is-active');
-      b.classList.toggle('is-done', i < cur);
+      b.classList.toggle('is-active', i === cur);
       b.setAttribute('aria-current', i === cur);
     });
-    void pager.offsetWidth; // restart the fill animation
-    segs[cur].classList.add('is-active');
-    schedule_();
   };
-  const schedule_ = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => go(cur + 1), INTERVAL); };
-  // Any choice in the hero stops the rotation for good.
-  segs.forEach((b, i) => b.addEventListener('click', () => { setPaused(true); go(i); }));
-  const pauseBtn = document.getElementById('hero-pause');
-  const setPaused = (p) => {
-    paused = p; hero.classList.toggle('is-paused', p);
-    pauseBtn.innerHTML = `<i class="ph ph-${p ? 'play' : 'pause'}"></i>`;
-    pauseBtn.setAttribute('aria-label', p ? 'Resume rotation' : 'Pause rotation');
-    schedule_();
-  };
-  pauseBtn.addEventListener('click', () => setPaused(!paused));
-  hero.addEventListener('focusin', () => { clearTimeout(timer); hero.classList.add('is-paused'); });
-  hero.addEventListener('focusout', () => { if (!paused) { hero.classList.remove('is-paused'); schedule_(); } });
-  setPaused(paused);
+  // No auto-rotation: the pager, arrow keys or a swipe change the title.
+  segs.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  hero.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  let x0 = null;
+  hero.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  hero.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 48) go(cur + (dx < 0 ? 1 : -1));
+  });
+  if (featured.length < 2) pager.hidden = true;
 
   // ---------- Continue watching ----------
   const cw = document.getElementById('continue');
+  document.getElementById('cw-section').hidden = !history.length;
   cw.innerHTML = history.map((h) => {
     const a = h.anime, p = (h.position / h.duration).toFixed(3);
     return `
@@ -190,7 +184,12 @@
   }).join('');
   cw.addEventListener('click', (e) => {
     const b = e.target.closest('[data-remove]');
-    if (b) b.closest('li').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 220, easing: 'ease-out' }).onfinish = () => b.closest('li').remove();
+    if (!b) return;
+    const li = b.closest('li');
+    li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 200, easing: 'ease-out' }).onfinish = () => {
+      li.remove();
+      if (!cw.children.length) document.getElementById('cw-section').hidden = true;
+    };
   });
 
   // ---------- Latest episodes ----------

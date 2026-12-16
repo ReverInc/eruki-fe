@@ -50,7 +50,7 @@ document.head.insertAdjacentHTML('beforeend', `<style type="text/tailwindcss">
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 160ms;
-  --duration-base: 280ms;
-  --duration-slow: 700ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
 }
 </style>`);

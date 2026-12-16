@@ -60,6 +60,8 @@
     { anime: pick(205909), episode: 8, position: 1380, duration: 1400 },
     { anime: pick(21), episode: 1178, position: 640, duration: 1440 },
   ];
+  // ?fresh shows a first visit: nothing watched yet.
+  if (new URLSearchParams(location.search).has('fresh')) history.length = 0;
 
   const schedule = trending.filter((a) => a.next).map((a) => ({ anime: a, episode: a.next.episode, airingAt: a.next.airingAt })).sort((x, y) => x.airingAt - y.airingAt);
 

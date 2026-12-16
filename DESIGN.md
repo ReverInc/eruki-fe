@@ -88,6 +88,8 @@ Read this before building any screen. Tokens live in `redesign/tokens.css` (a Ta
 4. **Posters open the title page.** Only episode and Continue cards go straight to `/watch`.
 5. **Unaired episodes are not links.** Show a lock and the air time in WIB.
 6. **The watch page fits one screen** at 1440×900 and 1920×1032: player, controls and episode list, no page scroll.
+7. **Works with nothing saved.** There is no account. History and settings live in the browser, and a first visit has none: hide empty sections, start at "Watch Ep 1", and never show login, avatar or account placeholders.
+8. **Show what's needed, tuck the rest.** Secondary detail (other titles, tags, cast, playback options) sits behind a disclosure, not on the page.
 
 ## Theme
 
@@ -152,11 +154,13 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Search | `Command` in a `Popover` | 42px input, `rounded-md`, `/` focuses it, matches English, romaji and Japanese |
 | Chip | `Badge` | 30px, `rounded-full`, genres and filters only |
 | Segmented control | `ToggleGroup` | `rounded-full` track, for Sub/Dub and similar two- or three-way choices |
-| Toggle | `Switch` | Auto-next, skip intro; track turns `accent` when on |
+| Toggle | `Switch` | Auto-next, skip intro; track turns `accent` when on; lives in the watch page's Playback panel |
 | Poster card | custom | 2:3 art, `rounded-md`, lifts 4px on hover, title and meta below the art |
-| Continue card | custom | 16:9 art, progress bar along the bottom edge, remove button, opens `/watch` |
+| Continue card | custom | 16:9 art, progress bar along the bottom edge, opens `/watch`; the remove button shows on hover or focus with a mouse and is always visible on touch |
 | Episode row | custom | Number in the display face, title, date; current row is `surface-3` with a 3px accent bar; unaired row has a lock and is not a link |
-| Hero | custom | 440px desktop, 380px phone; up to 4 slides; first slide is the last title watched; crossfade every 7s; any click stops rotation for good; pause button always visible |
+| Hero | custom | 440px desktop, 380px phone; up to 4 discovery slides, titles already in Continue watching go last; no auto-rotation, changed by the pager, arrow keys or a swipe; 400ms crossfade |
+| Disclosure | `Collapsible` | "Read more" on synopses over 4 lines, "More details", cast, playback options; caret turns on open |
+| Episode jump | `Input` | Only for series over 24 episodes |
 | Header | custom | Transparent over the hero, `surface-1` at 92% with blur after 24px of scroll |
 | Tab bar (phone) | custom | Home, Search, Schedule, History; 52px plus safe area; active item has an accent pill behind the icon |
 | Dialog, sheet | `Dialog`, `Sheet` | Focus trapped, Escape closes, `surface-2` with the float shadow |
@@ -168,9 +172,10 @@ Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only f
 ## Layout
 
 - Content is centred, max 1552px, with 24px gutters on desktop and 16px on phones.
-- Home order: hero, Continue watching (if there is history), Latest episodes, Airing next, Trending. Continue watching starts above the fold at 1440×900.
-- Title page: art and facts on top, then episodes (two columns from 1536px) beside Related and Recommendations.
-- Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Details and recommendations sit below the fold.
+- Home order: hero, Continue watching (only with history), Latest episodes, Airing next, Popular this season. Continue watching starts above the fold at 1440×900.
+- Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button, synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Related; cast is collapsed; recommendations last.
+- Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing? Try another server" link opens the same panel. Details and recommendations sit below the fold.
+- Skip intro and the next-episode prompt appear on the player only when the API gives intro or outro times; don't fake them.
 - Sections are separated by space (`section-gap`, 56px), not borders or boxes.
 
 ## Depth
@@ -181,7 +186,9 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 - `shadow-float` (`0 28px 70px -16px rgb(8 8 16 / .85)` plus a 1px `line` ring): player, poster, dropdowns, dialogs.
 - Blur only on the sticky header and tab bar.
 
-Motion: 160ms for hover and press, 280ms for washes and toggles, 700ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off and stops the hero.
+Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off.
+
+Every control has hover, visible focus (2px `accent-ink` ring), pressed and disabled states. Disabled is 40% opacity with no hover change.
 
 ## Do's and don'ts
 
@@ -189,7 +196,8 @@ Motion: 160ms for hover and press, 280ms for washes and toggles, 700ms for the h
 - Let cover art and its tint carry the colour.
 - Show times in the viewer's zone (WIB for the owner) with the zone name.
 - Give every image a designed fallback: the tinted gradient with the title in the display face.
-- Keep one primary action per screen region.
+- Keep one primary action per screen region, and name what it does: "Watch Ep 1", "Continue Ep 9".
+- Design the empty state of every list: first visit, cleared history, nothing airing.
 
 **Don't**
 - Add a second accent, gradient text, glows or neon.
@@ -197,6 +205,7 @@ Motion: 160ms for hover and press, 280ms for washes and toggles, 700ms for the h
 - Put borders around every card; use surfaces and space.
 - Make buttons pill-shaped, or link a poster straight to `/watch`.
 - Say "in now" or similar for anything that has already aired.
+- Auto-rotate the hero, or show login, avatars, notification bells or comments.
 
 ## Responsive
 
@@ -207,12 +216,12 @@ Motion: 160ms for hover and press, 280ms for washes and toggles, 700ms for the h
 | 1280–1535px (laptop, 1440×900 target) | Watch page goes two-column; rails show 4–5 posters |
 | 1536px and up (desktop, 1920×1032 target) | Title page episodes go two-column; rails show 6–7 posters |
 
-Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px.
+Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px. Check every screen at 1920, 1440, 1024, 768 and 375px wide, with and without history (`?fresh` in the mockups).
 
 ## Agent prompt guide
 
 Paste this when asking an agent to build or change a screen:
 
-> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Check it at 1920×1032, 1440×900 and 390×844 with no horizontal scroll.
+> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Hide empty sections and never show account UI. Check it at 1920, 1440, 1024, 768 and 375px wide, with and without history, with no horizontal scroll.
 
 When a screen isn't covered here, copy the closest pattern from `redesign/mockups/a-marquee/` and say what you added.

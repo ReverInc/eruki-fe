@@ -24,7 +24,8 @@
   const { img, esc, detail: d } = ERUKI;
   const { fmt, historyFor } = MQ;
   MQ.shell({ solid: true, wide: true });
-  const h = historyFor(d.id);
+  // A first visit starts at episode 1 from the beginning.
+  const h = historyFor(d.id) || { episode: 1, position: 0, duration: d.duration * 60 };
   const ep = d.episodeList[h.episode - 1];
   const p = h.position / h.duration;
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -89,26 +90,29 @@
           </div>
 
           <div class="mt-3 grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:items-center">
-            <a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Previous: episode 8"><i class="ph ph-caret-left"></i>Ep 8</a>
-            <a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Next: episode 10">Ep 10<i class="ph ph-caret-right"></i></a>
-            <span class="w-px h-6 bg-line mx-1 hidden lg:block"></span>
-            <div class="col-span-2 order-last lg:order-none flex items-center gap-1 -ml-2.5 lg:ml-0">
-              <button class="toggle" role="switch" aria-checked="true"><span class="sw"></span>Auto-next</button>
-              <button class="toggle" role="switch" aria-checked="false"><span class="sw"></span>Skip intro</button>
-            </div>
+            ${ep.number > 1 ? `<a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Previous: episode ${ep.number - 1}"><i class="ph ph-caret-left"></i>Ep ${ep.number - 1}</a>` : '<span></span>'}
+            ${ep.number < aired ? `<a class="btn btn-ghost btn-sm" href="watch.html" aria-label="Next: episode ${ep.number + 1}">Ep ${ep.number + 1}<i class="ph ph-caret-right"></i></a>` : ''}
             <div class="col-span-2 flex items-center gap-2 lg:ml-auto">
               <div class="seg-ctl flex-1 lg:flex-none [&>button]:flex-1" role="group" aria-label="Audio">
                 <button aria-pressed="true">SUB</button><button aria-pressed="false">DUB</button>
               </div>
-              <label class="relative flex-1 lg:flex-none">
-                <span class="sr-only">Server</span>
-                <select class="w-full appearance-none h-11 rounded-full bg-surface-2 pl-4 pr-10 text-small font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] focus:outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
+              <button class="btn btn-ghost btn-sm" id="opts-btn" aria-expanded="false" aria-controls="opts"><i class="ph ph-sliders-horizontal"></i>Playback</button>
+            </div>
+          </div>
+          <div id="opts" class="mt-2 rounded-[var(--radius-lg)] bg-surface-1 p-2 sm:p-3 flex flex-wrap items-center gap-x-2 gap-y-1" hidden>
+            <button class="toggle" role="switch" aria-checked="true"><span class="sw"></span>Auto-next</button>
+            <button class="toggle" role="switch" aria-checked="false"><span class="sw"></span>Skip intro</button>
+            <label class="relative ml-auto flex items-center gap-3 text-small text-ink-2">
+              Server
+              <span class="relative">
+                <select class="appearance-none h-11 rounded-[var(--radius-md)] bg-surface-2 pl-4 pr-10 text-small font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] focus:outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
                   <option>Server 1</option><option>Server 2</option><option>Server 3</option>
                 </select>
                 <i class="ph ph-caret-down absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ink-3" aria-hidden="true"></i>
-              </label>
-            </div>
+              </span>
+            </label>
           </div>
+          <p class="mt-2 text-small text-ink-3">Not playing? <button class="font-semibold text-ink-2 hover:text-accent-ink underline decoration-line-strong underline-offset-4 min-h-11" data-open-opts>Try another server</button></p>
         </div>
 
         <aside class="ep-col min-h-0" aria-labelledby="eps">
@@ -118,11 +122,11 @@
                 <h2 id="eps" class="font-display text-heading font-bold">Episodes</h2>
                 <p class="text-[13px] text-ink-3 num">${aired} of ${d.episodes} aired</p>
               </div>
-              <label class="relative ml-auto">
+              ${d.episodes > 24 ? `<label class="relative ml-auto">
                 <span class="sr-only">Go to episode</span>
                 <i class="ph ph-hash absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm" aria-hidden="true"></i>
                 <input inputmode="numeric" placeholder="Go to" class="h-11 w-24 rounded-full bg-surface-2 pl-8 pr-3 text-small placeholder:text-ink-3 focus:outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
-              </label>
+              </label>` : ''}
             </div>
             <ol class="ep-list relative flex-1 min-h-0 overflow-y-auto px-2 pb-2 max-h-[420px] lg:max-h-none" id="ep-list" style="--tint-raw:${esc(d.coverColor)}">${list}</ol>
             <p class="flex items-center gap-2.5 px-4 py-3.5 border-t border-line text-small text-ink-2 num">
@@ -157,6 +161,11 @@
   const centre = () => { if (!touched) listEl.scrollTop = curEl.offsetTop - listEl.clientHeight / 2 + curEl.offsetHeight / 2; };
   new ResizeObserver(centre).observe(listEl);
   ['wheel', 'touchstart', 'keydown'].forEach((t) => listEl.addEventListener(t, () => (touched = true), { passive: true }));
+
+  const optsBtn = document.getElementById('opts-btn'), opts = document.getElementById('opts');
+  const setOpts = (open) => { opts.hidden = !open; optsBtn.setAttribute('aria-expanded', open); };
+  optsBtn.addEventListener('click', () => setOpts(opts.hidden));
+  document.querySelector('[data-open-opts]').addEventListener('click', () => { setOpts(true); opts.querySelector('select').focus(); });
 
   document.querySelectorAll('.toggle').forEach((t) => t.addEventListener('click', () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true')));
   document.querySelectorAll('.seg-ctl button').forEach((b) => b.addEventListener('click', () => b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))));

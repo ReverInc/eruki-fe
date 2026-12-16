@@ -48,6 +48,7 @@ The removal deletes 8 source files and changes 14 more. Four parts need new work
 - **Export and Clear history live only on `/profile`.** They move to `/history` or the settings dialog before `/profile` is deleted.
 - **Favorites are stored only on the server.** They leave with login, and history covers the need for now. See [the decisions](#the-five-open-decisions-are-settled).
 - **The local history store needs hardening.** Its reads and writes are not wrapped in `try`, and its writes skip the position checks that the server path applies.
+- **All local data goes through one module.** History, playback positions and preferences (Sub or Dub, server, auto-next, skip intro) are read and written in one versioned `localStorage` store. Pages never touch `localStorage` directly, so a later sync can replace the module without changing the UI.
 
 The full file list is in [the audit](audit.md#removing-login-touches-22-files-and-7-test-files).
 
@@ -73,7 +74,4 @@ The owner answered these on 16 December 2026.
    - The episode, audio and filters live in the URL, so they survive a refresh and can be shared.
 
    Its weak spots to avoid are a banner that fills the top of a phone screen, a player that leaves the screen on scroll, and episode buttons about 28 pixels tall.
-5. **The frontend deploys on Cloudflare Pages.** The backend's deploy guide, which says Workers, is wrong. Nothing in the deploy has to change for the redesign:
-   - `wrangler.jsonc` says Pages builds from the dashboard's own settings, which points to Pages git integration. Pages makes a preview deployment for each pushed branch by default, so `redesign/v2` may already have a preview URL. Check the project's Deployments tab, because branch previews can be turned off.
-   - Cache headers come from `setHeaders` in each `load` function, which `adapter-cloudflare` passes through on Pages.
-   - `wrangler.jsonc` uses the Workers format (`main` and `assets`), so Pages likely ignores it and it serves only `wrangler dev`. A Pages-format file with `pages_build_output_dir` would end the Pages-or-Workers confusion. That is an optional cleanup, not a blocker.
+5. **The frontend moves to Cloudflare Workers in phase 3.** The owner first said Pages, then chose Workers on 16 December 2026: `adapter-cloudflare` 9 and later drop Pages support, and the latest version is part of the package upgrade. The existing `wrangler.jsonc` is already in the Workers format.

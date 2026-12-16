@@ -19,7 +19,7 @@
 .eruki-img.absolute { position: absolute; } /* shared/fallback.css is unlayered and would beat the utility */
 .eruki-img > img { transition: transform 600ms var(--ease-out); }
 
-.hero-slide .eruki-img { position: absolute; inset: 0; transform: scale(1.06); transition: transform 7s linear; }
+.hero-slide .eruki-img { position: absolute; inset: 0; transform: scale(1.03); transition: transform 1.2s var(--ease-out, ease-out); }
 .hero-slide.is-active .eruki-img { transform: scale(1); }
 
 /* Line clamps stay unlayered so a `block` utility on the same element cannot undo them. */
@@ -193,10 +193,9 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 .pager button.seg { width: 44px; height: 44px; display: grid; align-items: center; }
 .pager .seg span { height: 3px; border-radius: 3px; background: rgb(var(--wash) / .22); overflow: hidden; display: block; }
 .pager .seg span::after { content: ""; display: block; height: 100%; background: var(--color-ink); transform-origin: left; transform: scaleX(0); }
-.pager .seg.is-done span::after { transform: scaleX(1); }
-.pager .seg.is-active span::after { animation: fill var(--hero-interval, 7s) linear forwards; }
-.hero.is-paused .pager .seg.is-active span::after { animation-play-state: paused; }
-@keyframes fill { to { transform: scaleX(1); } }
+.pager .seg span::after { transition: transform var(--duration-fast) var(--ease-out, ease-out); }
+.pager .seg.is-active span::after { transform: scaleX(1); }
+.pager .seg:hover:not(.is-active) span { background: rgb(var(--wash) / .4); }
 
 /* ---------- Entrance ----------
    Only content in the first viewport cascades in on load. Content further down is never hidden,
@@ -283,3 +282,16 @@ a.ep-mini:hover { background: var(--color-surface-2); }
   .hero-slide .eruki-img { transform: none; }
 }
 }
+
+/* Remove buttons appear on hover or focus where there is a mouse; always visible on touch. */
+@media (hover: hover) {
+  [data-remove] { opacity: 0; transition: opacity var(--duration-fast); }
+  li:hover > [data-remove], [data-remove]:focus-visible { opacity: 1; }
+}
+/* Disclosure used for "More details", cast and playback options. */
+.more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--color-ink); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary .ph-caret-down { transition: transform var(--duration-fast); color: var(--color-ink-3); }
+.more[open] > summary .ph-caret-down { transform: rotate(180deg); }
+.more > summary:hover { color: var(--color-accent-ink); }
+.clamp-4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
