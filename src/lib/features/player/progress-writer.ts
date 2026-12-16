@@ -3,7 +3,7 @@ import type { PlayerEvent } from './messages';
 /**
  * A provider can post ten progress messages a second (tryembed, measured), so
  * writes are throttled to one per window with an unconditional flush when the
- * episode ends. `PUT /api/user/history` allows 120/min; this budgets 6.
+ * episode ends, rather than rewriting localStorage on every message.
  */
 export const PROGRESS_INTERVAL_MS = 10_000;
 

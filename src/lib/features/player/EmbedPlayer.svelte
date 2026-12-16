@@ -63,20 +63,17 @@
 
 	const writer = new ProgressWriter({
 		write: ({ currentTime, duration, completed }) => {
-			recordProgress(
-				{
-					animeId,
-					episodeNumber,
-					progressSec: Math.floor(currentTime),
-					durationSec: duration === null ? null : Math.floor(duration),
-					completed,
-					category,
-					watchedAt: new Date().toISOString(),
-					title,
-					coverImage
-				},
-				selected?.id ?? null
-			);
+			recordProgress({
+				animeId,
+				episodeNumber,
+				progressSec: currentTime,
+				durationSec: duration,
+				completed,
+				category,
+				watchedAt: new Date().toISOString(),
+				title,
+				coverImage
+			});
 		}
 	});
 

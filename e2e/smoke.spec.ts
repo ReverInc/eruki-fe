@@ -4,30 +4,55 @@ import { expect, test } from '@playwright/test';
 // Selectors are role/text based and timeouts are generous because content is
 // backed by real network calls, not fixtures.
 //
-// Rate limits to budget for (eruki-be docs/api.md): 300/min across /api/*,
-// 120/min on /api/user/history, and ONE shared 60/min bucket covering all of
-// /api/user/watchlist* and /api/user/favorites* including reads.
+// Rate limit to budget for (eruki-be docs/api.md): 300/min across /api/*.
 //
 // The player is a third-party iframe. Nothing inside it can be asserted on:
 // its content is another origin, its availability is not ours, and providers
 // go down independently of this app. Every player assertion below is about
 // OUR chrome around the iframe.
 
-test('home renders the five sections', async ({ page }) => {
+test('home renders its sections', async ({ page }) => {
 	await page.goto('/');
 
 	await expect(page.getByRole('link', { name: 'Watch now' }).first()).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Continue watching' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Latest episodes' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: /^Popular this / })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Airing schedule' })).toBeVisible();
+	// A fresh browser has nothing to continue, so the rail is not there at all.
+	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 });
 
-test('continue watching prompts anonymous visitors to sign in', async ({ page }) => {
+test('continue watching reads unfinished history from this browser', async ({ page }) => {
 	await page.goto('/');
+	await page.evaluate(() => {
+		const base = {
+			episodeNumber: 3,
+			progressSec: 300,
+			durationSec: 1400,
+			category: 'sub',
+			watchedAt: '2026-07-01T00:00:00.000Z',
+			coverImage: null
+		};
+		localStorage.setItem(
+			'eruki:history:v1',
+			JSON.stringify([
+				{ ...base, animeId: 1535, title: 'Death Note', completed: false },
+				{ ...base, animeId: 21, title: 'One Piece', completed: true }
+			])
+		);
+	});
+	await page.reload();
 
 	const section = page.locator('section', { hasText: 'Continue watching' });
-	await expect(section.getByRole('button', { name: 'Sign in' })).toBeVisible();
+	await expect(section.locator('a[href^="/watch/1535/"]')).toBeVisible();
+	await expect(section.locator('a[href^="/watch/21/"]')).toHaveCount(0);
+
+	// Removing the last item hides the rail, and the removal survives a reload.
+	await section.getByRole('button', { name: 'Remove Death Note from history' }).click();
+	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Latest episodes' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 });
 
 test('latest episodes links carry an episode number', async ({ page }) => {

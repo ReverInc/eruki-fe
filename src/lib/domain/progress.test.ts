@@ -1,32 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, mergeHistory, progressFraction, resumePoint, type HistoryEntry } from './progress';
-
-const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
-	animeId: 1, episodeNumber: 1, progressSec: 100, durationSec: 1400, completed: false,
-	category: 'sub', watchedAt: '2026-07-01T00:00:00Z', title: 'X', coverImage: null, ...over,
-});
-
-describe('mergeHistory', () => {
-	it('dedupes per anime, newest wins', () => {
-		const local = [entry({ animeId: 1, watchedAt: '2026-07-02T00:00:00Z', episodeNumber: 5 })];
-		const remote = [entry({ animeId: 1, watchedAt: '2026-07-01T00:00:00Z', episodeNumber: 4 })];
-		const merged = mergeHistory(local, remote);
-		expect(merged).toHaveLength(1);
-		expect(merged[0].episodeNumber).toBe(5);
-	});
-	it('tie prefers remote', () => {
-		const t = '2026-07-01T00:00:00Z';
-		const merged = mergeHistory([entry({ episodeNumber: 1, watchedAt: t })], [entry({ episodeNumber: 2, watchedAt: t })]);
-		expect(merged[0].episodeNumber).toBe(2);
-	});
-	it('sorts newest first across animes', () => {
-		const merged = mergeHistory(
-			[entry({ animeId: 1, watchedAt: '2026-06-01T00:00:00Z' })],
-			[entry({ animeId: 2, watchedAt: '2026-07-01T00:00:00Z' })]
-		);
-		expect(merged.map((e) => e.animeId)).toEqual([2, 1]);
-	});
-});
+import {
+	formatClock,
+	progressFraction,
+	resumePoint,
+	sanitizeDuration,
+	sanitizePosition
+} from './progress';
 
 describe('resumePoint', () => {
 	it('zero when completed', () => expect(resumePoint({ progressSec: 500, durationSec: 1400, completed: true })).toBe(0));
@@ -46,4 +25,53 @@ describe('progressFraction', () => {
 	it('pads both sides', () => expect(progressFraction(175, 1376)).toBe('02:55/22:56'));
 	it('hour-long durations', () => expect(progressFraction(3775, 5400)).toBe('1:02:55/1:30:00'));
 	it('null duration', () => expect(progressFraction(175, null)).toBe('02:55'));
+});
+
+describe('sanitizeDuration', () => {
+	// Observed live: tryembed posts duration 0 before metadata loads.
+	it('treats a zero duration as unknown', () => {
+		expect(sanitizeDuration(0)).toBeNull();
+	});
+
+	it('treats a negative or non-finite duration as unknown', () => {
+		expect(sanitizeDuration(-1)).toBeNull();
+		expect(sanitizeDuration(Number.NaN)).toBeNull();
+		expect(sanitizeDuration(Number.POSITIVE_INFINITY)).toBeNull();
+	});
+
+	it('passes null and undefined through', () => {
+		expect(sanitizeDuration(null)).toBeNull();
+		expect(sanitizeDuration(undefined)).toBeNull();
+	});
+
+	it('floors a real duration', () => {
+		expect(sanitizeDuration(1446.95)).toBe(1446);
+	});
+});
+
+describe('sanitizePosition', () => {
+	it('floors a fractional position', () => {
+		expect(sanitizePosition(452.87, 1447)).toBe(452);
+	});
+
+	it('clamps to the duration when one is known', () => {
+		expect(sanitizePosition(5000, 1447)).toBe(1447);
+	});
+
+	it('leaves a position alone when no duration is known', () => {
+		expect(sanitizePosition(5000, null)).toBe(5000);
+	});
+
+	it('rejects a position past a day', () => {
+		expect(sanitizePosition(90_000, null)).toBeNull();
+	});
+
+	it('accepts a long position that the duration clamps back under the bound', () => {
+		expect(sanitizePosition(90_000, 1447)).toBe(1447);
+	});
+
+	it('rejects a negative or non-finite position', () => {
+		expect(sanitizePosition(-1, 1447)).toBeNull();
+		expect(sanitizePosition(Number.NaN, 1447)).toBeNull();
+	});
 });

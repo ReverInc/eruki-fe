@@ -17,9 +17,7 @@ import {
 	getHistory,
 	getMe,
 	putHistory,
-	removeFavorite,
-	sanitizeDuration,
-	sanitizePosition
+	removeFavorite
 } from './user';
 import { getSession, signIn, signOut, signUp } from './auth';
 
@@ -306,57 +304,6 @@ describe('user endpoints', () => {
 		expect(fetchStub).toHaveBeenCalledWith(`${BASE}/api/user/history`, {
 			credentials: 'include'
 		});
-	});
-});
-
-describe('sanitizeDuration', () => {
-	// Observed live: tryembed posts duration 0 before metadata loads, and the
-	// contract types durationSeconds as a POSITIVE int, so a zero 400s the whole
-	// write rather than just being ignored.
-	it('treats a zero duration as unknown', () => {
-		expect(sanitizeDuration(0)).toBeNull();
-	});
-
-	it('treats a negative or non-finite duration as unknown', () => {
-		expect(sanitizeDuration(-1)).toBeNull();
-		expect(sanitizeDuration(Number.NaN)).toBeNull();
-		expect(sanitizeDuration(Number.POSITIVE_INFINITY)).toBeNull();
-	});
-
-	it('passes null and undefined through', () => {
-		expect(sanitizeDuration(null)).toBeNull();
-		expect(sanitizeDuration(undefined)).toBeNull();
-	});
-
-	it('floors a real duration', () => {
-		expect(sanitizeDuration(1446.95)).toBe(1446);
-	});
-});
-
-describe('sanitizePosition', () => {
-	it('floors a fractional position', () => {
-		expect(sanitizePosition(452.87, 1447)).toBe(452);
-	});
-
-	it('clamps to the duration when one is known', () => {
-		expect(sanitizePosition(5000, 1447)).toBe(1447);
-	});
-
-	it('leaves a position alone when no duration is known', () => {
-		expect(sanitizePosition(5000, null)).toBe(5000);
-	});
-
-	it('rejects a position past the 24h server bound', () => {
-		expect(sanitizePosition(90_000, null)).toBeNull();
-	});
-
-	it('accepts a long position that the duration clamps back under the bound', () => {
-		expect(sanitizePosition(90_000, 1447)).toBe(1447);
-	});
-
-	it('rejects a negative or non-finite position', () => {
-		expect(sanitizePosition(-1, 1447)).toBeNull();
-		expect(sanitizePosition(Number.NaN, 1447)).toBeNull();
 	});
 });
 

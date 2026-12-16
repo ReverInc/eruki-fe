@@ -6,11 +6,9 @@
 	import type { FavoriteItem } from '#lib/api/schemas/user.ts';
 	import { checkSession, openAuthModal, session, signOutUser } from '#lib/features/auth/session.svelte.ts';
 	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
-	import { loadContinueWatching, loadMergedHistory } from '#lib/features/history/history-service.ts';
 	import { clearLocalHistory, readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { summarizeActivity } from '#lib/domain/activity.ts';
 	import type { HistoryEntry } from '#lib/domain/progress.ts';
-	import ContinueCard from '#lib/ui/ContinueCard.svelte';
 	import EmptyState from '#lib/ui/EmptyState.svelte';
 	import PosterCard from '#lib/ui/PosterCard.svelte';
 	import Skeleton from '#lib/ui/Skeleton.svelte';
@@ -28,8 +26,6 @@
 	let ready = $state(false);
 	let favorites: FavoriteItem[] = $state([]);
 	let favoritesLoading = $state(false);
-	let continueEntries: HistoryEntry[] = $state([]);
-	let continueLoading = $state(false);
 	let history: HistoryEntry[] = $state([]);
 	let confirmingClear = $state(false);
 
@@ -48,10 +44,9 @@
 	onMount(async () => {
 		await checkSession();
 		ready = true;
-		history = session.user ? await loadMergedHistory() : readLocalHistory();
+		history = readLocalHistory();
 		if (session.user) {
 			void loadFavorites();
-			void loadContinue();
 		}
 	});
 
@@ -64,17 +59,6 @@
 			favorites = [];
 		} finally {
 			favoritesLoading = false;
-		}
-	}
-
-	async function loadContinue(): Promise<void> {
-		continueLoading = true;
-		try {
-			continueEntries = await loadContinueWatching();
-		} catch {
-			continueEntries = [];
-		} finally {
-			continueLoading = false;
 		}
 	}
 
@@ -99,16 +83,14 @@
 		URL.revokeObjectURL(url);
 	}
 
-	async function handleClear(): Promise<void> {
+	function handleClear(): void {
 		if (!confirmingClear) {
 			confirmingClear = true;
 			return;
 		}
 		clearLocalHistory();
 		confirmingClear = false;
-		// Signed in, the account's rows survive and still count toward the
-		// readout, so it is re-merged rather than zeroed.
-		history = session.user ? await loadMergedHistory() : [];
+		history = [];
 		addToast('Local history cleared', 'success');
 	}
 
@@ -211,39 +193,6 @@
 				Counted from your most recent episodes. Older activity is not retained.
 			</p>
 		</section>
-
-		<!-- Continue watching (server-backed) -->
-		{#if session.user}
-			<section class="flex flex-col gap-3">
-				<div class="flex items-center justify-between">
-					<h2 class={sectionLabel}>Continue watching</h2>
-					<a href="/history" class="text-sm text-[var(--color-accent)] hover:underline">
-						View history
-					</a>
-				</div>
-				{#if continueLoading}
-					<div class="flex gap-3">
-						{#each [0, 1, 2, 3] as i (i)}
-							<Skeleton class="h-[90px] w-[248px] shrink-0" />
-						{/each}
-					</div>
-				{:else if continueEntries.length === 0}
-					<EmptyState
-						message="Nothing in progress. Episodes you play show up here."
-						actionHref="/seasonal"
-						actionLabel="Browse seasonal"
-					/>
-				{:else}
-					<div class="flex snap-x gap-3 overflow-x-auto pb-1">
-						{#each continueEntries as entry (entry.animeId)}
-							<div class="w-[248px] shrink-0 snap-start">
-								<ContinueCard {entry} />
-							</div>
-						{/each}
-					</div>
-				{/if}
-			</section>
-		{/if}
 
 		<!-- Favorites -->
 		{#if session.user}

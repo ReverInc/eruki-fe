@@ -18,9 +18,8 @@ function settled<T>(r: PromiseSettledResult<T>, fallback: T): T {
 }
 
 /**
- * Continue Watching is per-user and is fetched client-side once the session
- * resolves, so nothing here depends on a cookie and the whole payload stays
- * cacheable.
+ * Continue Watching reads this browser's history after hydration, so nothing
+ * here depends on the visitor and the whole payload stays cacheable.
  */
 export const load: PageServerLoad = async ({ fetch }) => {
 	const ctx = { fetch };

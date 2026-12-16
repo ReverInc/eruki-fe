@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { checkSession, openAuthModal, session } from '#lib/features/auth/session.svelte.ts';
-	import { loadMergedHistory } from '#lib/features/history/history-service.ts';
-	import { removeLocalHistory } from '#lib/features/history/local-history.ts';
+	import { readLocalHistory, removeLocalHistory } from '#lib/features/history/local-history.ts';
 	import { formatAbsolute } from '#lib/domain/airing.ts';
 	import {
 		displayTitle,
@@ -20,12 +18,9 @@
 
 	const continuing = $derived(entries.filter((e) => !e.completed));
 
-	onMount(async () => {
-		await checkSession();
-		loadMergedHistory().then((result) => {
-			entries = result;
-			loaded = true;
-		});
+	onMount(() => {
+		entries = readLocalHistory();
+		loaded = true;
 	});
 
 	function handleRemove(animeId: number): void {
@@ -43,29 +38,6 @@
 
 <div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
 	<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">History</h1>
-
-	{#if !session.user}
-		<div
-			class="flex flex-col items-start gap-3 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between"
-			style="border: var(--border-hairline);"
-		>
-			<div class="flex flex-col gap-1">
-				<p class="text-sm font-semibold text-[var(--color-text-primary)]">
-					This history lives in this browser
-				</p>
-				<p class="text-sm text-[var(--color-text-muted)]">
-					Sign in to carry it to your other devices. Nothing here is lost either way.
-				</p>
-			</div>
-			<button
-				type="button"
-				class="shrink-0 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
-				onclick={openAuthModal}
-			>
-				Sign in
-			</button>
-		</div>
-	{/if}
 
 	{#if loaded && entries.length === 0}
 		<EmptyState message="Nothing watched yet." actionHref="/" actionLabel="Browse anime" />

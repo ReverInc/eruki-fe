@@ -6,25 +6,15 @@ export interface HistoryEntry {
 	progressSec: number;
 	durationSec: number | null;
 	completed: boolean;
-	/**
-	 * Device-local. The server's history row carries no category, so this is
-	 * whatever this browser last watched and does not follow the user across
-	 * devices.
-	 */
 	category: 'sub' | 'dub';
-	/** Maps to the server's `updatedAt`; the local storage key predates that name. */
 	watchedAt: string;
-	/** `null` when the anime has never been opened on this device - the server's
-	 * history route sends no title, so there is nothing honest to show. */
+	/** `null` when the player had no title to record; never a fabricated name. */
 	title: string | null;
 	coverImage: string | null;
 }
 
-/**
- * Shown for a row the server knows about but this device has never opened. The
- * history route sends no title, so naming it would be a fabrication.
- */
-export const UNRESOLVED_TITLE = 'Watched on another device';
+/** Shown for an entry stored without a title, rather than inventing one. */
+const UNRESOLVED_TITLE = 'Untitled';
 
 export function displayTitle(entry: { title: string | null }): string {
 	return entry.title ?? UNRESOLVED_TITLE;
@@ -37,25 +27,6 @@ export function displayTitle(entry: { title: string | null }): string {
 export function watchHref(entry: HistoryEntry): string {
 	const slug = entry.title ? `/${slugify(entry.title)}` : '';
 	return `/watch/${entry.animeId}${slug}?ep=${entry.episodeNumber}&cat=${entry.category}`;
-}
-
-export function mergeHistory(local: HistoryEntry[], remote: HistoryEntry[]): HistoryEntry[] {
-	const byAnime = new Map<number, HistoryEntry>();
-
-	for (const entry of local) {
-		byAnime.set(entry.animeId, entry);
-	}
-
-	for (const entry of remote) {
-		const existing = byAnime.get(entry.animeId);
-		if (!existing || new Date(entry.watchedAt).getTime() >= new Date(existing.watchedAt).getTime()) {
-			byAnime.set(entry.animeId, entry);
-		}
-	}
-
-	return [...byAnime.values()].sort(
-		(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime()
-	);
 }
 
 export function resumePoint(e: { progressSec: number; durationSec: number | null; completed: boolean }): number {
@@ -97,4 +68,35 @@ function padClock(sec: number): string {
 export function progressFraction(progressSec: number, durationSec: number | null): string {
 	if (durationSec === null) return padClock(progressSec);
 	return `${padClock(progressSec)}/${padClock(durationSec)}`;
+}
+
+/** A position past a day is a broken report, not a real episode. */
+export const MAX_POSITION_SECONDS = 86400;
+
+/**
+ * Progress arrives from a third-party iframe and cannot be trusted: a
+ * `currentTime` can be NaN, negative or past the duration. Clamping keeps the
+ * stored value honest, and `null` tells the caller to drop the write.
+ */
+export function sanitizePosition(
+	positionSeconds: number,
+	durationSeconds?: number | null
+): number | null {
+	if (!Number.isFinite(positionSeconds) || positionSeconds < 0) return null;
+	const floored = Math.floor(positionSeconds);
+	const clamped =
+		durationSeconds != null && durationSeconds > 0
+			? Math.min(floored, Math.floor(durationSeconds))
+			: floored;
+	return clamped > MAX_POSITION_SECONDS ? null : clamped;
+}
+
+/**
+ * Providers report `duration: 0` before metadata loads (observed live from
+ * tryembed), so zero, negative and non-finite durations become "unknown".
+ */
+export function sanitizeDuration(durationSeconds?: number | null): number | null {
+	if (durationSeconds == null || !Number.isFinite(durationSeconds)) return null;
+	const floored = Math.floor(durationSeconds);
+	return floored > 0 ? floored : null;
 }
