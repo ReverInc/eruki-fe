@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="59 59 82 82" fill="currentColor">
-  <defs>
-    <clipPath id="eruki-glyph-clip"><rect x="64" y="59" width="72" height="82"></rect></clipPath>
-  </defs>
-  <g clip-path="url(#eruki-glyph-clip)" transform="translate(100,100) scale(0.85) translate(-100,-100)">
-    <rect x="64" y="59" width="72" height="7"></rect>
-    <rect x="64" y="96.5" width="42" height="7"></rect>
-    <rect x="64" y="134" width="72" height="7"></rect>
-    <line x1="64" y1="59" x2="136" y2="141" stroke="currentColor" stroke-width="7" stroke-linecap="square"></line>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3.5" fill="#11111b"/><path fill="#cdd6f4" transform="translate(1 13)" d="M5.08 0Q3.46 0 2.34 -0.56Q1.23 -1.11 0.61 -2.21Q0 -3.3 0 -4.77Q0 -6.39 0.62 -7.72Q1.24 -9.05 2.36 -9.53Q3.48 -10 5.13 -10Q6.62 -10 7.7 -9.52Q8.77 -9.03 9.38 -7.47Q10 -5.91 10 -4H2.93Q3.02 -3.19 3.65 -2.72Q4.29 -2.25 5.18 -2.25Q5.95 -2.25 6.48 -2.55Q7.01 -2.86 7.19 -3.33L9.73 -2.45Q9.37 -1.58 8.7 -1Q8.03 -0.42 7.11 -0.21Q6.19 0 5.08 0ZM3 -6H7Q6.92 -6.85 6.6 -7.35Q6.29 -7.85 5.87 -8.08Q5.45 -8.3 5.03 -8.3Q4.62 -8.3 4.19 -8.08Q3.75 -7.87 3.42 -7.37Q3.09 -6.86 3 -6Z"/><rect x="12" y="10" width="3" height="3" rx="0.5" fill="#89b4fa"/></svg>

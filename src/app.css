@@ -131,26 +131,6 @@
 		padding-inline: var(--gutter);
 	}
 
-	.wordmark {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		font: 700 26px/1 var(--font-display);
-		letter-spacing: -0.045em;
-	}
-	.wordmark i {
-		order: 2;
-		flex: none;
-		width: 9px;
-		height: 9px;
-		margin-left: -6px;
-		margin-bottom: 4px;
-		align-self: flex-end;
-		border-radius: 2px;
-		background: var(--color-accent);
-		transform: skewX(-12deg);
-	}
-
 	kbd {
 		display: inline-grid;
 		place-items: center;

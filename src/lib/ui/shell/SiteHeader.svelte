@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import HeaderSearch from './HeaderSearch.svelte';
 	import SettingsPopover from './SettingsPopover.svelte';
+	import Wordmark from './Wordmark.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { cn } from '#lib/utils.ts';
 	import { MagnifyingGlassIcon } from 'phosphor-svelte';
@@ -23,7 +24,7 @@
 
 <header class="site-header fixed inset-x-0 top-0 z-50" class:is-solid={isSolid}>
 	<div class={[wide ? 'wrap-wide' : 'wrap', 'flex h-16 items-center gap-6 lg:gap-10']}>
-		<a href="/" class="wordmark" aria-label="Eruki home"><i aria-hidden="true"></i>eruki</a>
+		<a href="/" class="text-ink" aria-label="Eruki home"><Wordmark /></a>
 		<nav aria-label="Main" class="hidden items-center gap-5 md:flex lg:gap-7">
 			{#each MAIN_NAV as item (item.href)}
 				<a
