@@ -46,7 +46,7 @@ The removal deletes 8 source files and changes 14 more. Four parts need new work
 
 - **The home "Continue watching" rail reads only the server today.** It must read local history, and its remove button must delete the stored entry.
 - **Export and Clear history live only on `/profile`.** They move to `/history` or the settings dialog before `/profile` is deleted.
-- **Favorites are stored only on the server.** They leave with login, and history covers the need for now. See [the decisions](#the-five-open-decisions-are-settled).
+- **Favorites are stored only on the server.** They leave with login. A local saved list takes their place in phase 3. See [the decisions](#the-five-open-decisions-are-settled).
 - **The local history store needs hardening.** Its reads and writes are not wrapped in `try`, and its writes skip the position checks that the server path applies.
 - **All local data goes through one module.** History, playback positions and preferences (Sub or Dub, server, auto-next, skip intro) are read and written in one versioned `localStorage` store. Pages never touch `localStorage` directly, so a later sync can replace the module without changing the UI.
 
@@ -65,7 +65,7 @@ Each rebuilt page passes these checks before it merges into `redesign/v2`:
 
 The owner answered these on 16 December 2026.
 
-1. **Favorites are dropped for now.** History alone covers the need while Eruki has one user. Favorites can return with a future login, or as a local list if history turns out not to be enough. This waits on the owner's final confirmation.
+1. **A saved list replaces favorites, kept in the browser.** The owner chose this on 16 December 2026, after first dropping favorites. History only holds started shows, so a bookmark on the title page saves the rest. The History tab becomes Library, with Saved and History tabs, both in the local storage module. It is built in phase 3 after the core pages.
 2. **No accounts need migrating.** The owner is the only user, so no release copies server data into `localStorage`.
 3. **Covers get a smaller size from the backend.** The owner approved the backend changes this needs. The API adds a medium cover next to the extra-large one, and thumbnails use the medium size.
 4. **Phones get a bottom navigation bar.** It is designed in phase 2 with the mockups, and it follows common patterns so it needs no learning. Patterns worth taking from miruro.tv, from a study in another chat that this audit did not check:
