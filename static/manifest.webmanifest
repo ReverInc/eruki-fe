@@ -1,0 +1,10 @@
+{
+	"name": "Eruki",
+	"short_name": "Eruki",
+	"icons": [
+		{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+		{ "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+	],
+	"theme_color": "#11111b",
+	"background_color": "#11111b"
+}
