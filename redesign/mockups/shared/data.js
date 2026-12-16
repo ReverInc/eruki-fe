@@ -67,7 +67,7 @@
   // tinted with the title's coverColor and the title set in type.
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const img = (src, alt, color, cls = '') =>
-    `<span class="eruki-img ${cls}" style="--tint:${esc(color || '#3a3a44')}" data-alt="${esc(alt)}">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    `<span class="eruki-img ${cls}" style="--tint-raw:${esc(color || '#45475a')}" data-alt="${esc(alt)}">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">` : ''}</span>`;
 
   window.ERUKI = { trending, detail, history, schedule, esc, img, now: Date.parse('2026-12-16T05:00:00Z') };
 })();

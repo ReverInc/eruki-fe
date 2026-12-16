@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Apothecary Diaries Season 3 · Eruki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500..700&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
 <link rel="stylesheet" href="../shared/fallback.css">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
-<script src="palette.js"></script>
 <script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
 <script src="../shared/data.js"></script>
 <script src="app.js"></script>
@@ -50,7 +49,7 @@
   }).join('');
 
   document.getElementById('main').innerHTML = `
-  <div class="relative" style="--tint:${esc(d.coverColor)}">
+  <div class="relative" style="--tint-raw:${esc(d.coverColor)}">
     <div class="ambience"></div>
     <div class="absolute inset-x-0 top-0 h-[260px] md:h-[340px] xl:h-[380px] -z-10 overflow-hidden">
       ${img(d.banner, '', d.coverColor, 'art-quiet absolute inset-0 opacity-90')}
@@ -71,9 +70,9 @@
       <div class="col-span-2 md:col-span-1 md:col-start-2 grid gap-6">
         <dl class="flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
           <div class="flex items-baseline gap-1.5"><dt class="sr-only">Score</dt><dd class="font-display text-[28px] font-bold num leading-none">${d.meanScore}</dd><span class="text-ink-3">/100</span></div>
-          <div><dt class="text-ink-3 text-[12px] uppercase tracking-wider font-semibold">Studio</dt><dd class="font-semibold">${esc(d.studios[0])}</dd></div>
-          <div><dt class="text-ink-3 text-[12px] uppercase tracking-wider font-semibold">Episodes</dt><dd class="font-semibold num">${aired} of ${d.episodes} aired · ${d.duration} min</dd></div>
-          <div><dt class="text-ink-3 text-[12px] uppercase tracking-wider font-semibold">Next</dt><dd class="font-semibold num">Ep ${d.next.episode} · ${fmt.day(d.next.airingAt)}, ${fmt.time(d.next.airingAt)} WIB</dd></div>
+          <div><dt class="text-ink-3 text-[13px] font-medium">Studio</dt><dd class="font-semibold">${esc(d.studios[0])}</dd></div>
+          <div><dt class="text-ink-3 text-[13px] font-medium">Episodes</dt><dd class="font-semibold num">${aired} of ${d.episodes} aired · ${d.duration} min</dd></div>
+          <div><dt class="text-ink-3 text-[13px] font-medium">Next</dt><dd class="font-semibold num">Ep ${d.next.episode} · ${fmt.day(d.next.airingAt)}, ${fmt.time(d.next.airingAt)} WIB</dd></div>
         </dl>
         <ul class="flex flex-wrap gap-2" aria-label="Genres">${d.genres.map((g) => `<li><a class="chip hover:text-ink" href="#">${g}</a></li>`).join('')}</ul>
         <div class="flex flex-wrap items-center gap-3">
@@ -102,7 +101,7 @@
             </label>
           </div>
         </div>
-        <ol class="grid gap-1 2xl:grid-cols-2 2xl:grid-flow-col 2xl:grid-rows-6 2xl:gap-x-4" style="--tint:${esc(d.coverColor)}" data-stagger>${episodes}</ol>
+        <ol class="grid gap-1 2xl:grid-cols-2 2xl:grid-flow-col 2xl:grid-rows-6 2xl:gap-x-4" style="--tint-raw:${esc(d.coverColor)}" data-stagger>${episodes}</ol>
       </section>
 
       <section aria-labelledby="chars">
@@ -129,10 +128,10 @@
         <h2 id="rel" class="font-display text-heading font-bold mb-4">Related</h2>
         <ul class="grid gap-3">
           ${d.relations.map((r) => `
-          <li><a href="info.html" class="card flex items-center gap-4 p-3 rounded-2xl bg-surface-1 hover:bg-surface-2 transition-colors" style="--tint:${esc(d.coverColor)}">
+          <li><a href="info.html" class="card flex items-center gap-4 p-3 rounded-2xl bg-surface-1 hover:bg-surface-2 transition-colors" style="--tint-raw:${esc(d.coverColor)}">
             ${img(r.cover, r.title, d.coverColor, 'art-quiet w-14 aspect-[2/3] rounded-md shrink-0')}
             <span class="min-w-0">
-              <span class="eyebrow !text-[11px]">${cap(r.relationType)}</span>
+              <span class="eyebrow !text-[13px]">${cap(r.relationType)}</span>
               <span class="block font-semibold leading-snug clamp-2 mt-1">${esc(r.title)}</span>
               <span class="block text-[13px] text-ink-3 mt-0.5">${r.format}</span>
             </span>
@@ -156,7 +155,7 @@
       </div>
       <ul class="rail rail-posters" id="recs-rail" data-stagger>
         ${d.recommendations.map((r) => `
-        <li><a class="card block" href="info.html" style="--tint:${esc(r.coverColor)}">
+        <li><a class="card block" href="info.html" style="--tint-raw:${esc(r.coverColor)}">
           ${img(r.cover, r.title, r.coverColor, 'art aspect-[2/3] w-full')}
           <span class="block mt-3 font-semibold leading-snug clamp-2">${esc(r.title)}</span>
           <span class="block text-small text-ink-2 mt-1 num"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${r.meanScore}</span>

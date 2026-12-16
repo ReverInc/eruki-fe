@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eruki · Watch anime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500..700&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
 <link rel="stylesheet" href="../shared/fallback.css">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
-<script src="palette.js"></script>
 <script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
 <script src="../shared/data.js"></script>
 <script src="app.js"></script>
@@ -101,17 +100,20 @@
   const cap = (s) => s[0] + s.slice(1).toLowerCase();
 
   // ---------- Hero ----------
-  const featured = [195516, 205909, 189123, 206949].map((id) => trending.find((a) => a.id === id));
+  // First slide is the title you were last watching, if any; the rest are trending picks.
+  const picks = [205909, 189123, 206949, 195516];
+  const lastId = history[0]?.anime?.id;
+  const featured = [...new Set([lastId, ...picks].filter(Boolean))].slice(0, 4).map((id) => trending.find((a) => a.id === id)).filter(Boolean);
   document.getElementById('slides').innerHTML = featured.map((a, i) => {
     const h = historyFor(a.id);
     const ep = a.next.episode - 1;
     const action = h ? `Continue Ep ${h.episode}` : `Watch Ep ${ep}`;
     return `
-    <article class="hero-slide${i === 0 ? ' is-active' : ''}" style="--tint:${esc(a.coverColor)}" aria-roledescription="slide" aria-label="${i + 1} of ${featured.length}" ${i ? 'aria-hidden="true"' : ''}>
+    <article class="hero-slide${i === 0 ? ' is-active' : ''}" style="--tint-raw:${esc(a.coverColor)}" aria-roledescription="slide" aria-label="${i + 1} of ${featured.length}" ${i ? 'aria-hidden="true"' : ''}>
       ${img(a.banner, '', a.coverColor, 'art-quiet')}
       <div class="wrap relative z-10 h-full flex flex-col justify-end pb-16 md:pb-14 pt-20">
         <div class="hero-copy max-w-[min(1080px,100%)]">
-          <p class="eyebrow mb-3">New · Episode ${ep} out ${fmt.ago(a.next.airingAt - 604800).toLowerCase()}</p>
+          <p class="eyebrow mb-3">${h ? `Up next for you · Episode ${h.episode}` : `Episode ${ep} out ${fmt.ago(a.next.airingAt - 604800).toLowerCase()}`}</p>
           <h2 class="hero-title"><a href="info.html">${esc(a.title)}</a></h2>
           <p class="mt-3 text-ink-2 text-small md:text-body dot-sep num"><span class="text-ink font-semibold"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${a.meanScore}</span><span>${esc(a.studios[0])}</span><span>${a.genres.slice(0, 2).join(', ')}</span><span class="hidden sm:inline">${a.episodes ? a.episodes + ' episodes' : 'Ongoing'}</span></p>
           <p class="mt-3 max-w-[58ch] text-ink-2 clamp-2">${esc(a.description)}</p>
@@ -149,7 +151,8 @@
     schedule_();
   };
   const schedule_ = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => go(cur + 1), INTERVAL); };
-  segs.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  // Any choice in the hero stops the rotation for good.
+  segs.forEach((b, i) => b.addEventListener('click', () => { setPaused(true); go(i); }));
   const pauseBtn = document.getElementById('hero-pause');
   const setPaused = (p) => {
     paused = p; hero.classList.toggle('is-paused', p);
@@ -167,8 +170,8 @@
   cw.innerHTML = history.map((h) => {
     const a = h.anime, p = (h.position / h.duration).toFixed(3);
     return `
-    <li class="relative" style="--tint:${esc(a.coverColor)}">
-      <a class="card group block" href="watch.html" style="--tint:${esc(a.coverColor)}">
+    <li class="relative" style="--tint-raw:${esc(a.coverColor)}">
+      <a class="card group block" href="watch.html" style="--tint-raw:${esc(a.coverColor)}">
         <span class="art relative block overflow-hidden">
           ${img(a.banner || a.cover, '', a.coverColor, 'art-quiet aspect-[16/8.2] w-full')}
           <span class="absolute inset-0 bg-gradient-to-t from-canvas/80 via-transparent to-transparent"></span>
@@ -193,7 +196,7 @@
   // ---------- Latest episodes ----------
   document.getElementById('latest').innerHTML = latest().map(({ anime: a, episode, airedAt }) => `
     <li>
-      <a class="card block" href="watch.html" style="--tint:${esc(a.coverColor)}">
+      <a class="card block" href="watch.html" style="--tint-raw:${esc(a.coverColor)}">
         <span class="art relative block overflow-hidden">
           ${img(a.banner || a.cover, '', a.coverColor, `aspect-video w-full ${a.banner ? 'art-quiet' : ''}`)}
           <span class="absolute inset-0 bg-gradient-to-t from-canvas/70 via-transparent to-transparent"></span>
@@ -208,10 +211,10 @@
   // ---------- Airing next ----------
   document.getElementById('airing').innerHTML = schedule.slice(0, 8).map((s) => `
     <li>
-      <a href="info.html" class="group flex h-full gap-4 items-center rounded-xl p-3 pr-4 bg-surface-2 hover:bg-surface-3 transition-colors" style="--tint:${esc(s.anime.coverColor)}">
+      <a href="info.html" class="group flex h-full gap-4 items-center rounded-xl p-3 pr-4 bg-surface-2 hover:bg-surface-3 transition-colors" style="--tint-raw:${esc(s.anime.coverColor)}">
         ${img(s.anime.cover, s.anime.title, s.anime.coverColor, 'art-quiet w-11 aspect-[2/3] rounded-md shrink-0')}
         <span class="min-w-0">
-          <span class="block text-[12px] font-bold uppercase tracking-wider num ${fmt.when(s.airingAt) === 'Today' ? 'text-accent-ink' : 'text-ink-3'}">${fmt.when(s.airingAt)}</span>
+          <span class="block text-[13px] font-semibold num ${fmt.when(s.airingAt) === 'Today' ? 'text-accent-ink' : 'text-ink-3'}">${fmt.when(s.airingAt)}</span>
           <span class="block font-display text-[22px] font-bold tracking-tight num leading-tight">${fmt.time(s.airingAt)}</span>
           <span class="block text-small text-ink-2 clamp-1">${esc(s.anime.title)} <span class="text-ink-3 num">· Ep ${s.episode}</span></span>
         </span>
@@ -223,7 +226,7 @@
     const h = historyFor(a.id);
     return `
     <li>
-      <a class="card block" href="info.html" style="--tint:${esc(a.coverColor)}">
+      <a class="card block" href="info.html" style="--tint-raw:${esc(a.coverColor)}">
         <span class="art relative block overflow-hidden">
           ${img(a.cover, a.title, a.coverColor, 'aspect-[2/3] w-full')}
           ${h ? `<span class="absolute inset-x-0 bottom-0 progress !rounded-none"><span style="--p:${(h.position / h.duration).toFixed(3)}"></span></span>` : ''}

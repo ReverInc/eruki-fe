@@ -1,4 +1,7 @@
-:root { --wash: 255 236 214; }
+:root { --wash: 205 214 244; --on-accent: var(--color-on-accent); }
+/* Cover tint: every title's coverColor is pulled to one lightness and a chroma cap,
+   so loud covers can't take over a page. No coverColor falls back to surface-3. */
+* { --tint: oklch(from var(--tint-raw, #45475a) 0.62 min(c, 0.11) h); }
 /* Marquee: component layer. Tokens live in theme.js (@theme static), so var(--color-*) works here.
    Layer order is declared first so utilities can still override components; fallback-art rules stay
    unlayered because shared/fallback.css is unlayered. */
@@ -37,7 +40,7 @@ body { font-family: var(--font-sans); color: var(--color-ink); background: var(-
 :where(a, button, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--color-accent-ink); outline-offset: 3px; border-radius: 8px; }
 
-.skip { position: fixed; left: 16px; top: 12px; z-index: 100; padding: 10px 16px; border-radius: 999px;
+.skip { position: fixed; left: 16px; top: 12px; z-index: 100; padding: 10px 16px; border-radius: var(--radius-md);
   background: var(--color-ink); color: var(--color-canvas); font-weight: 600; transform: translateY(-160%);
   transition: transform var(--duration-fast) var(--ease-out); }
 .skip:focus { transform: none; }
@@ -52,7 +55,7 @@ body { font-family: var(--font-sans); color: var(--color-ink); background: var(-
 .site-header.is-solid::after { opacity: 1; }
 .site-header.is-solid::before { opacity: 0; }
 
-.wordmark { font: 800 26px/1 var(--font-display); letter-spacing: -0.045em; display: inline-flex; align-items: center; gap: 9px; }
+.wordmark { font: 700 26px/1 var(--font-display); letter-spacing: -0.045em; display: inline-flex; align-items: center; gap: 9px; }
 .wordmark i { order: 2; width: 9px; height: 9px; margin-left: -6px; align-self: flex-end; margin-bottom: 4px; border-radius: 2px;
   background: var(--color-accent); transform: skewX(-12deg); flex: none; }
 .nav-link { position: relative; font-weight: 500; color: var(--color-ink-2); padding: 8px 2px; transition: color var(--duration-fast); }
@@ -63,7 +66,7 @@ body { font-family: var(--font-sans); color: var(--color-ink); background: var(-
 
 /* Search */
 .search { position: relative; width: min(420px, 34vw); }
-.search input { width: 100%; height: 42px; border-radius: 999px; padding: 0 44px 0 42px; font-size: 15px;
+.search input { width: 100%; height: 42px; border-radius: var(--radius-md); padding: 0 44px 0 42px; font-size: 15px;
   background: color-mix(in srgb, var(--color-surface-3) 62%, transparent); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line);
   transition: background var(--duration-fast), box-shadow var(--duration-fast); }
 .search input::placeholder { color: var(--color-ink-3); }
@@ -94,12 +97,12 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 @media (min-width: 768px) { .tabbar { display: none; } }
 
 /* ---------- Buttons ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 999px;
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: var(--radius-md);
   font-weight: 600; font-size: 15px; letter-spacing: .005em; white-space: nowrap;
   transition: background var(--duration-fast), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast); }
 .btn:active { transform: scale(.97); }
 .btn i { font-size: 18px; }
-.btn-primary { background: var(--color-accent); color: var(--on-accent, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 20px -10px color-mix(in oklab, var(--color-accent) 90%, transparent); }
+.btn-primary { background: var(--color-accent); color: var(--on-accent, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); }
 .btn-primary:hover { background: var(--color-accent-hover); }
 .btn-primary:active { background: var(--color-accent-press); }
 .btn-ghost { background: rgb(var(--wash) / .08); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
@@ -115,7 +118,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
   color: var(--color-ink-2); background: rgb(var(--wash) / .07); box-shadow: inset 0 0 0 1px var(--color-line); }
 .dot-sep > * + *::before { content: "·"; margin: 0 .5em; color: var(--color-ink-3); }
 
-.eyebrow { font-size: var(--text-label); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-ink); }
+.eyebrow { font-size: var(--text-small); font-weight: 600; color: var(--color-accent-ink); }
 
 /* Progress */
 .progress { height: 4px; border-radius: 4px; background: rgb(var(--wash) / .14); overflow: hidden; }
@@ -183,7 +186,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 .hero-slide.is-active .hero-copy > :nth-child(4) { transition-delay: 180ms; }
 .hero-slide.is-active .hero-copy > :nth-child(5) { transition-delay: 240ms; }
 .hero-slide:not(.is-active) { visibility: hidden; transition: opacity var(--duration-slow) var(--ease-in-out), visibility 0s linear var(--duration-slow); }
-.hero-title { font-family: var(--font-display); font-weight: 750; font-size: var(--text-display-xl);
+.hero-title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-display-xl);
   line-height: var(--text-display-xl--line-height); letter-spacing: var(--text-display-xl--letter-spacing); text-wrap: balance; }
 .hero-title a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--color-accent); }
 .pager { display: flex; align-items: center; gap: 4px; }

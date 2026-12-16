@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Episode 9 · The Apothecary Diaries Season 3 · Eruki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500..700&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
 <link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
 <link rel="stylesheet" href="../shared/fallback.css">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
-<script src="palette.js"></script>
 <script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
 <script src="../shared/data.js"></script>
 <script src="app.js"></script>
@@ -48,7 +47,7 @@
   }).join('');
 
   document.getElementById('main').innerHTML = `
-  <div class="relative" style="--tint:${esc(d.coverColor)}">
+  <div class="relative" style="--tint-raw:${esc(d.coverColor)}">
     <div class="ambience opacity-70"></div>
     <div class="wrap-wide pt-[64px] lg:pt-[76px]">
       <div class="theater">
@@ -125,7 +124,7 @@
                 <input inputmode="numeric" placeholder="Go to" class="h-11 w-24 rounded-full bg-surface-2 pl-8 pr-3 text-small placeholder:text-ink-3 focus:outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
               </label>
             </div>
-            <ol class="ep-list relative flex-1 min-h-0 overflow-y-auto px-2 pb-2 max-h-[420px] lg:max-h-none" id="ep-list" style="--tint:${esc(d.coverColor)}">${list}</ol>
+            <ol class="ep-list relative flex-1 min-h-0 overflow-y-auto px-2 pb-2 max-h-[420px] lg:max-h-none" id="ep-list" style="--tint-raw:${esc(d.coverColor)}">${list}</ol>
             <p class="flex items-center gap-2.5 px-4 py-3.5 border-t border-line text-small text-ink-2 num">
               <i class="ph ph-calendar-blank text-accent-ink text-lg" aria-hidden="true"></i>
               Ep ${d.next.episode} airs ${fmt.day(d.next.airingAt)}, ${fmt.time(d.next.airingAt)} WIB
@@ -135,7 +134,7 @@
       </div>
 
       <section class="mt-12 md:mt-16 pb-24 grid grid-cols-[88px_minmax(0,1fr)] md:grid-cols-[140px_minmax(0,1fr)] gap-x-5 md:gap-x-8 gap-y-5 max-w-[1240px]" aria-labelledby="title">
-        <a href="info.html" class="card self-start" style="--tint:${esc(d.coverColor)}">${img(d.cover, d.title, d.coverColor, 'art aspect-[2/3] w-full')}</a>
+        <a href="info.html" class="card self-start" style="--tint-raw:${esc(d.coverColor)}">${img(d.cover, d.title, d.coverColor, 'art aspect-[2/3] w-full')}</a>
         <div class="min-w-0">
           <p class="eyebrow mb-2 num">Episode ${ep.number} · Aired ${fmt.day(Date.parse(ep.aired) / 1000)}</p>
           <h1 id="title" class="font-display font-bold text-title text-balance"><a href="info.html" class="hover:underline decoration-accent decoration-2 underline-offset-4">${esc(d.title)}</a></h1>
