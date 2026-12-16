@@ -1,5 +1,5 @@
-import { getTrending } from '$lib/api/endpoints/anime';
-import { slugify } from '$lib/domain/slug';
+import { getTrending } from '#lib/api/endpoints/anime.ts';
+import { slugify } from '#lib/domain/slug.ts';
 
 /**
  * Shared by the top bar (desktop) and the drawer (mobile), so the two entry

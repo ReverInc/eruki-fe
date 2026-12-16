@@ -1,11 +1,11 @@
 <script lang="ts">
-	import HeroCarousel from '$lib/features/home/HeroCarousel.svelte';
-	import ContinueRail from '$lib/features/home/ContinueRail.svelte';
-	import ScheduleBand from '$lib/features/home/ScheduleBand.svelte';
-	import SidePanel from '$lib/features/home/SidePanel.svelte';
-	import PosterCard from '$lib/ui/PosterCard.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import { slugify } from '$lib/domain/slug';
+	import HeroCarousel from '#lib/features/home/HeroCarousel.svelte';
+	import ContinueRail from '#lib/features/home/ContinueRail.svelte';
+	import ScheduleBand from '#lib/features/home/ScheduleBand.svelte';
+	import SidePanel from '#lib/features/home/SidePanel.svelte';
+	import PosterCard from '#lib/ui/PosterCard.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import { slugify } from '#lib/domain/slug.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

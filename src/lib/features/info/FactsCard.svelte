@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Chip from '$lib/ui/Chip.svelte';
-	import type { AnimeDetail } from '$lib/api/schemas/anime';
+	import Chip from '#lib/ui/Chip.svelte';
+	import type { AnimeDetail } from '#lib/api/schemas/anime.ts';
 
 	/**
 	 * The only place structured metadata lives. It deliberately does NOT repeat

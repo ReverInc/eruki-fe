@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ListRowCard from '$lib/ui/ListRowCard.svelte';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import ListRowCard from '#lib/ui/ListRowCard.svelte';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	let {
 		title,

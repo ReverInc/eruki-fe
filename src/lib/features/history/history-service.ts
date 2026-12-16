@@ -1,7 +1,7 @@
-import { getContinue, getHistory, putHistory } from '$lib/api/endpoints/user';
-import type { ContinueItem, HistoryItem } from '$lib/api/schemas/user';
-import { mergeHistory, type HistoryEntry } from '$lib/domain/progress';
-import { session } from '$lib/features/auth/session.svelte';
+import { getContinue, getHistory, putHistory } from '#lib/api/endpoints/user.ts';
+import type { ContinueItem, HistoryItem } from '#lib/api/schemas/user.ts';
+import { mergeHistory, type HistoryEntry } from '#lib/domain/progress.ts';
+import { session } from '#lib/features/auth/session.svelte.ts';
 import { readLocalHistory, upsertLocalHistory } from './local-history';
 
 /**

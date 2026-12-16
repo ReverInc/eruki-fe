@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
 	import { MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import { slugify } from '#lib/domain/slug.ts';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import SearchResults from './SearchResults.svelte';
 	import {
 		closeSearchSheet,

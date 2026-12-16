@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ClockCounterClockwiseIcon } from 'phosphor-svelte';
-	import Skeleton from '$lib/ui/Skeleton.svelte';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import Skeleton from '#lib/ui/Skeleton.svelte';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import { clearRecent, MIN_QUERY, search, trimmedQuery } from './search.svelte';
 
 	/**

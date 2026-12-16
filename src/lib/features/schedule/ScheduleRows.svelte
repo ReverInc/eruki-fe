@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { groupByHour } from '$lib/domain/airing';
-	import { slugify } from '$lib/domain/slug';
-	import type { ScheduleItem } from '$lib/api/schemas/anime';
+	import { groupByHour } from '#lib/domain/airing.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 	/**
 	 * One day's airings, grouped by the hour and wrapped across the width.

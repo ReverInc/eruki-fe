@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { checkSession, openAuthModal, session } from '$lib/features/auth/session.svelte';
-	import { loadMergedHistory } from '$lib/features/history/history-service';
-	import { removeLocalHistory } from '$lib/features/history/local-history';
-	import { formatAbsolute } from '$lib/domain/airing';
+	import { checkSession, openAuthModal, session } from '#lib/features/auth/session.svelte.ts';
+	import { loadMergedHistory } from '#lib/features/history/history-service.ts';
+	import { removeLocalHistory } from '#lib/features/history/local-history.ts';
+	import { formatAbsolute } from '#lib/domain/airing.ts';
 	import {
 		displayTitle,
 		progressFraction,
 		watchHref,
 		type HistoryEntry
-	} from '$lib/domain/progress';
-	import ContinueCard from '$lib/ui/ContinueCard.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import Chip from '$lib/ui/Chip.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
+	} from '#lib/domain/progress.ts';
+	import ContinueCard from '#lib/ui/ContinueCard.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import Chip from '#lib/ui/Chip.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
 
 	let entries: HistoryEntry[] = $state([]);
 	let loaded = $state(false);

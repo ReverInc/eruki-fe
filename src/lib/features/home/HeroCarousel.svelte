@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { CaretLeftIcon, CaretRightIcon, PlayIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-		import { stripHtml } from '$lib/domain/text';
-	import Chip from '$lib/ui/Chip.svelte';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import { slugify } from '#lib/domain/slug.ts';
+		import { stripHtml } from '#lib/domain/text.ts';
+	import Chip from '#lib/ui/Chip.svelte';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	let { items }: { items: Anime[] } = $props();
 

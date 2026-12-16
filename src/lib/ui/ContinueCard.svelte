@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { XIcon } from 'phosphor-svelte';
-	import { displayTitle, progressFraction, watchHref } from '$lib/domain/progress';
-	import type { HistoryEntry } from '$lib/domain/progress';
+	import { displayTitle, progressFraction, watchHref } from '#lib/domain/progress.ts';
+	import type { HistoryEntry } from '#lib/domain/progress.ts';
 
 	/**
 	 * A panel, not a thumbnail card. The only image available is the series

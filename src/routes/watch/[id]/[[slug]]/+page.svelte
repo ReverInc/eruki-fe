@@ -1,27 +1,27 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
-	import EmbedPlayer from '$lib/features/player/EmbedPlayer.svelte';
-	import Toolbar from '$lib/features/watch/Toolbar.svelte';
-	import EpisodeHeader from '$lib/features/watch/EpisodeHeader.svelte';
-	import EpisodePanel from '$lib/features/watch/EpisodePanel.svelte';
-	import EpisodesNotice from '$lib/features/watch/EpisodesNotice.svelte';
-	import InfoBlock from '$lib/features/watch/InfoBlock.svelte';
-	import NextEpCountdown from '$lib/features/watch/NextEpCountdown.svelte';
-	import RelatedRail from '$lib/features/watch/RelatedRail.svelte';
-	import RecsRail from '$lib/features/watch/RecsRail.svelte';
-	import { getEmbeds, getSkipTimes } from '$lib/api/endpoints/embeds';
-	import { getPref, setPref } from '$lib/features/watch/prefs';
-	import { readLocalHistory } from '$lib/features/history/local-history';
-	import { resumePoint } from '$lib/domain/progress';
-	import { prevNext } from '$lib/domain/episodes';
-	import { isVideoFormat } from '$lib/domain/status';
-	import { metaDescription } from '$lib/domain/text';
-	import { addToast } from '$lib/ui/toasts.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import type { EmbedServer, SkipTimes } from '$lib/api/schemas/embeds';
-	import { trackEpisodes } from '$lib/features/watch/episodes-state.svelte';
-	import Skeleton from '$lib/ui/Skeleton.svelte';
+	import { goto, refreshAll } from '$app/navigation';
+	import EmbedPlayer from '#lib/features/player/EmbedPlayer.svelte';
+	import Toolbar from '#lib/features/watch/Toolbar.svelte';
+	import EpisodeHeader from '#lib/features/watch/EpisodeHeader.svelte';
+	import EpisodePanel from '#lib/features/watch/EpisodePanel.svelte';
+	import EpisodesNotice from '#lib/features/watch/EpisodesNotice.svelte';
+	import InfoBlock from '#lib/features/watch/InfoBlock.svelte';
+	import NextEpCountdown from '#lib/features/watch/NextEpCountdown.svelte';
+	import RelatedRail from '#lib/features/watch/RelatedRail.svelte';
+	import RecsRail from '#lib/features/watch/RecsRail.svelte';
+	import { getEmbeds, getSkipTimes } from '#lib/api/endpoints/embeds.ts';
+	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
+	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { resumePoint } from '#lib/domain/progress.ts';
+	import { prevNext } from '#lib/domain/episodes.ts';
+	import { isVideoFormat } from '#lib/domain/status.ts';
+	import { metaDescription } from '#lib/domain/text.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
+	import Seo from '#lib/ui/Seo.svelte';
+	import type { EmbedServer, SkipTimes } from '#lib/api/schemas/embeds.ts';
+	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
+	import Skeleton from '#lib/ui/Skeleton.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -143,7 +143,7 @@
 	async function retryEpisodes(): Promise<void> {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}
@@ -159,13 +159,9 @@
 	}
 
 	function goToEpisode(n: number): void {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('ep', String(n));
-		goto(`${url.pathname}?${url.searchParams.toString()}`, {
-			replaceState: false,
-			noScroll: true,
-			keepFocus: true
-		});
+		goto(`${url.pathname}?${url.searchParams.toString()}`, { reset: false });
 	}
 </script>
 

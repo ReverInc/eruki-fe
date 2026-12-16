@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { getSchedule } from '$lib/api/endpoints/anime';
-import type { ScheduleItem } from '$lib/api/schemas/anime';
+import { getSchedule } from '#lib/api/endpoints/anime.ts';
+import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 const EMPTY: ScheduleItem[] = [];
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

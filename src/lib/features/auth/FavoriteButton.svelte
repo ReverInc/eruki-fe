@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { HeartIcon } from 'phosphor-svelte';
-	import { addFavorite, getFavorite, removeFavorite } from '$lib/api/endpoints/user';
-	import { addToast } from '$lib/ui/toasts.svelte';
+	import { addFavorite, getFavorite, removeFavorite } from '#lib/api/endpoints/user.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
 	import { openAuthModal, session } from './session.svelte';
 
 	let { animeId }: { animeId: number } = $props();

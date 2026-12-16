@@ -10,8 +10,8 @@
 		TrendUpIcon,
 		UserIcon
 	} from 'phosphor-svelte';
-	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
-	import { randomWatchHref } from '$lib/features/browse/random';
+	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
+	import { randomWatchHref } from '#lib/features/browse/random.ts';
 	import VersionChip from './VersionChip.svelte';
 	import { addToast } from './toasts.svelte';
 

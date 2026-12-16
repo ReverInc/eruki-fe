@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { slugify } from '$lib/domain/slug';
-	import { humanizeFormat } from '$lib/domain/status';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { humanizeFormat } from '#lib/domain/status.ts';
 
 	/**
 	 * Related and recommendations hold 2-12 items on a detail page. A horizontal

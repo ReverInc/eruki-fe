@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { EyeIcon, EyeSlashIcon, GridFourIcon, MagnifyingGlassIcon, RowsIcon } from 'phosphor-svelte';
-	import { airedDate, autoView, episodeRanges, rangeForEpisode, type EpView } from '$lib/domain/episodes';
+	import { airedDate, autoView, episodeRanges, rangeForEpisode, type EpView } from '#lib/domain/episodes.ts';
 	import { getPref, setPref } from './prefs';
-	import Chip from '$lib/ui/Chip.svelte';
-	import type { Episode } from '$lib/api/schemas/anime';
+	import Chip from '#lib/ui/Chip.svelte';
+	import type { Episode } from '#lib/api/schemas/anime.ts';
 
 	let {
 		episodes,

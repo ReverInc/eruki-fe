@@ -2,15 +2,15 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { navigating } from '$app/state';
-	import favicon from '$lib/assets/eruki.svg';
-	import AuthModal from '$lib/features/auth/AuthModal.svelte';
-	import { checkSession } from '$lib/features/auth/session.svelte';
-	import SettingsModal from '$lib/features/settings/SettingsModal.svelte';
-	import SearchSheet from '$lib/features/search/SearchSheet.svelte';
-	import Drawer from '$lib/ui/Drawer.svelte';
-	import Footer from '$lib/ui/Footer.svelte';
-	import Toasts from '$lib/ui/Toasts.svelte';
-	import TopBar from '$lib/ui/TopBar.svelte';
+	import favicon from '#lib/assets/eruki.svg';
+	import AuthModal from '#lib/features/auth/AuthModal.svelte';
+	import { checkSession } from '#lib/features/auth/session.svelte.ts';
+	import SettingsModal from '#lib/features/settings/SettingsModal.svelte';
+	import SearchSheet from '#lib/features/search/SearchSheet.svelte';
+	import Drawer from '#lib/ui/Drawer.svelte';
+	import Footer from '#lib/ui/Footer.svelte';
+	import Toasts from '#lib/ui/Toasts.svelte';
+	import TopBar from '#lib/ui/TopBar.svelte';
 
 	let { children } = $props();
 

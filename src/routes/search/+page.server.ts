@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { getSeasonal, getTrending, searchAnime, type SearchSort } from '$lib/api/endpoints/anime';
-import type { Anime } from '$lib/api/schemas/anime';
-import { SEASONS, type Season } from '$lib/domain/season';
+import { getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
+import type { Anime } from '#lib/api/schemas/anime.ts';
+import { SEASONS, type Season } from '#lib/domain/season.ts';
 
 /**
  * Which filters survive depends on the route that can serve them:

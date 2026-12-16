@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { getAnimeDetail } from '$lib/api/endpoints/anime';
-import { ApiError } from '$lib/api/client';
-import { loadEpisodes } from '$lib/features/watch/load-episodes';
+import { getAnimeDetail } from '#lib/api/endpoints/anime.ts';
+import { ApiError } from '#lib/api/client.ts';
+import { loadEpisodes } from '#lib/features/watch/load-episodes.ts';
 
 /**
  * Detail is fast and cached; episodes depend on Jikan and can take many seconds

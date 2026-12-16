@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { dayWindow, formatCountdown } from '$lib/domain/airing';
-	import { slugify } from '$lib/domain/slug';
-	import ScheduleDayStrip, { type DayOption } from '$lib/features/schedule/ScheduleDayStrip.svelte';
-	import ScheduleRows from '$lib/features/schedule/ScheduleRows.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
+	import { dayWindow, formatCountdown } from '#lib/domain/airing.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import ScheduleDayStrip, { type DayOption } from '#lib/features/schedule/ScheduleDayStrip.svelte';
+	import ScheduleRows from '#lib/features/schedule/ScheduleRows.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

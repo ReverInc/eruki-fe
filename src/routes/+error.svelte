@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { ArrowClockwiseIcon } from 'phosphor-svelte';
-	import Seo from '$lib/ui/Seo.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
 
 	/**
 	 * 404 is a routine state here, not an edge case: the platform serves TV
@@ -41,7 +41,7 @@
 	async function retry(): Promise<void> {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}

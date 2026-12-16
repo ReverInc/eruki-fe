@@ -2,12 +2,12 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { GearSixIcon, ListIcon, ShuffleIcon, UserIcon } from 'phosphor-svelte';
-	import CommandPalette from '$lib/features/search/CommandPalette.svelte';
-	import SearchTrigger from '$lib/features/search/SearchTrigger.svelte';
+	import CommandPalette from '#lib/features/search/CommandPalette.svelte';
+	import SearchTrigger from '#lib/features/search/SearchTrigger.svelte';
 	import Logo from './Logo.svelte';
-	import { openAuthModal, session } from '$lib/features/auth/session.svelte';
-	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
-	import { randomWatchHref } from '$lib/features/browse/random';
+	import { openAuthModal, session } from '#lib/features/auth/session.svelte.ts';
+	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
+	import { randomWatchHref } from '#lib/features/browse/random.ts';
 	import { addToast } from './toasts.svelte';
 
 	let { onmenu }: { onmenu: () => void } = $props();

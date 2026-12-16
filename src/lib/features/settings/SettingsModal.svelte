@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getPref, setPref } from '$lib/features/watch/prefs';
+	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
 	import { settingsOpen } from './settings-state.svelte';
 
 	let spoilers = $state(false);

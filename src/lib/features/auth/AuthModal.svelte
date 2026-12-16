@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { ApiError, errorMessage as readErrorMessage } from '$lib/api/client';
-	import { signIn, signUp } from '$lib/api/endpoints/auth';
-	import { addToast } from '$lib/ui/toasts.svelte';
+	import { ApiError, errorMessage as readErrorMessage } from '#lib/api/client.ts';
+	import { signIn, signUp } from '#lib/api/endpoints/auth.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
 	import { authModalOpen, checkSession } from './session.svelte';
 
 	type Tab = 'signin' | 'signup';

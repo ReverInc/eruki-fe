@@ -1,4 +1,4 @@
-import { getSession, signOut } from '$lib/api/endpoints/auth';
+import { getSession, signOut } from '#lib/api/endpoints/auth.ts';
 
 export interface SessionUser {
 	id: string;

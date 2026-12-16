@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HistoryItem } from '$lib/api/schemas/user';
-import type { HistoryEntry } from '$lib/domain/progress';
-import { session } from '$lib/features/auth/session.svelte';
+import type { HistoryItem } from '#lib/api/schemas/user.ts';
+import type { HistoryEntry } from '#lib/domain/progress.ts';
+import { session } from '#lib/features/auth/session.svelte.ts';
 import { readLocalHistory } from './local-history';
 import { loadMergedHistory, mapApiHistory, recordProgress } from './history-service';
 

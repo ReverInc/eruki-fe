@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { PlayIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import { stripHtml } from '$lib/domain/text';
-	import { statusLabel } from '$lib/domain/status';
-	import Chip from '$lib/ui/Chip.svelte';
-	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { stripHtml } from '#lib/domain/text.ts';
+	import { statusLabel } from '#lib/domain/status.ts';
+	import Chip from '#lib/ui/Chip.svelte';
+	import StatusDot from '#lib/ui/StatusDot.svelte';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	let { anime }: { anime: Anime } = $props();
 

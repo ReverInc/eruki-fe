@@ -4,10 +4,10 @@
 	import { isTrustedOrigin, parsePlayerMessage } from './messages';
 	import { ProgressWriter } from './progress-writer';
 	import { skipLabels } from './skip';
-	import { recordProgress } from '$lib/features/history/history-service';
-	import { addToast } from '$lib/ui/toasts.svelte';
-	import { reportEmbed } from '$lib/api/endpoints/embeds';
-	import type { EmbedServer, SkipTimes } from '$lib/api/schemas/embeds';
+	import { recordProgress } from '#lib/features/history/history-service.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
+	import { reportEmbed } from '#lib/api/endpoints/embeds.ts';
+	import type { EmbedServer, SkipTimes } from '#lib/api/schemas/embeds.ts';
 
 	/**
 	 * The video element lives inside the provider's iframe, on their origin. We

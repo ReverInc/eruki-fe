@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { dayWindow, formatCountdown } from '$lib/domain/airing';
-	import { slugify } from '$lib/domain/slug';
-	import PosterCard from '$lib/ui/PosterCard.svelte';
-	import type { ScheduleItem } from '$lib/api/schemas/anime';
+	import { dayWindow, formatCountdown } from '#lib/domain/airing.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import PosterCard from '#lib/ui/PosterCard.svelte';
+	import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 	/**
 	 * A rail, not the list from `/schedule`. Home is a page you scan, and an

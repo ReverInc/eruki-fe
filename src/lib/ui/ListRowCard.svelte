@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { slugify } from '$lib/domain/slug';
+	import { slugify } from '#lib/domain/slug.ts';
 		import Chip from './Chip.svelte';
 	import StatusDot from './StatusDot.svelte';
-	import type { Anime } from '$lib/api/schemas/anime';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	let { anime, to = 'watch' }: { anime: Anime; to?: 'watch' | 'info' } = $props();
 

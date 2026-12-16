@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
-	import PosterCard from '$lib/ui/PosterCard.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import Pager from '$lib/ui/Pager.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import FilterBar from '$lib/features/browse/FilterBar.svelte';
+	import PosterCard from '#lib/ui/PosterCard.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import Pager from '#lib/ui/Pager.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import FilterBar from '#lib/features/browse/FilterBar.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

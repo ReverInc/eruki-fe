@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatAbsolute, formatCountdown } from '$lib/domain/airing';
+	import { formatAbsolute, formatCountdown } from '#lib/domain/airing.ts';
 
 	let { next }: { next: { episode: number; airingAt: number } | null } = $props();
 

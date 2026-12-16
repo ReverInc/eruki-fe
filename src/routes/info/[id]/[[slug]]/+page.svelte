@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { ArrowSquareOutIcon, PlayIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import { isVideoFormat, statusLabel } from '$lib/domain/status';
-	import { metaDescription } from '$lib/domain/text';
-	import Chip from '$lib/ui/Chip.svelte';
-	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import FavoriteButton from '$lib/features/auth/FavoriteButton.svelte';
-	import NextEpCountdown from '$lib/features/watch/NextEpCountdown.svelte';
-	import EpisodesNotice from '$lib/features/watch/EpisodesNotice.svelte';
-	import EpisodeList from '$lib/features/info/EpisodeList.svelte';
-	import CharacterGrid from '$lib/features/info/CharacterGrid.svelte';
-	import FactsCard from '$lib/features/info/FactsCard.svelte';
-	import TitleGrid, { type GridItem } from '$lib/features/info/TitleGrid.svelte';
-	import TrailerEmbed from '$lib/features/info/TrailerEmbed.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import Skeleton from '$lib/ui/Skeleton.svelte';
-	import { readLocalHistory } from '$lib/features/history/local-history';
-	import { trackEpisodes } from '$lib/features/watch/episodes-state.svelte';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { isVideoFormat, statusLabel } from '#lib/domain/status.ts';
+	import { metaDescription } from '#lib/domain/text.ts';
+	import Chip from '#lib/ui/Chip.svelte';
+	import StatusDot from '#lib/ui/StatusDot.svelte';
+	import FavoriteButton from '#lib/features/auth/FavoriteButton.svelte';
+	import NextEpCountdown from '#lib/features/watch/NextEpCountdown.svelte';
+	import EpisodesNotice from '#lib/features/watch/EpisodesNotice.svelte';
+	import EpisodeList from '#lib/features/info/EpisodeList.svelte';
+	import CharacterGrid from '#lib/features/info/CharacterGrid.svelte';
+	import FactsCard from '#lib/features/info/FactsCard.svelte';
+	import TitleGrid, { type GridItem } from '#lib/features/info/TitleGrid.svelte';
+	import TrailerEmbed from '#lib/features/info/TrailerEmbed.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import Skeleton from '#lib/ui/Skeleton.svelte';
+	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -86,7 +86,7 @@
 	async function retryEpisodes(): Promise<void> {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}

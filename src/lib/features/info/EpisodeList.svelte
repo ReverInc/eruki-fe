@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { ListBulletsIcon, SquaresFourIcon } from 'phosphor-svelte';
-	import { airedDate, episodeRanges, type EpView } from '$lib/domain/episodes';
-	import { slugify } from '$lib/domain/slug';
-	import { getPref, setPref } from '$lib/features/watch/prefs';
-	import type { Episode } from '$lib/api/schemas/anime';
+	import { airedDate, episodeRanges, type EpView } from '#lib/domain/episodes.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
+	import type { Episode } from '#lib/api/schemas/anime.ts';
 
 	/**
 	 * The contract carries no per-episode thumbnail - `EpisodeSchema` is

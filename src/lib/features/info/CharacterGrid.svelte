@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Character } from '$lib/api/schemas/anime';
+	import type { Character } from '#lib/api/schemas/anime.ts';
 
 	/**
 	 * `characters[]` ships in the detail payload and was never rendered. There

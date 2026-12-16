@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { env as publicEnv } from '$env/dynamic/public';
+import { setEnv } from '../../test/env-stub.ts';
 import { ApiError, apiGet, apiSend, errorMessage } from './client';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -99,7 +99,7 @@ describe('apiGet', () => {
 });
 
 describe('resolveBase', () => {
-	// The suite stubs $app/environment with dev = true, which is the dev path.
+	// The suite stubs $app/env with dev = true, which is the dev path.
 	it('falls back to localhost in dev when PUBLIC_API_BASE is unset', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		await apiGet({ fetch: fetchStub }, '/api/anime/1', Schema);
@@ -113,10 +113,7 @@ describe('resolveBase', () => {
 	});
 
 	it('uses PUBLIC_API_BASE when it is set', async () => {
-		// SvelteKit generates a narrow type for this module from the local .env;
-		// the object itself is an ordinary mutable record at runtime.
-		const mutableEnv = publicEnv as Record<string, string | undefined>;
-		mutableEnv.PUBLIC_API_BASE = 'https://eruki-api.walver.dev';
+		setEnv({ PUBLIC_API_BASE: 'https://eruki-api.walver.dev' });
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		try {
 			await apiGet({ fetch: fetchStub }, '/api/anime/1', Schema);
@@ -125,7 +122,7 @@ describe('resolveBase', () => {
 				undefined
 			);
 		} finally {
-			mutableEnv.PUBLIC_API_BASE = undefined;
+			setEnv({});
 		}
 	});
 });

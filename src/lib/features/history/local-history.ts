@@ -1,4 +1,4 @@
-import type { HistoryEntry } from '$lib/domain/progress';
+import type { HistoryEntry } from '#lib/domain/progress.ts';
 
 const STORAGE_KEY = 'eruki:history:v1';
 const MAX_ENTRIES = 100;

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { ShareNetworkIcon } from 'phosphor-svelte';
-	import Chip from '$lib/ui/Chip.svelte';
-	import { addToast } from '$lib/ui/toasts.svelte';
-	import { airedDate } from '$lib/domain/episodes';
+	import Chip from '#lib/ui/Chip.svelte';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
+	import { airedDate } from '#lib/domain/episodes.ts';
 
 	// Server selection moved into the player: the server list is what a category
 	// request returns, so the two belong next to the iframe they mount.

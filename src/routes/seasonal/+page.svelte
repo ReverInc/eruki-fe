@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import SeasonCard from '$lib/features/browse/SeasonCard.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import Pager from '$lib/ui/Pager.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import { SEASONS, type Season } from '$lib/domain/season';
+	import SeasonCard from '#lib/features/browse/SeasonCard.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import Pager from '#lib/ui/Pager.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import { SEASONS, type Season } from '#lib/domain/season.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

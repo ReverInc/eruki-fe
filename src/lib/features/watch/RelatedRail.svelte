@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { humanizeFormat, humanizeRelation } from '$lib/domain/status';
-	import { slugify } from '$lib/domain/slug';
-	import type { Relation } from '$lib/api/schemas/anime';
+	import { humanizeFormat, humanizeRelation } from '#lib/domain/status.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import type { Relation } from '#lib/api/schemas/anime.ts';
 
 	// Callers filter to playable formats before passing these in - a relation can
 	// be a manga, whose id belongs to a different id space.

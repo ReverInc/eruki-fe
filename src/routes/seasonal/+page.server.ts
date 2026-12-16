@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { getSeasonal } from '$lib/api/endpoints/anime';
-import type { Anime } from '$lib/api/schemas/anime';
-import { currentSeason, SEASONS, type Season } from '$lib/domain/season';
+import { getSeasonal } from '#lib/api/endpoints/anime.ts';
+import type { Anime } from '#lib/api/schemas/anime.ts';
+import { currentSeason, SEASONS, type Season } from '#lib/domain/season.ts';
 
 const EMPTY: Anime[] = [];
 

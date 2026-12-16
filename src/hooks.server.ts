@@ -1,7 +1,7 @@
-import type { HandleFetch } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import { env as privateEnv } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import type { HandleFetch } from '@sveltejs/kit/hooks';
+import { dev } from '$app/env';
+import { API_BASE } from '$app/env/private';
+import { PUBLIC_API_BASE } from '$app/env/public';
 
 const DEV_API_BASE = 'http://localhost:3000';
 
@@ -12,7 +12,7 @@ const DEV_API_BASE = 'http://localhost:3000';
  * cookie forwarding below silently targeting the wrong origin.
  */
 function resolveApiOrigin(): string {
-	const base = privateEnv.API_BASE || publicEnv.PUBLIC_API_BASE || (dev ? DEV_API_BASE : null);
+	const base = API_BASE || PUBLIC_API_BASE || (dev ? DEV_API_BASE : null);
 	if (!base) {
 		throw new Error(
 			'PUBLIC_API_BASE is not set. Set it to the API origin (e.g. https://eruki-api.walver.dev) in the deployment environment.'

@@ -19,8 +19,8 @@ export function skipTarget(time: number, intro: SkipRange, outro: SkipRange): nu
 	return inRange(time, intro) ?? inRange(time, outro);
 }
 
-import type { SkipTimes } from '$lib/api/schemas/embeds';
-import { formatClock } from '$lib/domain/progress';
+import type { SkipTimes } from '#lib/api/schemas/embeds.ts';
+import { formatClock } from '#lib/domain/progress.ts';
 
 export interface SkipLabel {
 	label: string;

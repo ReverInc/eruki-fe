@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { ArrowSquareOutIcon, PlayIcon, XIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import { statusLabel } from '$lib/domain/status';
-	import { stripHtml } from '$lib/domain/text';
-	import Chip from '$lib/ui/Chip.svelte';
-	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import FavoriteButton from '$lib/features/auth/FavoriteButton.svelte';
-	import type { AnimeDetail } from '$lib/api/schemas/anime';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { statusLabel } from '#lib/domain/status.ts';
+	import { stripHtml } from '#lib/domain/text.ts';
+	import Chip from '#lib/ui/Chip.svelte';
+	import StatusDot from '#lib/ui/StatusDot.svelte';
+	import FavoriteButton from '#lib/features/auth/FavoriteButton.svelte';
+	import type { AnimeDetail } from '#lib/api/schemas/anime.ts';
 
 	let { info }: { info: AnimeDetail } = $props();
 

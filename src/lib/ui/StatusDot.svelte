@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { statusKey, statusLabel } from '$lib/domain/status';
+	import { statusKey, statusLabel } from '#lib/domain/status.ts';
 
 	let { status }: { status: string | null } = $props();
 </script>

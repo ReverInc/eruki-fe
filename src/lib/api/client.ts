@@ -1,5 +1,5 @@
-import { dev } from '$app/environment';
-import { env } from '$env/dynamic/public';
+import { dev } from '$app/env';
+import { PUBLIC_API_BASE } from '$app/env/public';
 import { z, type ZodType } from 'zod';
 
 /**
@@ -80,7 +80,7 @@ const DEV_API_BASE = 'http://localhost:3000';
  */
 function resolveBase(ctx: Ctx): string {
 	if (ctx.base) return ctx.base;
-	if (env.PUBLIC_API_BASE) return env.PUBLIC_API_BASE;
+	if (PUBLIC_API_BASE) return PUBLIC_API_BASE;
 	if (dev) return DEV_API_BASE;
 	throw new Error(
 		'PUBLIC_API_BASE is not set. Set it to the API origin (e.g. https://eruki-api.walver.dev) in the deployment environment.'

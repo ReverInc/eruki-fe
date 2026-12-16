@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { getSchedule, getSeasonal, getTrending } from '$lib/api/endpoints/anime';
-import { latestWindow, newestFirst } from '$lib/domain/airing';
-import { currentSeason } from '$lib/domain/season';
-import type { Anime, ScheduleItem } from '$lib/api/schemas/anime';
+import { getSchedule, getSeasonal, getTrending } from '#lib/api/endpoints/anime.ts';
+import { latestWindow, newestFirst } from '#lib/domain/airing.ts';
+import { currentSeason } from '#lib/domain/season.ts';
+import type { Anime, ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 const EMPTY_ANIME: Anime[] = [];
 const EMPTY_SCHEDULE: ScheduleItem[] = [];

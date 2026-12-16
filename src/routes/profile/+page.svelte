@@ -2,20 +2,20 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { GearSixIcon, SignOutIcon } from 'phosphor-svelte';
-	import { getFavorites } from '$lib/api/endpoints/user';
-	import type { FavoriteItem } from '$lib/api/schemas/user';
-	import { checkSession, openAuthModal, session, signOutUser } from '$lib/features/auth/session.svelte';
-	import { openSettingsModal } from '$lib/features/settings/settings-state.svelte';
-	import { loadContinueWatching, loadMergedHistory } from '$lib/features/history/history-service';
-	import { clearLocalHistory, readLocalHistory } from '$lib/features/history/local-history';
-	import { summarizeActivity } from '$lib/domain/activity';
-	import type { HistoryEntry } from '$lib/domain/progress';
-	import ContinueCard from '$lib/ui/ContinueCard.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PosterCard from '$lib/ui/PosterCard.svelte';
-	import Skeleton from '$lib/ui/Skeleton.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import { addToast } from '$lib/ui/toasts.svelte';
+	import { getFavorites } from '#lib/api/endpoints/user.ts';
+	import type { FavoriteItem } from '#lib/api/schemas/user.ts';
+	import { checkSession, openAuthModal, session, signOutUser } from '#lib/features/auth/session.svelte.ts';
+	import { openSettingsModal } from '#lib/features/settings/settings-state.svelte.ts';
+	import { loadContinueWatching, loadMergedHistory } from '#lib/features/history/history-service.ts';
+	import { clearLocalHistory, readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { summarizeActivity } from '#lib/domain/activity.ts';
+	import type { HistoryEntry } from '#lib/domain/progress.ts';
+	import ContinueCard from '#lib/ui/ContinueCard.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PosterCard from '#lib/ui/PosterCard.svelte';
+	import Skeleton from '#lib/ui/Skeleton.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
 
 	/**
 	 * Signed out, this page is not a wall. The local mirror is real data that

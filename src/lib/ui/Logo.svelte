@@ -2,7 +2,7 @@
 	/**
 	 * The brand mark, inlined rather than loaded as an image so it inherits
 	 * `currentColor` and can sit on any surface without a second asset. The same
-	 * file is the favicon (`$lib/assets/eruki.svg`); this is its in-page form.
+	 * file is the favicon (`#lib/assets/eruki.svg`); this is its in-page form.
 	 */
 	let { size = 24, class: className = '' }: { size?: number; class?: string } = $props();
 </script>

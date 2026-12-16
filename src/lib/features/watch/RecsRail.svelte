@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { slugify } from '$lib/domain/slug';
-	import Chip from '$lib/ui/Chip.svelte';
-	import type { Recommendation } from '$lib/api/schemas/anime';
+	import { slugify } from '#lib/domain/slug.ts';
+	import Chip from '#lib/ui/Chip.svelte';
+	import type { Recommendation } from '#lib/api/schemas/anime.ts';
 
 	// Real per-anime recommendations now arrive with the detail payload; this
 	// used to be faked by re-fetching trending and dropping the current id.

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SEASONS, type Season } from '$lib/domain/season';
+	import { SEASONS, type Season } from '#lib/domain/season.ts';
 
 	interface FilterChange {
 		sort?: string;

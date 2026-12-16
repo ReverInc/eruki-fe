@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { loadContinueWatching } from '$lib/features/history/history-service';
-	import { openAuthModal, session } from '$lib/features/auth/session.svelte';
-	import ContinueCard from '$lib/ui/ContinueCard.svelte';
-	import type { HistoryEntry } from '$lib/domain/progress';
+	import { loadContinueWatching } from '#lib/features/history/history-service.ts';
+	import { openAuthModal, session } from '#lib/features/auth/session.svelte.ts';
+	import ContinueCard from '#lib/ui/ContinueCard.svelte';
+	import type { HistoryEntry } from '#lib/domain/progress.ts';
 
 	// Server-backed, so continue-watching follows the user across devices. An
 	// anonymous visitor gets an explicit sign-in prompt rather than a section

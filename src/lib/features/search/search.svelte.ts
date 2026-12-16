@@ -1,5 +1,5 @@
-import { searchAnime } from '$lib/api/endpoints/anime';
-import type { Anime } from '$lib/api/schemas/anime';
+import { searchAnime } from '#lib/api/endpoints/anime.ts';
+import type { Anime } from '#lib/api/schemas/anime.ts';
 
 /**
  * One search state, two presentations. The inline field in the top bar and the

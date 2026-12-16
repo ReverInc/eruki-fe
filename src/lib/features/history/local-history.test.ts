@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { HistoryEntry } from '$lib/domain/progress';
+import type { HistoryEntry } from '#lib/domain/progress.ts';
 import { readLocalHistory, removeLocalHistory, upsertLocalHistory } from './local-history';
 
 const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
