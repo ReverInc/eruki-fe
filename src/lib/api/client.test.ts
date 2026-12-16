@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { env as publicEnv } from '$env/dynamic/public';
-import { ApiError, apiGet, apiSend, errorMessage } from './client';
+import { setEnv } from '../../test/env-stub.ts';
+import { ApiError, apiGet, apiSend } from './client';
 
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -30,17 +30,7 @@ describe('apiGet', () => {
 		expect(fetchStub).toHaveBeenCalledWith('http://localhost:3000/api/anime/1', undefined);
 	});
 
-	it('sends credentials when the endpoint is marked auth', async () => {
-		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
-		await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/me', Schema, {
-			auth: true
-		});
-		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/user/me', {
-			credentials: 'include'
-		});
-	});
-
-	it('leaves init untouched when auth is not set', async () => {
+	it('passes init through untouched', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/anime/trending', Schema, {
 			init: { headers: { 'x-test': '1' } }
@@ -65,22 +55,17 @@ describe('apiGet', () => {
 		});
 	});
 
-	it('leaves code null for a better-auth body, whose code is not enveloped', async () => {
+	it('leaves code null for a body whose code is not enveloped', async () => {
 		const fetchStub = vi
 			.fn()
-			.mockResolvedValue(
-				jsonResponse(
-					{ message: 'Invalid email or password', code: 'INVALID_EMAIL_OR_PASSWORD' },
-					401
-				)
-			);
+			.mockResolvedValue(jsonResponse({ message: 'Too many requests', code: 'RATE_LIMITED' }, 429));
 		try {
-			await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/auth/get-session', Schema);
+			await apiGet({ fetch: fetchStub, base: 'http://api.test' }, '/api/anime/1', Schema);
 			throw new Error('should have thrown');
 		} catch (err) {
 			expect(err).toBeInstanceOf(ApiError);
 			expect((err as ApiError).code).toBeNull();
-			expect((err as ApiError).status).toBe(401);
+			expect((err as ApiError).status).toBe(429);
 		}
 	});
 
@@ -100,19 +85,21 @@ describe('apiGet', () => {
 
 describe('fetch binding', () => {
 	it('calls ctx.fetch without ctx as `this`, so window.fetch does not throw', async () => {
+		setEnv({ PUBLIC_API_BASE: 'https://api.test' });
 		const seen: unknown[] = [];
 		const fetch = vi.fn(function (this: unknown) {
 			seen.push(this);
 			return Promise.resolve(new Response('{"ok":true}'));
 		});
-		const ctx = { fetch: fetch as unknown as typeof globalThis.fetch, base: 'https://api.test' };
+		const ctx = { fetch: fetch as unknown as typeof globalThis.fetch };
 		await apiGet(ctx, '/x', z.object({ ok: z.boolean() }));
 		expect(seen[0]).not.toBe(ctx);
+		setEnv({});
 	});
 });
 
 describe('resolveBase', () => {
-	// The suite stubs $app/environment with dev = true, which is the dev path.
+	// The suite stubs $app/env with dev = true, which is the dev path.
 	it('falls back to localhost in dev when PUBLIC_API_BASE is unset', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		await apiGet({ fetch: fetchStub }, '/api/anime/1', Schema);
@@ -126,10 +113,7 @@ describe('resolveBase', () => {
 	});
 
 	it('uses PUBLIC_API_BASE when it is set', async () => {
-		// SvelteKit generates a narrow type for this module from the local .env;
-		// the object itself is an ordinary mutable record at runtime.
-		const mutableEnv = publicEnv as Record<string, string | undefined>;
-		mutableEnv.PUBLIC_API_BASE = 'https://eruki-api.walver.dev';
+		setEnv({ PUBLIC_API_BASE: 'https://eruki-api.walver.dev' });
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
 		try {
 			await apiGet({ fetch: fetchStub }, '/api/anime/1', Schema);
@@ -138,59 +122,23 @@ describe('resolveBase', () => {
 				undefined
 			);
 		} finally {
-			mutableEnv.PUBLIC_API_BASE = undefined;
+			setEnv({});
 		}
 	});
 });
 
-describe('errorMessage', () => {
-	it('reads the envelope message', () => {
-		expect(errorMessage({ error: { code: 'BAD_REQUEST', message: 'Invalid query' } }, 'fb')).toBe(
-			'Invalid query'
-		);
-	});
-
-	it('reads a top-level message, as better-auth sends', () => {
-		expect(errorMessage({ message: 'Invalid email or password' }, 'fb')).toBe(
-			'Invalid email or password'
-		);
-	});
-
-	it('falls back for a string body', () => {
-		expect(errorMessage('Bad Gateway', 'fb')).toBe('fb');
-	});
-
-	it('falls back for an empty envelope message', () => {
-		expect(errorMessage({ error: { code: 'INTERNAL', message: '' } }, 'fb')).toBe('fb');
-	});
-
-	// Verified against the running backend: better-auth answers a flat
-	// { message, code } and never the { error: { ... } } envelope, while the
-	// shared /api/* middleware in front of it answers the envelope. Both dialects
-	// reach the same catch block in AuthModal.
-	it('reads a live-shaped better-auth sign-in failure', () => {
-		const body = { message: 'Invalid email or password', code: 'INVALID_EMAIL_OR_PASSWORD' };
-		expect(errorMessage(body, 'Something went wrong')).toBe('Invalid email or password');
-	});
-
-	it('reads a live-shaped envelope failure on the same route', () => {
-		const body = { error: { code: 'RATE_LIMITED', message: 'Too many requests' } };
-		expect(errorMessage(body, 'Something went wrong')).toBe('Too many requests');
-	});
-});
-
 describe('apiSend', () => {
-	it('sends JSON body with credentials include', async () => {
+	// Nothing the client sends needs a cookie, so none is sent.
+	it('sends a JSON body without credentials', async () => {
 		const fetchStub = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
-		await apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/history', Schema, {
-			method: 'PUT',
-			body: { animeId: 1, episode: 2, positionSeconds: 10 }
+		await apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/report', Schema, {
+			method: 'POST',
+			body: { animeId: 1, episode: 2 }
 		});
-		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/user/history', {
-			method: 'PUT',
+		expect(fetchStub).toHaveBeenCalledWith('http://api.test/api/report', {
+			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ animeId: 1, episode: 2, positionSeconds: 10 }),
-			credentials: 'include'
+			body: JSON.stringify({ animeId: 1, episode: 2 })
 		});
 	});
 
@@ -198,13 +146,13 @@ describe('apiSend', () => {
 		const fetchStub = vi
 			.fn()
 			.mockResolvedValue(
-				jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Sign-in required' } }, 401)
+				jsonResponse({ error: { code: 'RATE_LIMITED', message: 'Too many requests' } }, 429)
 			);
 		await expect(
-			apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/user/history', Schema, {
-				method: 'PUT',
+			apiSend({ fetch: fetchStub, base: 'http://api.test' }, '/api/report', Schema, {
+				method: 'POST',
 				body: {}
 			})
-		).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' });
+		).rejects.toMatchObject({ status: 429, code: 'RATE_LIMITED' });
 	});
 });

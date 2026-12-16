@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>The Apothecary Diaries Season 3 — Eruki</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
+<link rel="stylesheet" href="../shared/fallback.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
+<script src="../shared/data.js"></script>
+<script src="app.js"></script>
+<style>
+  .dropcap::first-letter { float: left; font-family: var(--font-display); font-size: 4.25em; line-height: .78; margin: .06em .05em 0 -.02em; color: var(--color-paper); }
+</style>
+</head>
+<body class="min-h-dvh">
+<div id="top"></div>
+<main id="main" class="wrap pt-5 lg:pt-7"></main>
+<div id="bottom"></div>
+
+<script>
+(() => {
+  const E = ERUKI, { esc, img } = E, d = E.detail;
+  BS.shell('');
+
+  const resume = E.history.find((h) => h.anime.id === d.id);
+  const [, base, part] = d.title.match(/^(.*?)\s+(Season \d+|Part \d+)$/) || [, d.title, ''];
+  const airedCount = d.episodeList.filter((e) => !e.unaired).length;
+  const fmtDate = (iso) => BS.aired(iso);
+  const nextAt = d.next.airingAt;
+
+  const spec = [
+    ['Studio', esc(d.studios.join(', '))],
+    ['Format', `TV · ${d.duration} min`],
+    ['Season', BS.season(d)],
+    ['Status', 'Releasing'],
+    ['Episodes', `${airedCount} aired of ${d.episodes}`],
+    ['Next', `<span class="text-signal">Ep ${d.next.episode}</span> · ${BS.day(nextAt)}, ${BS.time(nextAt)} WIB`],
+    ['Genres', d.genres.join(', ')],
+  ];
+
+  const epRow = (e) => {
+    const isResume = resume && e.number === resume.episode;
+    const inner = `
+      <span class="num text-[2.5rem] leading-none ${e.unaired ? 'text-paper-3' : isResume ? 'text-signal' : 'text-paper'}">${BS.pad(e.number)}</span>
+      <span class="min-w-0">
+        <span class="block truncate text-[0.9375rem] ${e.unaired ? 'text-paper-3' : 'text-paper'}">${e.title ? esc(e.title) : 'Title not announced'}</span>
+        ${e.titleJapanese ? `<span lang="ja" class="jp block truncate text-[0.8125rem] text-paper-3">${esc(e.titleJapanese)}</span>` : ''}
+        ${isResume ? `<span class="mt-2 flex items-center gap-3"><span class="bar block w-24" style="--p:${(resume.position / resume.duration).toFixed(3)}"><i></i></span><span class="text-[0.8125rem] text-signal">Resume · ${BS.minsLeft(resume)} min left</span></span>` : ''}
+      </span>
+      <span class="kicker text-right ${e.unaired ? 'text-paper-2' : 'text-paper-3'}">${e.unaired ? `<i class="ph ph-clock mr-1 align-[-2px]" aria-hidden="true"></i>Airs ${fmtDate(e.aired)}` : fmtDate(e.aired)}</span>`;
+    const cls = 'row grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-4 py-3';
+    return `<li class="rise grid border-t border-rule" style="--i:${e.number}">${e.unaired
+      ? `<div class="${cls}" aria-label="Episode ${e.number}, airs ${fmtDate(e.aired)}">${inner}</div>`
+      : `<a href="watch.html" class="${cls} press" ${isResume ? 'aria-current="true"' : ''}>${inner}</a>`}</li>`;
+  };
+
+  document.getElementById('main').innerHTML = `
+    <figure class="relative aspect-[3/1] overflow-hidden rounded-sm md:aspect-auto md:h-[clamp(200px,26vh,300px)]">
+      ${img(d.banner, d.title, d.coverColor, 'h-full w-full')}
+    </figure>
+
+    <div class="mt-6 grid gap-x-10 gap-y-8 md:mt-8 lg:grid-cols-12">
+      <div class="grid grid-cols-[5rem_minmax(0,1fr)] items-end gap-4 lg:col-span-3 lg:block 2xl:col-span-2">
+        <span class="block aspect-[2/3] overflow-hidden rounded-sm">${img(d.cover, d.title, d.coverColor, 'h-full w-full')}</span>
+        <div class="lg:mt-4">
+          <div class="flex items-end gap-2 lg:hidden"><span class="num text-[3.25rem] leading-[.8]">${d.meanScore}</span><span class="text-[0.8125rem] leading-tight text-paper-3">mean score<br>of 100</span></div>
+          <p class="kicker mt-3 text-paper-3 lg:mt-0">Trailer · <a href="#" class="ul text-paper-2 hover:text-paper">YouTube</a></p>
+        </div>
+      </div>
+
+      <div class="min-w-0 lg:col-span-6 2xl:col-span-7">
+        <p class="kicker text-signal">TV · ${BS.season(d)} · Releasing</p>
+        <h1 class="mt-3 font-display text-[clamp(2.75rem,4.8vw,5.75rem)] leading-[.9] tracking-[-.015em]">${esc(base)}${part ? ` <span class="italic text-paper-2">${esc(part)}</span>` : ''}</h1>
+        <p class="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+          <span lang="ja" class="jp text-[clamp(1.25rem,1.8vw,1.875rem)] font-medium tracking-[.06em] text-paper-3">${esc(d.native)}</span>
+          <span class="kicker text-paper-3">${esc(d.romaji)}</span>
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="watch.html" class="press inline-flex h-12 items-center gap-3 rounded-xs bg-signal pl-5 pr-6 text-ink hover:bg-signal-2">
+            <i class="ph-fill ph-play text-lg" aria-hidden="true"></i>
+            <span class="font-medium">Continue Ep ${resume.episode}</span>
+            <span class="text-sm text-ink/85">${BS.minsLeft(resume)} min left</span>
+          </a>
+          <a href="watch.html" class="press inline-flex h-12 items-center rounded-xs border border-rule-2 px-5 text-paper hover:border-paper-3 hover:bg-ink-3">Ep 1</a>
+        </div>
+
+        <div class="mt-8 max-w-[64ch] space-y-4 text-[1.0625rem] leading-[1.65] text-paper-2">
+          ${d.description.split('\n\n').map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join('')}
+        </div>
+        <p class="mt-6 max-w-[64ch] text-sm leading-relaxed text-paper-3">${d.tags.map(esc).join('<span class="mx-2 text-rule-2">/</span>')}</p>
+      </div>
+
+      <aside aria-label="Facts" class="lg:col-span-3">
+        <div class="hidden items-end gap-2 lg:flex">
+          <span class="num text-[6.5rem] leading-[.78]">${d.meanScore}</span>
+          <span class="pb-1 text-sm text-paper-3">mean score<br>of 100</span>
+        </div>
+        <dl class="text-[0.9375rem] lg:mt-6">${spec.map(([k, v]) => `
+          <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 border-t border-rule py-2.5">
+            <dt class="kicker pt-0.5 text-paper-3">${k}</dt><dd class="text-paper">${v}</dd>
+          </div>`).join('')}
+        </dl>
+      </aside>
+    </div>
+
+    <section aria-labelledby="eps-title" class="mt-16">
+      <div class="mb-1 flex flex-wrap items-end gap-x-4 gap-y-3 border-t border-rule pt-4">
+        <h2 id="eps-title" class="font-display text-[1.875rem] leading-none sm:text-d2">Episodes</h2>
+        <span class="kicker pb-1 text-paper-3">${airedCount} of ${d.episodes} aired</span>
+        <label class="ml-auto flex h-10 w-full items-center gap-2 border-b border-rule-2 text-paper-3 focus-within:border-paper sm:w-56">
+          <i class="ph ph-hash" aria-hidden="true"></i><span class="sr-only">Find an episode</span>
+          <input type="search" inputmode="numeric" placeholder="Number or title" class="min-w-0 flex-1 bg-transparent text-sm text-paper outline-none placeholder:text-paper-3">
+        </label>
+      </div>
+      <ol class="grid gap-x-12 md:grid-flow-col md:grid-cols-2 md:grid-rows-6 2xl:grid-cols-3 2xl:grid-rows-4">${d.episodeList.map(epRow).join('')}</ol>
+    </section>
+
+    <div class="mt-16 grid gap-x-10 gap-y-16 lg:grid-cols-12">
+      <section aria-labelledby="cast-title" class="lg:col-span-8">
+        ${BS.sectionHead('<span id="cast-title">Characters &amp; cast</span>', `${d.characters.length} listed`)}
+        <ul class="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">${d.characters.map((c, i) => `
+          <li class="rise grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-4 border-t border-rule py-4" style="--i:${i}">
+            <span class="block aspect-[4/5] overflow-hidden rounded-xs">${img(c.image, c.name, d.coverColor, 'xs h-full w-full')}</span>
+            <span class="min-w-0">
+              <span class="block font-display text-[1.625rem] leading-none">${esc(c.name)}</span>
+              <span class="kicker mt-1.5 block text-paper-3">${c.role === 'MAIN' ? 'Main' : 'Supporting'}</span>
+              <span class="mt-1 block truncate text-sm text-paper-2"><abbr title="Character voice" class="no-underline">CV</abbr> ${esc(c.va)}</span>
+            </span>
+          </li>`).join('')}
+        </ul>
+      </section>
+
+      <section aria-labelledby="rel-title" class="lg:col-span-4">
+        ${BS.sectionHead('<span id="rel-title">Related</span>')}
+        <ul>${d.relations.map((r) => `
+          <li class="border-t border-rule"><a href="info.html" class="row zoom press grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 py-3">
+            <span class="block aspect-[2/3] overflow-hidden rounded-xs">${img(r.cover, r.title, d.coverColor, 'xs h-full w-full')}</span>
+            <span class="min-w-0">
+              <span class="kicker block ${r.relationType === 'SEQUEL' ? 'text-signal' : 'text-paper-3'}">${r.relationType === 'SEQUEL' ? 'Sequel' : 'Prequel'}</span>
+              <span class="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-paper">${esc(r.title)}</span>
+            </span>
+            <span class="kicker text-paper-3">${r.format}</span>
+          </a></li>`).join('')}
+        </ul>
+      </section>
+    </div>
+
+    <section aria-labelledby="rec-title" class="mt-16">
+      ${BS.sectionHead('<span id="rec-title">If you liked this</span>', 'Recommended by AniList users')}
+      <ul class="grid max-w-[1200px] grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:gap-x-6 lg:grid-cols-6">${d.recommendations.map((r, i) => `
+        <li class="rise" style="--i:${i}"><a href="info.html" class="zoom press group block">
+          <span class="block aspect-[2/3] overflow-hidden rounded-sm">${img(r.cover, r.title, r.coverColor, 'sm h-full w-full')}</span>
+          <span class="mt-3 flex items-start gap-3">
+            <span class="line-clamp-2 min-w-0 flex-1 text-sm leading-snug text-paper group-hover:text-paper-2">${esc(r.title)}</span>
+            <span class="num text-[1.5rem] leading-none text-paper-2">${r.meanScore}</span>
+          </span>
+        </a></li>`).join('')}
+      </ul>
+    </section>`;
+})();
+</script>
+</body>
+</html>

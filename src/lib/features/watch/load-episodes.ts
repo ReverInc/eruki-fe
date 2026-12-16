@@ -1,6 +1,6 @@
-import { getEpisodes } from '$lib/api/endpoints/anime';
-import type { Ctx } from '$lib/api/client';
-import type { Episode, EpisodeSource } from '$lib/api/schemas/anime';
+import { getEpisodes } from '#lib/api/endpoints/anime.ts';
+import type { Ctx } from '#lib/api/client.ts';
+import type { Episode, EpisodeSource } from '#lib/api/schemas/anime.ts';
 
 export interface EpisodesResult {
 	items: Episode[];

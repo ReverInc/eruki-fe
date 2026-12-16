@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { skipLabels } from './skip';
-import type { SkipTimes } from '$lib/api/schemas/embeds';
+import type { SkipTimes } from '#lib/api/schemas/embeds.ts';
 
 const full: SkipTimes = {
 	op: { startTime: 64.286, endTime: 152.812 },

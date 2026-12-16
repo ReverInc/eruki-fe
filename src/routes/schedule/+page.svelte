@@ -1,193 +1,225 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { dayWindow, formatCountdown } from '$lib/domain/airing';
-	import { slugify } from '$lib/domain/slug';
-	import ScheduleDayStrip, { type DayOption } from '$lib/features/schedule/ScheduleDayStrip.svelte';
-	import ScheduleRows from '$lib/features/schedule/ScheduleRows.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
+	import { onMount } from 'svelte';
+	import { goto, refreshAll } from '$app/navigation';
+	import { ArrowClockwiseIcon, CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
+	import Art from '#lib/ui/Art.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import { dayWindow, formatCountdown, zoneLabel } from '#lib/domain/airing.ts';
+	import { infoHref, mainTitle } from '#lib/domain/title.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	function toISODate(date: Date): string {
-		const y = date.getFullYear();
-		const m = String(date.getMonth() + 1).padStart(2, '0');
-		const d = String(date.getDate()).padStart(2, '0');
-		return `${y}-${m}-${d}`;
-	}
-
-	function parseISODate(iso: string): Date {
-		const [y, m, d] = iso.split('-').map(Number);
-		return new Date(y, m - 1, d);
-	}
-
-	function addDays(date: Date, delta: number): Date {
-		return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
-	}
-
-	// "Today" is fixed for the lifetime of this component instance (this page
-	// is not a live clock), matching the home page's ScheduleBand.
-	const today = new Date();
-	const todayISO = toISODate(today);
-	const yesterdayISO = toISODate(addDays(today, -1));
-	const tomorrowISO = toISODate(addDays(today, 1));
-
-	const selectedDate = $derived(parseISODate(data.selected));
-
-	// Week days are derived from the selected ISO date via local Date(y,m,d)
-	// construction, never from `weekStart` (a server-local unix instant) -
-	// reading day/month fields off that on the client could disagree with the
-	// server's timezone.
-	const weekDates = $derived.by(() => {
-		const sel = selectedDate;
-		const start = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() - sel.getDay());
-		return Array.from(
-			{ length: 7 },
-			(_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
-		);
-	});
-
-	const now = $derived.by(() => {
-		void data.weekStart; // recompute after navigating to a new week/day
-		return Math.floor(Date.now() / 1000);
-	});
-
-	const weekContainsNow = $derived(now >= data.weekStart && now < data.weekStart + 7 * 86400);
-
-	const highlights = $derived.by(() => {
-		if (!weekContainsNow) return [];
-		return [...data.items]
-			.filter((it) => it.airingAt > now)
-			.sort((a, b) => a.airingAt - b.airingAt)
-			.slice(0, 3);
-	});
-
-	const dayItems = $derived.by(() => {
-		const { from, to } = dayWindow(selectedDate);
-		return data.items.filter((it) => it.airingAt >= from && it.airingAt < to);
-	});
-
-	// The strip carries a count per day, so the whole week has to be bucketed,
-	// not just the day on screen.
-	const dayOptions = $derived<DayOption[]>(
-		weekDates.map((date) => {
-			const { from, to } = dayWindow(date);
-			return {
-				id: toISODate(date),
-				date,
-				count: data.items.filter((it) => it.airingAt >= from && it.airingAt < to).length
-			};
-		})
-	);
-
-	function jumpTo(iso: string): void {
-		goto(`/schedule?d=${iso}`);
-	}
-
-	function selectDay(day: Date): void {
-		goto(`/schedule?d=${toISODate(day)}`);
-	}
-
-	function shiftWeek(delta: number): void {
-		goto(`/schedule?d=${toISODate(addDays(selectedDate, delta * 7))}`);
-	}
-
-	const jumps = [
-		{ iso: yesterdayISO, label: 'Yesterday' },
-		{ iso: todayISO, label: 'Today' },
-		{ iso: tomorrowISO, label: 'Tomorrow' }
-	];
-
 	/**
-	 * The day you are already on reads as selected, not as unavailable. The
-	 * previous version disabled it, which rendered "Today" at 40% opacity on the
-	 * page's default view - the one state where it should be the clearest.
+	 * Days and times belong to the viewer's zone, which only the browser knows,
+	 * so the list is built after mount. Before that the page shows the week's
+	 * dates (plain calendar dates, the same everywhere) over a quiet skeleton.
 	 */
-	function jumpClass(active: boolean): string {
-		const base =
-			'rounded-[var(--radius-md)] px-3 py-1.5 text-sm font-semibold transition-colors duration-[var(--transition-fast)]';
-		return active
-			? `${base} bg-[var(--color-accent-10)] text-[var(--color-accent)]`
-			: `${base} bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-highest)] hover:text-[var(--color-text-primary)]`;
+	let nowMs = $state<number | null>(null);
+	let zone = $state('');
+
+	const iso = (d: Date) =>
+		`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+	const fromISO = (s: string) => {
+		const [y, m, d] = s.split('-').map(Number);
+		return new Date(y!, m! - 1, d!);
+	};
+	const shift = (s: string, days: number) => {
+		const d = fromISO(s);
+		return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+	};
+
+	const todayISO = $derived(nowMs === null ? null : iso(new Date(nowMs)));
+	const selected = $derived(data.picked ?? todayISO);
+	const week = $derived(Array.from({ length: 7 }, (_, i) => shift(data.weekStart, i)));
+
+	onMount(() => {
+		nowMs = Date.now();
+		zone = zoneLabel();
+		const timer = setInterval(() => (nowMs = Date.now()), 30_000);
+		// The server guessed "today" in UTC; the viewer's today can sit in the next or previous week.
+		const today = iso(new Date());
+		if (!data.picked && !week.includes(today)) goto(`/schedule?d=${today}`, { replaceState: true });
+		return () => clearInterval(timer);
+	});
+
+	function itemsOn(day: string): ScheduleItem[] {
+		const { from, to } = dayWindow(fromISO(day));
+		return data.items.filter((it) => it.airingAt >= from && it.airingAt < to).sort((a, b) => a.airingAt - b.airingAt);
+	}
+
+	const counts = $derived(nowMs === null ? null : new Map(week.map((d) => [d, itemsOn(d).length])));
+	const dayItems = $derived(nowMs === null || !selected ? [] : itemsOn(selected));
+	const isToday = $derived(selected !== null && selected === todayISO);
+
+	/** Airings grouped by their exact start time, so one time label covers a slot. */
+	const slots = $derived.by(() => {
+		const out: Array<{ at: number; items: ScheduleItem[] }> = [];
+		for (const it of dayItems) {
+			const last = out.at(-1);
+			if (last && last.at === it.airingAt) last.items.push(it);
+			else out.push({ at: it.airingAt, items: [it] });
+		}
+		return out;
+	});
+	const firstUpcoming = $derived(nowMs === null ? -1 : slots.findIndex((s) => s.at * 1000 > nowMs!));
+
+	const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+	const weekdayLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+	const monthDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+	const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+	const weekLabel = $derived.by(() => {
+		const [a, b] = [fromISO(week[0]!), fromISO(week[6]!)];
+		return a.getMonth() === b.getMonth()
+			? `${a.getDate()}–${monthDay.format(b)}`
+			: `${monthDay.format(a)} – ${monthDay.format(b)}`;
+	});
+	const thisWeek = $derived(todayISO !== null && week.includes(todayISO));
+
+	function startsIn(ms: number): string {
+		const c = formatCountdown(ms);
+		return c === 'now' ? 'Starting now' : `in ${c}`;
+	}
+
+	let retrying = $state(false);
+	async function retry(): Promise<void> {
+		retrying = true;
+		try {
+			await refreshAll();
+		} finally {
+			retrying = false;
+		}
 	}
 </script>
 
-<Seo
-	title="Airing schedule"
-	description="This week's TV anime broadcast schedule, day by day, in your own timezone."
-/>
+<Seo title="Airing schedule" description="This week's TV anime broadcasts, day by day, in your own time zone." />
 
-<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
-	{#if highlights.length > 0}
-		<section class="flex flex-col gap-2">
-			<h2 class="text-sm font-semibold text-[var(--color-text-secondary)]">
-				Up next
-			</h2>
-			<!-- Panels rather than 16:9 banners: the only image available is the 2:3
-			     cover, and cropping it to landscape cut through the artwork on every
-			     card. -->
-			<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-				{#each highlights as item (`${item.anime.id}-${item.episode}`)}
+<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
+	<header class="flex items-end gap-x-6 gap-y-3">
+		<div class="min-w-0 flex-1">
+			<p class="eyebrow mb-1">{thisWeek ? 'This week' : 'Schedule'}</p>
+			<h1 class="font-display text-display font-bold">
+				<span class="sr-only">Airing schedule, </span><span class="num">{weekLabel}</span>
+			</h1>
+			<p class="mt-2 min-h-[1lh] text-small text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
+		</div>
+		<div class="mb-7 flex shrink-0 items-center gap-1">
+			{#if todayISO && !thisWeek}
+				<a class="see-all mr-2" href="/schedule?d={todayISO}">Today</a>
+			{/if}
+			<a class="icon-btn" href="/schedule?d={shift(week[0]!, -7)}" aria-label="Previous week"
+				><CaretLeftIcon aria-hidden="true" /></a
+			>
+			<a class="icon-btn" href="/schedule?d={shift(week[0]!, 7)}" aria-label="Next week"
+				><CaretRightIcon aria-hidden="true" /></a
+			>
+		</div>
+	</header>
+
+	<nav aria-label="Day">
+		<ol class="grid grid-cols-7 gap-1 rounded-lg bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-line)] sm:gap-1.5 sm:p-1.5">
+			{#each week as day (day)}
+				{@const date = fromISO(day)}
+				{@const count = counts?.get(day)}
+				<li>
 					<a
-						href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
-						class="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] p-2 transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)]"
-						style="border: var(--border-hairline);"
+						href="/schedule?d={day}"
+						data-sveltekit-reset="false"
+						aria-current={day === selected ? 'date' : undefined}
+						class="group grid place-items-center gap-0.5 rounded-md px-0.5 py-2.5 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink aria-[current=date]:bg-surface-3 aria-[current=date]:text-ink md:py-3"
 					>
-						<div
-							class="h-[72px] w-[52px] shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--color-bg-elevated)]"
+						<span class="text-[12px] font-semibold sm:text-label {day === todayISO ? 'text-accent-ink' : ''}"
+							>{#if day === todayISO}<span class="sr-only">Today, </span>{/if}{weekday.format(date)}</span
 						>
-							{#if item.anime.coverImage}
-								<img
-									src={item.anime.coverImage}
-									alt=""
-									aria-hidden="true"
-									loading="lazy"
-									referrerpolicy="no-referrer"
-									class="h-full w-full object-cover"
-								/>
-							{/if}
-						</div>
-						<div class="flex min-w-0 flex-1 flex-col gap-1">
-							<span class="line-clamp-2 text-sm font-semibold leading-tight text-[var(--color-text-primary)]">
-								{item.anime.title.romaji}
-							</span>
-							<span class="font-mono text-xs text-[var(--color-accent)]">EP {item.episode}</span>
-							<span class="font-mono text-xs text-[var(--color-text-muted)]">
-								in {formatCountdown((item.airingAt - now) * 1000)}
-							</span>
-						</div>
+						<span class="num font-display text-[20px] leading-none font-bold sm:text-[22px] md:text-[26px] {day === todayISO ? 'text-accent-ink' : ''}">{date.getDate()}</span>
+						<span class="num min-h-[1lh] text-[11px] whitespace-nowrap text-ink-3 sm:text-[12px]"
+							>{count === undefined ? '' : count === 0 ? '–' : `${count} ep${count === 1 ? '' : 's'}`}</span
+						>
 					</a>
-				{/each}
-			</div>
-		</section>
-	{/if}
+				</li>
+			{/each}
+		</ol>
+	</nav>
 
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="flex gap-2">
-			{#each jumps as jump (jump.iso)}
+	{#if data.failed}
+		<Notice title="The schedule didn't load" body="The anime list isn't responding. This is usually brief." alert>
+			{#snippet action()}
 				<button
 					type="button"
-					class={jumpClass(data.selected === jump.iso)}
-					aria-current={data.selected === jump.iso ? 'date' : undefined}
-					onclick={() => jumpTo(jump.iso)}
+					class="see-all inline-flex items-center gap-2 bg-surface-2"
+					disabled={retrying}
+					onclick={retry}
+					><ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />{retrying
+						? 'Checking'
+						: 'Try again'}</button
 				>
-					{jump.label}
-				</button>
+			{/snippet}
+		</Notice>
+	{:else if nowMs === null || !selected}
+		<div class="grid gap-3" aria-hidden="true">
+			{#each { length: 5 } as _, i (i)}
+				<div class="h-[84px] animate-pulse rounded-md bg-surface-1"></div>
 			{/each}
 		</div>
-		<div class="flex gap-2">
-			<button type="button" class={jumpClass(false)} onclick={() => shiftWeek(-1)}>
-				Previous week
-			</button>
-			<button type="button" class={jumpClass(false)} onclick={() => shiftWeek(1)}>Next week</button>
-		</div>
-	</div>
-
-	<ScheduleDayStrip
-		days={dayOptions}
-		selectedId={data.selected}
-		onselect={(iso) => selectDay(parseISODate(iso))}
-	/>
-
-	<ScheduleRows items={dayItems} {now} />
+	{:else}
+		<section aria-labelledby="day-title" class="grid gap-4">
+			<h2 id="day-title" class="font-display text-heading font-bold">{weekdayLong.format(fromISO(selected))}</h2>
+			{#if slots.length === 0}
+				<Notice title="Nothing airs this day" body="Pick another day above, or check the next week." />
+			{:else}
+				<ol class="grid gap-2">
+					{#each slots as slot, i (slot.at)}
+						{@const aired = slot.at * 1000 <= nowMs}
+						{#if isToday && i === firstUpcoming}
+							<li class="flex items-center gap-3 py-1 text-label font-semibold text-accent-ink" aria-label="Now">
+								<span aria-hidden="true" class="size-2 rounded-full bg-accent"></span>Now
+								<span aria-hidden="true" class="h-px flex-1 bg-accent/40"></span>
+							</li>
+						{/if}
+						<li class="grid grid-cols-[56px_1fr] gap-3 md:grid-cols-[84px_1fr] md:gap-5">
+							<time
+								datetime={new Date(slot.at * 1000).toISOString()}
+								class="num pt-3 font-display text-[18px] font-bold md:pt-4 md:text-[22px] {aired ? 'text-ink-3' : 'text-ink'}"
+								>{time.format(slot.at * 1000)}</time
+							>
+							<ul class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+								{#each slot.items as item (`${item.anime.id}-${item.episode}`)}
+									{@const name = mainTitle(item.anime.title)}
+									<li>
+										<a
+											href={aired
+												? `/watch/${item.anime.id}/${slugify(item.anime.title.romaji)}?ep=${item.episode}`
+												: infoHref(item.anime)}
+											class="flex h-full items-center gap-3 rounded-md bg-surface-1 p-2.5 pr-4 shadow-[0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
+										>
+											<Art
+												src={item.anime.coverImage}
+												title={name}
+												tint={item.anime.coverColor}
+												quiet
+												class="h-16 w-11 shrink-0 rounded-[8px] {aired ? '' : 'opacity-90'}"
+											/>
+											<span class="min-w-0 flex-1">
+												<span class="clamp-2 text-body leading-snug font-semibold {aired ? 'text-ink-2' : 'text-ink'}"
+													>{name}</span
+												>
+												<span class="dot-sep mt-0.5 block text-label text-ink-3"
+													><span>Episode {item.episode}</span>{#if aired}<span class="text-accent-ink">Watch now</span
+														>{:else}<span>{startsIn(slot.at * 1000 - nowMs)}</span>{/if}</span
+												>
+											</span>
+										</a>
+									</li>
+								{/each}
+							</ul>
+						</li>
+					{/each}
+				</ol>
+			{/if}
+		</section>
+	{/if}
 </div>

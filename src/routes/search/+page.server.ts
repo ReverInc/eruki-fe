@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { getSeasonal, getTrending, searchAnime, type SearchSort } from '$lib/api/endpoints/anime';
-import type { Anime } from '$lib/api/schemas/anime';
-import { SEASONS, type Season } from '$lib/domain/season';
+import { getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
+import type { Anime } from '#lib/api/schemas/anime.ts';
+import { SEASONS, type Season } from '#lib/domain/season.ts';
 
 /**
  * Which filters survive depends on the route that can serve them:
@@ -23,7 +23,7 @@ export type SearchSeason = Season;
 
 const EMPTY: Anime[] = [];
 
-export const load: PageServerLoad = async ({ url, fetch }) => {
+export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const q = (url.searchParams.get('q') ?? '').trim();
 
 	const sortParam = url.searchParams.get('sort');
@@ -58,6 +58,8 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		} else {
 			res = await getTrending(ctx, { page, perPage: 24 });
 		}
+		// Only a real result is cached; the empty fallback below is not.
+		setHeaders({ 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' });
 		return {
 			q,
 			sort,
@@ -66,9 +68,10 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 			page,
 			items: res.items,
 			hasNextPage: res.pageInfo.hasNextPage,
-			mode
+			mode,
+			failed: false
 		};
 	} catch {
-		return { q, sort, season, year, page, items: EMPTY, hasNextPage: false, mode };
+		return { q, sort, season, year, page, items: EMPTY, hasNextPage: false, mode, failed: true };
 	}
 };

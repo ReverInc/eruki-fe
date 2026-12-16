@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eruki · Watch anime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
+<link rel="stylesheet" href="../shared/fallback.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
+<script src="../shared/data.js"></script>
+<script src="app.js"></script>
+</head>
+<body class="pb-20 md:pb-0">
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+  <h1 class="sr-only">Eruki home</h1>
+
+  <!-- Hero: compact; changes only when you pick another title -->
+  <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
+    <div id="slides"></div>
+    <div class="absolute inset-x-0 bottom-0 z-10">
+      <div class="wrap flex items-center justify-end pb-6 gap-1">
+        <div class="pager" id="pager" role="group" aria-label="Choose featured title"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap relative z-10 grid grid-cols-[minmax(0,1fr)] gap-[clamp(40px,4.4vw,72px)] pb-24 -mt-2">
+
+    <!-- Continue watching -->
+    <section aria-labelledby="cw" id="cw-section">
+      <div class="section-head">
+        <h2 id="cw">Continue watching</h2>
+        <div class="aside"><a class="see-all" href="#">History</a></div>
+      </div>
+      <ul class="cw-grid" id="continue" data-stagger></ul>
+    </section>
+
+    <!-- Latest episodes -->
+    <section aria-labelledby="le">
+      <div class="section-head">
+        <h2 id="le">Latest episodes</h2>
+        <span class="hidden sm:inline-flex items-center gap-2 text-small text-ink-3 pb-1.5"><span class="size-2 rounded-full bg-live"></span>Updated as they air</span>
+        <div class="aside">
+          <button class="icon-btn hidden md:inline-grid" data-rail-prev="latest" aria-label="Scroll back"><i class="ph ph-caret-left"></i></button>
+          <button class="icon-btn hidden md:inline-grid" data-rail-next="latest" aria-label="Scroll forward"><i class="ph ph-caret-right"></i></button>
+        </div>
+      </div>
+      <ul class="rail rail-episodes" id="latest" data-stagger></ul>
+    </section>
+
+    <!-- Airing next -->
+    <section aria-labelledby="an" class="rounded-[20px] bg-surface-1 shadow-[0_0_0_1px_var(--color-line)] p-5 md:p-6 lg:p-7">
+      <div class="flex flex-wrap items-end gap-x-6 gap-y-1 mb-5">
+        <h2 id="an" class="font-display text-heading font-bold">Airing next</h2>
+        <p class="text-small text-ink-3">Times in WIB (UTC+7)</p>
+        <a class="see-all ml-auto -my-2" href="#">Full schedule</a>
+      </div>
+      <ol class="grid grid-flow-col auto-cols-[minmax(232px,1fr)] gap-3 overflow-x-auto -mx-5 px-5 md:-mx-6 md:px-6 lg:-mx-7 lg:px-7 pb-1 [scrollbar-width:none]" id="airing"></ol>
+    </section>
+
+    <!-- Popular this season -->
+    <section aria-labelledby="ps">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow mb-2">Fall 2026</p>
+          <h2 id="ps">Popular this season</h2>
+        </div>
+        <div class="aside">
+          <a class="see-all hidden sm:inline-block" href="#">Seasonal</a>
+          <button class="icon-btn hidden md:inline-grid" data-rail-prev="popular" aria-label="Scroll back"><i class="ph ph-caret-left"></i></button>
+          <button class="icon-btn hidden md:inline-grid" data-rail-next="popular" aria-label="Scroll forward"><i class="ph ph-caret-right"></i></button>
+        </div>
+      </div>
+      <ul class="rail rail-posters" id="popular" data-stagger></ul>
+    </section>
+  </div>
+
+  <footer class="border-t border-line">
+    <div class="wrap py-8 flex flex-wrap gap-x-8 gap-y-3 text-small text-ink-3">
+      <span class="wordmark !text-[18px] text-ink-2"><i aria-hidden="true"></i>eruki</span>
+      <span>Data from AniList. Eruki hosts no files.</span>
+      <a href="#" class="ml-auto hover:text-ink">Report a problem</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const { img, esc, trending, history, schedule } = ERUKI;
+  const { fmt, latest, historyFor } = MQ;
+  MQ.shell({ active: 'home' });
+  const cap = (s) => s[0] + s.slice(1).toLowerCase();
+
+  // ---------- Hero ----------
+  // The hero is for discovery. Titles already in Continue watching go last, so it doesn't repeat that row.
+  const picks = [205909, 189123, 206949, 195516, 21];
+  const watched = new Set(history.map((h) => h.anime.id));
+  const featured = [...picks.filter((id) => !watched.has(id)), ...picks.filter((id) => watched.has(id))].slice(0, 4).map((id) => trending.find((a) => a.id === id)).filter(Boolean);
+  document.getElementById('slides').innerHTML = featured.map((a, i) => {
+    const h = historyFor(a.id);
+    const ep = a.next.episode - 1;
+    const action = h ? `Continue Ep ${h.episode}` : 'Watch Ep 1';
+    return `
+    <article class="hero-slide${i === 0 ? ' is-active' : ''}" style="--tint-raw:${esc(a.coverColor)}" aria-roledescription="slide" aria-label="${i + 1} of ${featured.length}" ${i ? 'aria-hidden="true"' : ''}>
+      ${img(a.banner, '', a.coverColor, 'art-quiet')}
+      <div class="wrap relative z-10 h-full flex flex-col justify-end pb-16 md:pb-14 pt-20">
+        <div class="hero-copy max-w-[min(1080px,100%)]">
+          <p class="eyebrow mb-3">${h ? `Up next for you · Episode ${h.episode}` : `Episode ${ep} out ${fmt.ago(a.next.airingAt - 604800).toLowerCase()}`}</p>
+          <h2 class="hero-title"><a href="info.html">${esc(a.title)}</a></h2>
+          <p class="mt-3 text-ink-2 text-small md:text-body dot-sep num"><span class="text-ink font-semibold"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${a.meanScore}</span><span>${esc(a.studios[0])}</span><span>${a.genres.slice(0, 2).join(', ')}</span><span class="hidden sm:inline">${a.episodes ? a.episodes + ' episodes' : 'Ongoing'}</span></p>
+          <p class="mt-3 max-w-[58ch] text-ink-2 clamp-2">${esc(a.description)}</p>
+          <div class="mt-5 flex items-center gap-4">
+            <a class="btn btn-primary" href="watch.html" ${i ? 'tabindex="-1"' : ''}><i class="ph-fill ph-play"></i>${action}</a>
+            ${h ? `<span class="text-small text-ink-2 num">${fmt.left(h)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  const hero = document.getElementById('hero');
+  const pager = document.getElementById('pager');
+  pager.innerHTML = featured.map((a, i) => `<button class="seg${i === 0 ? ' is-active' : ''}" aria-label="${esc(a.title)}" aria-current="${i === 0}"><span></span></button>`).join('');
+  const slides = [...hero.querySelectorAll('.hero-slide')];
+  const segs = [...pager.children];
+  let cur = 0;
+  const go = (n) => {
+    cur = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.classList.toggle('is-active', i === cur);
+      s.toggleAttribute('aria-hidden', i !== cur);
+      s.querySelectorAll('a').forEach((a) => (i === cur ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+    });
+    segs.forEach((b, i) => {
+      b.classList.toggle('is-active', i === cur);
+      b.setAttribute('aria-current', i === cur);
+    });
+  };
+  // No auto-rotation: the pager, arrow keys or a swipe change the title.
+  segs.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  hero.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  let x0 = null;
+  hero.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  hero.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 48) go(cur + (dx < 0 ? 1 : -1));
+  });
+  if (featured.length < 2) pager.hidden = true;
+
+  // ---------- Continue watching ----------
+  const cw = document.getElementById('continue');
+  document.getElementById('cw-section').hidden = !history.length;
+  cw.innerHTML = history.map((h) => {
+    const a = h.anime, p = (h.position / h.duration).toFixed(3);
+    return `
+    <li class="relative" style="--tint-raw:${esc(a.coverColor)}">
+      <a class="card group block" href="watch.html" style="--tint-raw:${esc(a.coverColor)}">
+        <span class="art relative block overflow-hidden">
+          ${img(a.banner || a.cover, '', a.coverColor, 'art-quiet aspect-[16/8.2] w-full')}
+          <span class="absolute inset-0 bg-gradient-to-t from-canvas/80 via-transparent to-transparent"></span>
+          <span class="play-badge absolute left-4 bottom-4 size-11 rounded-full bg-ink text-canvas grid place-items-center"><i class="ph-fill ph-play text-lg"></i></span>
+          <span class="absolute inset-x-0 bottom-0 progress !rounded-none"><span style="--p:${p}"></span></span>
+        </span>
+        <span class="mt-3 flex items-start gap-3 pr-12">
+          <span class="min-w-0">
+            <span class="block font-semibold leading-snug clamp-1">${esc(a.title)}</span>
+            <span class="block text-small text-ink-2 mt-0.5 num">Ep ${h.episode} · ${fmt.left(h)}</span>
+          </span>
+        </span>
+      </a>
+      <button class="icon-btn absolute right-0 bottom-0 !w-11 !h-11 text-ink-3" aria-label="Remove ${esc(a.title)} from continue watching" data-remove><i class="ph ph-x"></i></button>
+    </li>`;
+  }).join('');
+  cw.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-remove]');
+    if (!b) return;
+    const li = b.closest('li');
+    li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 200, easing: 'ease-out' }).onfinish = () => {
+      li.remove();
+      if (!cw.children.length) document.getElementById('cw-section').hidden = true;
+    };
+  });
+
+  // ---------- Latest episodes ----------
+  document.getElementById('latest').innerHTML = latest().map(({ anime: a, episode, airedAt }) => `
+    <li>
+      <a class="card block" href="watch.html" style="--tint-raw:${esc(a.coverColor)}">
+        <span class="art relative block overflow-hidden">
+          ${img(a.banner || a.cover, '', a.coverColor, `aspect-video w-full ${a.banner ? 'art-quiet' : ''}`)}
+          <span class="absolute inset-0 bg-gradient-to-t from-canvas/70 via-transparent to-transparent"></span>
+          <span class="ep-badge absolute left-3 top-3 num">EP ${episode}</span>
+          <span class="play-badge absolute right-3 bottom-3 size-11 rounded-full bg-accent text-[var(--on-accent,#fff)] grid place-items-center"><i class="ph-fill ph-play text-lg"></i></span>
+        </span>
+        <span class="block mt-3 font-semibold leading-snug clamp-1">${esc(a.title)}</span>
+        <span class="block text-small text-ink-3 mt-0.5 num">Episode ${episode} · ${fmt.ago(airedAt)}</span>
+      </a>
+    </li>`).join('');
+
+  // ---------- Airing next ----------
+  document.getElementById('airing').innerHTML = schedule.slice(0, 8).map((s) => `
+    <li>
+      <a href="info.html" class="group flex h-full gap-4 items-center rounded-xl p-3 pr-4 bg-surface-2 hover:bg-surface-3 transition-colors" style="--tint-raw:${esc(s.anime.coverColor)}">
+        ${img(s.anime.cover, s.anime.title, s.anime.coverColor, 'art-quiet w-11 aspect-[2/3] rounded-md shrink-0')}
+        <span class="min-w-0">
+          <span class="block text-[13px] font-semibold num ${fmt.when(s.airingAt) === 'Today' ? 'text-accent-ink' : 'text-ink-3'}">${fmt.when(s.airingAt)}</span>
+          <span class="block font-display text-[22px] font-bold tracking-tight num leading-tight">${fmt.time(s.airingAt)}</span>
+          <span class="block text-small text-ink-2 clamp-1">${esc(s.anime.title)} <span class="text-ink-3 num">· Ep ${s.episode}</span></span>
+        </span>
+      </a>
+    </li>`).join('');
+
+  // ---------- Popular this season ----------
+  document.getElementById('popular').innerHTML = trending.filter((a) => a.season === 'FALL' && a.seasonYear === 2026).map((a) => {
+    const h = historyFor(a.id);
+    return `
+    <li>
+      <a class="card block" href="info.html" style="--tint-raw:${esc(a.coverColor)}">
+        <span class="art relative block overflow-hidden">
+          ${img(a.cover, a.title, a.coverColor, 'aspect-[2/3] w-full')}
+          ${h ? `<span class="absolute inset-x-0 bottom-0 progress !rounded-none"><span style="--p:${(h.position / h.duration).toFixed(3)}"></span></span>` : ''}
+        </span>
+        <span class="block mt-3 font-semibold leading-snug clamp-2">${esc(a.title)}</span>
+        <span class="block text-small text-ink-3 mt-1 dot-sep num"><span class="text-ink-2"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${a.meanScore}</span><span>${a.episodes ? a.episodes + ' eps' : 'Ongoing'}</span><span>${a.genres[0]}</span></span>
+      </a>
+    </li>`;
+  }).join('');
+
+  MQ.stagger();
+  MQ.railButtons();
+})();
+</script>
+</body>
+</html>

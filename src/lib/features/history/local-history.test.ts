@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { HistoryEntry } from '$lib/domain/progress';
-import { readLocalHistory, removeLocalHistory, upsertLocalHistory } from './local-history';
+import type { HistoryEntry } from '#lib/domain/progress.ts';
+import {
+	clearLocalHistory,
+	readLocalHistory,
+	removeLocalHistory,
+	upsertLocalHistory
+} from './local-history';
 
 const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
 	animeId: 1, episodeNumber: 1, progressSec: 100, durationSec: 1400, completed: false,
@@ -44,6 +49,43 @@ describe('local history', () => {
 	it('survives corrupt storage', () => {
 		localStorage.setItem('eruki:history:v1', '{nope');
 		expect(readLocalHistory()).toEqual([]);
+	});
+	it('clears', () => {
+		upsertLocalHistory(entry({ animeId: 5 }));
+		clearLocalHistory();
+		expect(readLocalHistory()).toEqual([]);
+	});
+	it('drops invalid entries and keeps the valid ones', () => {
+		localStorage.setItem(
+			'eruki:history:v1',
+			JSON.stringify([entry({ animeId: 1 }), { animeId: 2 }, entry({ animeId: 3, progressSec: null as never }), 'x', entry({ animeId: 4 })])
+		);
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([1, 4]);
+	});
+	it('treats a non-array payload as empty', () => {
+		localStorage.setItem('eruki:history:v1', '{"animeId":1}');
+		expect(readLocalHistory()).toEqual([]);
+	});
+	it('never throws when storage is blocked', () => {
+		const blocked = {
+			getItem() { throw new DOMException('blocked', 'SecurityError'); },
+			setItem() { throw new DOMException('blocked', 'SecurityError'); },
+			removeItem() { throw new DOMException('blocked', 'SecurityError'); }
+		};
+		(globalThis as Record<string, unknown>).localStorage = blocked;
+		expect(readLocalHistory()).toEqual([]);
+		expect(() => upsertLocalHistory(entry({}))).not.toThrow();
+		expect(() => removeLocalHistory(1)).not.toThrow();
+		expect(() => clearLocalHistory()).not.toThrow();
+	});
+	it('never throws when the storage getter itself throws', () => {
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			get() { throw new DOMException('blocked', 'SecurityError'); }
+		});
+		expect(readLocalHistory()).toEqual([]);
+		expect(() => upsertLocalHistory(entry({}))).not.toThrow();
+		delete (globalThis as Record<string, unknown>).localStorage;
 	});
 	it('is SSR-safe', () => {
 		delete (globalThis as Record<string, unknown>).localStorage;

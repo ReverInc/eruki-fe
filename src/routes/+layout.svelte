@@ -1,63 +1,61 @@
 <script lang="ts">
 	import '../app.css';
-	import { onMount } from 'svelte';
-	import { navigating } from '$app/state';
-	import favicon from '$lib/assets/eruki.svg';
-	import AuthModal from '$lib/features/auth/AuthModal.svelte';
-	import { checkSession } from '$lib/features/auth/session.svelte';
-	import SettingsModal from '$lib/features/settings/SettingsModal.svelte';
-	import SearchSheet from '$lib/features/search/SearchSheet.svelte';
-	import Drawer from '$lib/ui/Drawer.svelte';
-	import Footer from '$lib/ui/Footer.svelte';
-	import Toasts from '$lib/ui/Toasts.svelte';
-	import TopBar from '$lib/ui/TopBar.svelte';
+	import { navigating, page } from '$app/state';
+	import favicon from '#lib/assets/eruki.svg';
+	import Toasts from '#lib/ui/Toasts.svelte';
+	import SiteFooter from '#lib/ui/shell/SiteFooter.svelte';
+	import SiteHeader from '#lib/ui/shell/SiteHeader.svelte';
+	import TabBar from '#lib/ui/shell/TabBar.svelte';
 
 	let { children } = $props();
 
-	let drawerOpen = $state(false);
-
-	onMount(() => {
-		void checkSession();
-	});
-
-	function openDrawer(): void {
-		drawerOpen = true;
-	}
-
-	function closeDrawer(): void {
-		drawerOpen = false;
-	}
+	// The watch page uses the wider container so the player can grow on large screens.
+	const wide = $derived(page.route.id?.startsWith('/watch') ?? false);
+	// Pages whose art runs under the transparent header skip the header's padding.
+	const bleed = $derived(page.route.id === '/' || page.route.id === '/info/[id]/[[slug]]');
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta name="theme-color" content="#11111b" />
 </svelte:head>
+
+<a class="skip" href="#main">Skip to content</a>
 
 {#if navigating.to}
 	<!-- SvelteKit keeps the old page painted until the next load resolves, so
 	     without this a click on a slow route looks like a no-op. -->
-	<div
-		class="nav-progress fixed inset-x-0 top-0 z-[100] h-0.5 bg-[var(--color-accent)]"
-		role="progressbar"
-		aria-label="Loading page"
-	></div>
+	<div class="nav-progress fixed inset-x-0 top-0 z-100 h-0.5 bg-accent" aria-hidden="true"></div>
 {/if}
 
-<div class="flex min-h-dvh flex-col">
-	<TopBar onmenu={openDrawer} />
-	<Drawer open={drawerOpen} onclose={closeDrawer} />
-	<main class="flex-1">
+<SiteHeader {wide} />
+<div class="flex min-h-dvh flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
+	<main id="main" class={['flex-1', !bleed && 'pt-16']}>
 		{@render children()}
 	</main>
-	<Footer />
+	<SiteFooter />
 </div>
-
+<TabBar />
 <Toasts />
-<AuthModal />
-<SettingsModal />
-<SearchSheet />
 
 <style>
+	.skip {
+		position: fixed;
+		top: 12px;
+		left: 16px;
+		z-index: 100;
+		padding: 10px 16px;
+		border-radius: var(--radius-md);
+		background: var(--color-ink);
+		color: var(--color-canvas);
+		font-weight: 600;
+		transform: translateY(-160%);
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+	.skip:focus {
+		transform: none;
+	}
+
 	.nav-progress {
 		transform-origin: left;
 		animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;

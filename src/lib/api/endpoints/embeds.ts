@@ -53,7 +53,7 @@ export interface ReportBody {
 	reason?: string;
 }
 
-/** Auth is optional - a signed-in reporter is recorded, anonymous is accepted. 20/hour. */
+/** Sent anonymously; the API accepts that. 20/hour. */
 export function reportEmbed(ctx: Ctx, body: ReportBody) {
 	return apiSend(ctx, '/api/report', ReportReceivedSchema, { method: 'POST', body });
 }

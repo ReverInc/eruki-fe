@@ -1,22 +1,48 @@
 <script lang="ts">
+	import { XIcon } from 'phosphor-svelte';
 	import { dismissToast, toasts } from './toasts.svelte';
 
-	const edgeColor: Record<string, string> = {
-		info: 'var(--color-accent)',
-		error: 'var(--color-status-dropped)',
-		success: 'var(--color-status-airing)'
+	const edge: Record<string, string> = {
+		info: 'before:bg-accent',
+		error: 'before:bg-danger',
+		success: 'before:bg-live'
 	};
 </script>
 
-<div class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+<!-- Above the tab bar on phones; announced politely so errors are not silent for screen readers. -->
+<div
+	class="pointer-events-none fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-70 flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:bottom-6"
+	role="status"
+	aria-live="polite"
+>
 	{#each toasts as toast (toast.id)}
-		<button
-			type="button"
-			class="pointer-events-auto max-w-sm rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] px-4 py-3 text-left text-sm text-[var(--color-text-primary)] shadow-[var(--shadow-card)]"
-			style="border: var(--border-hairline); border-left: 3px solid {edgeColor[toast.type]};"
-			onclick={() => dismissToast(toast.id)}
+		<div
+			class={[
+				'toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-md bg-surface-2 py-3 pr-2 pl-4 text-small shadow-float before:absolute before:inset-y-0 before:left-0 before:w-[3px]',
+				edge[toast.type]
+			]}
 		>
-			{toast.message}
-		</button>
+			<p class="flex-1 py-1">{toast.message}</p>
+			<button
+				type="button"
+				class="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-ink/9 hover:text-ink"
+				aria-label="Dismiss"
+				onclick={() => dismissToast(toast.id)}
+			>
+				<XIcon aria-hidden="true" />
+			</button>
+		</div>
 	{/each}
 </div>
+
+<style>
+	.toast {
+		animation: toast-in var(--duration-base) var(--ease-out);
+	}
+	@keyframes toast-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+</style>

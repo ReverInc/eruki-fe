@@ -1,148 +1,177 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
-	import PosterCard from '$lib/ui/PosterCard.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import Pager from '$lib/ui/Pager.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import FilterBar from '$lib/features/browse/FilterBar.svelte';
+	import { onMount, untrack } from 'svelte';
+	import { goto, refreshAll } from '$app/navigation';
+	import { ArrowClockwiseIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
+	import { Segmented } from '#lib/components/ui/segmented/index.ts';
+	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import PageLinks from '#lib/ui/PageLinks.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import { clearRecent, loadRecent, rememberQuery, search } from '#lib/features/search/search.svelte.ts';
+	import type { SearchSort } from './+page.server.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	interface SearchState {
-		q: string;
-		sort: string;
-		season?: string;
-		year?: number;
-		page: number;
-	}
-
-	// svelte-ignore state_referenced_locally -- data.q is a one-time seed, synced below on navigation
-	let queryInput = $state(data.q);
-
+	// svelte-ignore state_referenced_locally -- seeded once, then kept in step with the address below
+	let query = $state(data.q);
 	$effect(() => {
-		queryInput = data.q;
+		query = data.q;
 	});
 
-	function buildHref(overrides: Partial<SearchState>): string {
-		const state: SearchState = {
-			q: data.q,
-			sort: data.sort,
-			season: data.season,
-			year: data.year,
-			page: data.page,
-			...overrides
-		};
+	let input = $state<HTMLInputElement>();
+	let mounted = $state(false);
+	onMount(() => {
+		loadRecent();
+		mounted = true;
+		if (!data.q) input?.focus();
+	});
+	// rememberQuery reads and writes the recent list; untracked, or the effect would re-run on its own write.
+	$effect(() => {
+		const q = data.q;
+		if (q && data.items.length > 0) untrack(() => rememberQuery(q));
+	});
+
+	const SORTS: { value: SearchSort; label: string }[] = [
+		{ value: 'POPULARITY_DESC', label: 'Popular' },
+		{ value: 'SCORE_DESC', label: 'Top rated' },
+		{ value: 'START_DATE_DESC', label: 'Newest' }
+	];
+
+	function href(over: { q?: string; sort?: SearchSort; page?: number }): string {
+		const q = over.q ?? data.q;
+		const sort = over.sort ?? data.sort;
+		const page = over.page ?? 1;
 		const params = new URLSearchParams();
-		if (state.q) params.set('q', state.q);
-		if (state.sort) params.set('sort', state.sort);
-		if (state.season) params.set('season', state.season);
-		if (state.year !== undefined) params.set('year', String(state.year));
-		params.set('page', String(state.page));
-		return `/search?${params.toString()}`;
+		if (q) params.set('q', q);
+		if (q && sort !== 'POPULARITY_DESC') params.set('sort', sort);
+		if (!q && data.season && data.year) {
+			params.set('season', data.season);
+			params.set('year', String(data.year));
+		}
+		if (page > 1) params.set('page', String(page));
+		const qs = params.toString();
+		return qs ? `/search?${qs}` : '/search';
 	}
 
-	function submitQuery(): void {
-		goto(buildHref({ q: queryInput.trim(), page: 1 }));
+	function submit(e: SubmitEvent): void {
+		e.preventDefault();
+		goto(href({ q: query.trim() }));
 	}
 
-	function clearQuery(): void {
-		queryInput = '';
-		goto(buildHref({ q: '', page: 1 }));
+	function clear(): void {
+		query = '';
+		input?.focus();
+		if (data.q) goto(href({ q: '' }), { replaceState: true });
 	}
 
-	function handleInputKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Enter') submitQuery();
+	let retrying = $state(false);
+	async function retry(): Promise<void> {
+		retrying = true;
+		try {
+			await refreshAll();
+		} finally {
+			retrying = false;
+		}
 	}
-
-	function handleFilterChange(partial: {
-		sort?: string;
-		season?: string;
-		year?: number;
-	}): void {
-		goto(buildHref({ ...partial, page: 1 }));
-	}
-
-	function goToPage(page: number): void {
-		goto(buildHref({ page }));
-	}
-
-	/**
-	 * Tracks are sized rather than counted so three results do not stretch into
-	 * six columns' worth of card, and the container is capped to the number of
-	 * results there actually are.
-	 */
-	const TRACK = 150;
-	const GAP = 12;
-	const gridStyle = $derived(
-		`grid-template-columns: repeat(auto-fill, minmax(${TRACK}px, 1fr));` +
-			(data.items.length > 0 && data.items.length < 8
-				? ` max-width: ${data.items.length * (TRACK + GAP)}px;`
-				: '')
-	);
 </script>
 
 <Seo
-	title={data.mode === 'search' ? `${data.q}` : 'Search'}
+	title={data.mode === 'search' ? data.q : 'Search'}
 	description={data.mode === 'search'
 		? `TV anime matching “${data.q}” on Eruki.`
-		: 'Search the TV anime catalogue by title, or browse a season.'}
+		: 'Search the TV anime catalogue by title.'}
 />
 
-<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
-	<div class="flex flex-col gap-4">
-		<div
-			class="flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] px-4 transition-colors duration-[var(--transition-fast)] focus-within:bg-[var(--color-bg-highest)] focus-within:ring-1 focus-within:ring-[rgba(245,247,250,0.45)] md:hidden"
-		>
-			<MagnifyingGlassIcon size={18} class="shrink-0 text-[var(--color-text-muted)]" />
-			<input
-				bind:value={queryInput}
-				type="text"
-				placeholder="Search anime"
-				class="min-w-0 flex-1 bg-transparent text-base text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]"
-				onkeydown={handleInputKeydown}
+<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
+	<header class="grid gap-5">
+		<div>
+			<p class="eyebrow mb-1">Search</p>
+			<h1 class="font-display text-display font-bold break-words">
+				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a show{/if}
+			</h1>
+		</div>
+
+		<form role="search" class="flex max-w-[720px] gap-2" onsubmit={submit} action="/search">
+			<label
+				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-2 px-5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+			>
+				<MagnifyingGlassIcon aria-hidden="true" class="size-5 shrink-0 text-ink-3" />
+				<span class="sr-only">Search anime</span>
+				<input
+					bind:this={input}
+					bind:value={query}
+					name="q"
+					type="search"
+					autocomplete="off"
+					enterkeyhint="search"
+					placeholder="Search by title"
+					class="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
+				/>
+				{#if query}
+					<button type="button" class="-mr-2 grid size-9 place-items-center rounded-full text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Clear search" onclick={clear}
+						><XIcon aria-hidden="true" /></button
+					>
+				{/if}
+			</label>
+		</form>
+
+		{#if data.mode === 'search'}
+			<Segmented
+				value={data.sort}
+				options={SORTS}
+				label="Sort results"
+				class="w-fit"
+				onchange={(sort) => goto(href({ sort }), { reset: false })}
 			/>
-			{#if queryInput}
-				<button
-					type="button"
-					aria-label="Clear search"
-					class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-highest)]"
-					onclick={clearQuery}
-				>
-					<XIcon size={14} />
-				</button>
-			{/if}
-		</div>
-
-		<FilterBar
-			sort={data.sort}
-			season={data.season}
-			year={data.year}
-			mode={data.mode}
-			onchange={handleFilterChange}
-		/>
-	</div>
-
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h1 class="min-w-0 truncate text-sm font-semibold text-[var(--color-text-secondary)]">
-			{data.mode === 'search' ? `Results for "${data.q}"` : 'Browse'}
-		</h1>
-		<Pager page={data.page} hasNext={data.hasNextPage} onchange={goToPage} />
-	</div>
-
-	{#if data.items.length === 0}
-		<EmptyState message="No results. Try adjusting your filters." />
-	{:else}
-		<div class="grid gap-3" style={gridStyle}>
-			{#each data.items as anime (anime.id)}
-				<PosterCard {anime} />
-			{/each}
-		</div>
-		{#if data.items.length >= 12}
-			<div class="flex justify-center pt-2">
-				<Pager page={data.page} hasNext={data.hasNextPage} onchange={goToPage} />
+		{:else if mounted && search.recent.length > 0}
+			<div class="flex flex-wrap items-center gap-2">
+				<h2 class="mr-1 text-label font-semibold text-ink-3">Recent</h2>
+				<ul class="contents">
+					{#each search.recent as term (term)}
+						<li><a class="chip hover:text-ink" href={href({ q: term })}>{term}</a></li>
+					{/each}
+				</ul>
+				<button type="button" class="see-all ml-1" onclick={clearRecent}>Clear</button>
 			</div>
 		{/if}
+	</header>
+
+	{#if data.failed}
+		<Notice title="Search isn't responding" body="The anime list didn't answer. This is usually brief." alert>
+			{#snippet action()}
+				<button
+					type="button"
+					class="see-all inline-flex items-center gap-2 bg-surface-2"
+					disabled={retrying}
+					onclick={retry}
+					><ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />{retrying
+						? 'Checking'
+						: 'Try again'}</button
+				>
+			{/snippet}
+		</Notice>
+	{:else if data.items.length === 0}
+		<Notice
+			title={data.mode === 'search' ? `No shows match “${data.q}”` : 'Nothing to show yet'}
+			body={data.page > 1
+				? 'That was the last page.'
+				: 'Try the English or Japanese title, or fewer words. Only TV series are listed.'}
+		/>
+	{:else}
+		<section aria-labelledby="results-title" class="grid gap-5">
+			<div class="flex items-end gap-4">
+				<h2 id="results-title" class="font-display text-heading font-bold">
+					{data.mode === 'search' ? 'Results' : 'Popular right now'}
+				</h2>
+				{#if data.mode === 'browse'}<a class="see-all -mb-2 ml-auto" href="/seasonal">Browse by season</a>{/if}
+			</div>
+			<ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+				{#each data.items as anime, i (anime.id)}
+					<li><PosterCard {anime} eager={i < 6} /></li>
+				{/each}
+			</ul>
+		</section>
+		<PageLinks page={data.page} hasNext={data.hasNextPage} href={(page) => href({ page })} />
 	{/if}
 </div>

@@ -1,360 +1,310 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
-	import { ArrowSquareOutIcon, PlayIcon } from 'phosphor-svelte';
-	import { slugify } from '$lib/domain/slug';
-	import { isVideoFormat, statusLabel } from '$lib/domain/status';
-	import { metaDescription } from '$lib/domain/text';
-	import Chip from '$lib/ui/Chip.svelte';
-	import StatusDot from '$lib/ui/StatusDot.svelte';
-	import FavoriteButton from '$lib/features/auth/FavoriteButton.svelte';
-	import NextEpCountdown from '$lib/features/watch/NextEpCountdown.svelte';
-	import EpisodesNotice from '$lib/features/watch/EpisodesNotice.svelte';
-	import EpisodeList from '$lib/features/info/EpisodeList.svelte';
-	import CharacterGrid from '$lib/features/info/CharacterGrid.svelte';
-	import FactsCard from '$lib/features/info/FactsCard.svelte';
-	import TitleGrid, { type GridItem } from '$lib/features/info/TitleGrid.svelte';
-	import TrailerEmbed from '$lib/features/info/TrailerEmbed.svelte';
-	import Seo from '$lib/ui/Seo.svelte';
-	import Skeleton from '$lib/ui/Skeleton.svelte';
-	import { readLocalHistory } from '$lib/features/history/local-history';
-	import { trackEpisodes } from '$lib/features/watch/episodes-state.svelte';
+	import type { Attachment } from 'svelte/attachments';
+	import { refreshAll } from '$app/navigation';
+	import { ArrowSquareOutIcon, CaretDownIcon, PlayIcon, StarIcon } from 'phosphor-svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Art from '#lib/ui/Art.svelte';
+	import Rail from '#lib/ui/Rail.svelte';
+	import Seo from '#lib/ui/Seo.svelte';
+	import Poster from '#lib/ui/cards/Poster.svelte';
+	import EpisodesSection from '#lib/features/info/EpisodesSection.svelte';
+	import RelatedList from '#lib/features/info/RelatedList.svelte';
+	import CastList from '#lib/features/info/CastList.svelte';
+	import TrailerEmbed from '#lib/features/info/TrailerEmbed.svelte';
+	import SaveButton from '#lib/features/library/SaveButton.svelte';
+	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
+	import { airedOnly } from '#lib/domain/episodes.ts';
+	import { formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
+	import { metaDescription } from '#lib/domain/text.ts';
+	import { mainTitle } from '#lib/domain/title.ts';
+	import { timeLeft, type HistoryEntry } from '#lib/domain/progress.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const anime = $derived(data.detail);
+	const name = $derived(mainTitle(anime.title));
 	const slug = $derived(slugify(anime.title.romaji));
-
-	/**
-	 * The contract already delivers plain text with `<br>` collapsed to `\n`
-	 * (api.md line 113), so this must NOT be run through `stripHtml` - its
-	 * whitespace collapse is what flattened every synopsis into one block.
-	 * The newlines are preserved with `white-space: pre-line` instead.
-	 */
-	const description = $derived(anime.description?.trim() ?? '');
-
-	const heading = $derived(anime.title.english ?? anime.title.romaji);
-	// Only the titles that actually differ from the heading; AniList frequently
-	// repeats one string across all three fields.
-	const altTitles = $derived(
-		[anime.title.romaji, anime.title.native]
-			.filter((t): t is string => !!t && t !== heading)
-			.filter((t, i, all) => all.indexOf(t) === i)
+	const other = $derived(
+		[anime.title.romaji, anime.title.native].find((t) => t && t.toLowerCase() !== name.toLowerCase()) ?? null
 	);
-
-	const seasonLabel = $derived(
-		anime.season ? anime.season.charAt(0) + anime.season.slice(1).toLowerCase() : null
+	const tint = $derived(anime.coverColor);
+	const cover = $derived(anime.covers?.extraLarge ?? anime.coverImage);
+	// The contract keeps the synopsis as plain text with paragraph breaks.
+	const paragraphs = $derived(
+		(anime.description ?? '')
+			.trim()
+			.split(/\n\s*\n/)
+			.map((p) => p.trim())
+			.filter(Boolean)
 	);
-	const seasonChip = $derived([seasonLabel, anime.seasonYear].filter(Boolean).join(' '));
-
-	// A relation can be a manga, whose id belongs to a different id space.
+	const season = $derived(
+		anime.season ? `${anime.season[0]}${anime.season.slice(1).toLowerCase()} ${anime.seasonYear ?? ''}`.trim() : null
+	);
 	const relations = $derived(anime.relations.filter((r) => isVideoFormat(r.format)));
-	const relatedItems = $derived<GridItem[]>(
-		relations.map((r) => ({ id: r.id, title: r.title, coverImage: r.coverImage, tag: r.relationType }))
-	);
-	const recItems = $derived<GridItem[]>(
-		anime.recommendations
-			.filter((r) => r.id !== anime.id)
-			.map((r) => ({ id: r.id, title: r.title, coverImage: r.coverImage, score: r.meanScore }))
-	);
-
-	const episodesState = trackEpisodes(() => data.episodes);
-	const episodes = $derived(episodesState.current.items);
-	const episodesBroken = $derived(episodesState.current.failed || episodesState.current.provisional);
-	const airedCount = $derived(episodes.length > 0 ? episodes.length : null);
-
-	// The contract carries the trailer as `{ id, site }`, and only YouTube is
-	// ever embeddable here.
+	const recs = $derived(anime.recommendations.filter((r) => r.id !== anime.id));
 	const trailerId = $derived(
 		anime.trailer && anime.trailer.site.toLowerCase() === 'youtube' ? anime.trailer.id : null
 	);
 
-	type Tab = 'overview' | 'episodes' | 'characters';
-	let tab = $state<Tab>('overview');
-	const tabs = $derived(
-		[
-			{ id: 'overview' as const, label: 'Overview' },
-			{ id: 'episodes' as const, label: 'Episodes' },
-			...(anime.characters.length > 0 ? [{ id: 'characters' as const, label: 'Characters' }] : [])
-		]
-	);
+	const hasAside = $derived(!!trailerId || relations.length > 0);
 
-	let descriptionExpanded = $state(false);
+	const eps = trackEpisodes(() => data.episodes);
+	const aired = $derived(airedOnly(eps.current.items, anime.nextAiringEpisode));
+	const lastAired = $derived(aired.at(-1)?.number ?? null);
+
+	let entry = $state<HistoryEntry | null>(null);
+	let mounted = $state(false);
+	onMount(() => {
+		entry = readLocalHistory().find((e) => e.animeId === anime.id) ?? null;
+		mounted = true;
+	});
+
+	const watchHref = (n: number) => `/watch/${anime.id}/${slug}?ep=${n}`;
+
+	/** One primary action, named for what it does. None before anything airs. */
+	const action = $derived.by(() => {
+		const nothingYet = !eps.pending && lastAired === null && anime.status === 'NOT_YET_RELEASED';
+		if (!entry) return nothingYet ? null : { label: 'Watch Ep 1', ep: 1 };
+		if (!entry.completed) return { label: `Continue Ep ${entry.episodeNumber}`, ep: entry.episodeNumber };
+		const resume = entry.episodeNumber + 1;
+		// Caught up: nothing newer has aired, so offer the last one again.
+		if (!eps.pending && lastAired !== null && resume > lastAired) {
+			return anime.status === 'FINISHED'
+				? { label: 'Watch again', ep: 1 }
+				: { label: `Rewatch Ep ${lastAired}`, ep: lastAired };
+		}
+		return { label: `Watch Ep ${resume}`, ep: resume };
+	});
+	const resumeNote = $derived(entry && !entry.completed ? timeLeft(entry) : null);
+
+	let synopsisOpen = $state(false);
+	let synopsisCut = $state(false);
+	const measure: Attachment<HTMLElement> = (el) => {
+		const check = () => {
+			if (!synopsisOpen) synopsisCut = el.scrollHeight > el.clientHeight + 2;
+		};
+		check();
+		const ro = new ResizeObserver(check);
+		ro.observe(el);
+		return () => ro.disconnect();
+	};
 
 	let retrying = $state(false);
-	async function retryEpisodes(): Promise<void> {
+	async function retry(): Promise<void> {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}
 	}
 
-	/**
-	 * Resume state is read from this browser only. The server's history has no
-	 * title and is not needed here - the episode number is all the CTA wants.
-	 */
-	let watchedUpTo = $state<number | null>(null);
-	let resumeEpisode = $state<number | null>(null);
-	onMount(() => {
-		const entry = readLocalHistory().find((e) => e.animeId === anime.id);
-		if (!entry) return;
-		watchedUpTo = entry.completed ? entry.episodeNumber : entry.episodeNumber - 1;
-		resumeEpisode = entry.completed ? entry.episodeNumber + 1 : entry.episodeNumber;
-	});
-
-	const lastEpisode = $derived(episodes.length > 0 ? episodes[episodes.length - 1].number : null);
-	const ctaEpisode = $derived.by(() => {
-		if (resumeEpisode === null) return 1;
-		if (lastEpisode !== null && resumeEpisode > lastEpisode) return lastEpisode;
-		return resumeEpisode;
-	});
-	const ctaLabel = $derived.by(() => {
-		if (resumeEpisode === null) return 'Watch E1';
-		if (lastEpisode !== null && resumeEpisode > lastEpisode) return 'Rewatch';
-		return `Continue E${ctaEpisode}`;
-	});
-
-	const outLink =
-		'flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-xs text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]';
-	const sectionLabel =
-		'text-sm font-semibold text-[var(--color-text-secondary)]';
+	const outLink = 'inline-flex items-center gap-1 font-medium text-ink hover:text-accent-ink';
 </script>
 
 <Seo
-	title={heading}
-	description={metaDescription(description) ||
-		`${heading}, a TV anime on Eruki.`}
+	title={name}
+	description={metaDescription(anime.description) ||
+		`${name}, a ${humanizeFormat(anime.format) || 'TV'} anime on Eruki.`}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
 />
 
-<div class="flex w-full flex-col pb-10">
-	<!-- Banner: full-bleed. Clipping it to the content width left a visible
-	     edge above 1400px that read as a rendering bug. -->
-	<div class="relative h-[140px] w-full overflow-hidden md:h-[220px]">
-		{#if anime.bannerImage}
-			<img
-				src={anime.bannerImage}
-				alt=""
-				aria-hidden="true"
-				loading="eager"
-				referrerpolicy="no-referrer"
-				class="absolute inset-0 h-full w-full object-cover"
-				style="object-position: center 25%;"
-			/>
-			<div class="absolute inset-0" style="background: rgba(10,13,17,0.45);"></div>
-		{:else}
-			<!-- A 2:3 cover stretched into a 6:1 band is a smear of one character's
-			     midsection, so the fallback is a flat tint from the cover's own
-			     accent instead of the cover itself. -->
-			<div
-				class="absolute inset-0 bg-[var(--color-bg-surface)]"
-				style={anime.coverColor ? `background-color: ${anime.coverColor}1F;` : ''}
-			></div>
-		{/if}
-		<div
-			class="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[var(--color-bg-base)] to-transparent"
-		></div>
+<div class="relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
+	<div class="ambience"></div>
+	<div class="absolute inset-x-0 top-0 -z-10 h-[260px] overflow-hidden md:h-[340px] xl:h-[380px]">
+		<Art src={anime.bannerImage} title={name} {tint} quiet eager class="absolute inset-0 opacity-90" />
+		<div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 to-canvas/10"></div>
+		<div class="absolute inset-0 bg-gradient-to-r from-canvas/70 via-transparent to-transparent"></div>
 	</div>
 
-	<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-8 px-4 lg:px-8">
-		<!-- Identity -->
-		<!-- The poster stays beside the title at every width. Stacking it on mobile
-		     spent the whole first screen on artwork and pushed the one thing this
-		     page exists to offer - the watch button - below the fold. -->
-		<section class="-mt-[64px] flex items-end gap-3 sm:-mt-[72px] sm:gap-4">
-			<div
-				class="h-[148px] w-[104px] shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-card)] sm:h-[220px] sm:w-[156px] md:h-[256px] md:w-[180px]"
-				style="border: var(--border-hairline);"
-			>
-				{#if anime.coverImage}
-					<img
-						src={anime.coverImage}
-						alt=""
-						aria-hidden="true"
-						loading="eager"
-						referrerpolicy="no-referrer"
-						class="h-full w-full object-cover"
-					/>
+	<header
+		class="wrap grid grid-cols-[104px_minmax(0,1fr)] gap-x-5 gap-y-6 pt-[132px] md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-10 md:pt-[150px] xl:grid-cols-[264px_minmax(0,1fr)] xl:gap-x-14 xl:pt-[128px]"
+	>
+		<div class="self-start md:row-span-2">
+			<Art src={cover} title={name} {tint} eager class="aspect-[2/3] w-full rounded-lg shadow-float" />
+		</div>
+		<div class="self-end md:self-auto md:pt-10 xl:pt-16">
+			<p class="eyebrow dot-sep mb-3">
+				{#if season}<span>{season}</span>{/if}
+				<span>{statusLabel(anime.status)}</span>
+			</p>
+			<h1 class="font-display text-display font-bold text-balance">{name}</h1>
+			{#if other}<p
+					class="mt-3 text-small text-ink-2 md:text-body"
+					lang={other === anime.title.native ? 'ja' : undefined}
+				>
+					{other}
+				</p>{/if}
+		</div>
+
+		<div class="col-span-2 grid gap-6 md:col-span-1 md:col-start-2">
+			<dl class="flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
+				{#if anime.meanScore}
+					<div>
+						<dt class="sr-only">Score</dt>
+						<dd class="num flex items-baseline gap-1.5">
+							<StarIcon weight="fill" class="self-center text-accent-ink" aria-hidden="true" />
+							<span class="font-display text-[28px] leading-none font-bold">{anime.meanScore}</span>
+							<span class="text-ink-3">/100</span>
+						</dd>
+					</div>
+				{/if}
+				{#if anime.studios[0]}
+					<div>
+						<dt class="text-label font-medium text-ink-3">Studio</dt>
+						<dd class="font-semibold">{anime.studios[0]}</dd>
+					</div>
+				{/if}
+				<div>
+					<dt class="text-label font-medium text-ink-3">Episodes</dt>
+					<dd class="num font-semibold">
+						{#if lastAired !== null && anime.status === 'RELEASING'}{lastAired}{anime.episodes ? ` of ${anime.episodes}` : ''} aired{:else if anime.episodes}{anime.episodes}{:else}Not announced{/if}{#if anime.duration}&nbsp;· {anime.duration} min{/if}
+					</dd>
+				</div>
+			</dl>
+
+			{#if anime.genres.length}
+				<ul class="flex flex-wrap gap-2" aria-label="Genres">
+					{#each anime.genres as g (g)}<li class="chip">{g}</li>{/each}
+				</ul>
+			{/if}
+
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+				{#if action}
+					<a class={buttonVariants()} href={watchHref(action.ep)}
+						><PlayIcon weight="fill" aria-hidden="true" />{action.label}</a
+					>
+				{/if}
+				<SaveButton
+					title={{
+						animeId: anime.id,
+						romaji: anime.title.romaji,
+						name,
+						coverImage: anime.coverImage,
+						coverColor: anime.coverColor
+					}}
+				/>
+				{#if resumeNote && entry}
+					<span class="num text-small text-ink-2">{resumeNote} in episode {entry.episodeNumber}</span>
+				{:else if !action && anime.nextAiringEpisode && mounted}
+					<span class="num text-small text-ink-2"
+						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTime(anime.nextAiringEpisode.airingAt)}
+						{zoneLabel()}</span
+					>
 				{/if}
 			</div>
 
-			<div class="flex min-w-0 flex-1 flex-col gap-3">
-				<div class="flex flex-col gap-1">
-					<h1
-						class="line-clamp-3 text-xl font-bold leading-tight text-[var(--color-text-primary)] sm:text-2xl md:text-[28px]"
+			{#if paragraphs.length}
+				<div class="max-w-[68ch]">
+					<div
+						id="synopsis"
+						class={['space-y-3 leading-relaxed text-ink-2', !synopsisOpen && 'clamp-4']}
+						{@attach measure}
 					>
-						{heading}
-					</h1>
-					{#if altTitles.length > 0}
-						<p
-							class="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm text-[var(--color-text-muted)]"
-							title={altTitles.join(' / ')}
+						{#each paragraphs as p, i (i)}<p>{p}</p>{/each}
+					</div>
+					{#if synopsisCut || synopsisOpen}
+						<button
+							type="button"
+							class="mt-1 min-h-11 text-small font-semibold text-ink hover:text-accent-ink"
+							aria-expanded={synopsisOpen}
+							aria-controls="synopsis"
+							onclick={() => (synopsisOpen = !synopsisOpen)}>{synopsisOpen ? 'Show less' : 'Read more'}</button
 						>
-							{#each altTitles as alt, i (alt)}
-								<span class="line-clamp-1 {i > 0 ? 'opacity-70' : ''}">{alt}</span>
-							{/each}
-						</p>
 					{/if}
 				</div>
+			{/if}
 
-				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
-						<StatusDot status={anime.status} />
-						{statusLabel(anime.status)}
-					</span>
-					{#if anime.episodes !== null}
-						<Chip>{anime.episodes} ep</Chip>
-					{/if}
-					{#if seasonChip}
-						<Chip>{seasonChip}</Chip>
-					{/if}
-				</div>
-
-				<div class="flex flex-wrap items-center gap-2">
-					<a
-						href="/watch/{anime.id}/{slug}?ep={ctaEpisode}"
-						class="flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
-					>
-						<PlayIcon size={16} weight="fill" />
-						{ctaLabel}
-					</a>
-					<FavoriteButton animeId={anime.id} />
-					<span class="flex items-center gap-1">
-						<a href="https://anilist.co/anime/{anime.id}" target="_blank" rel="noopener" class={outLink}>
-							AniList
-							<ArrowSquareOutIcon size={12} />
-						</a>
-						{#if anime.malId}
-							<a
+			<details class="disclosure max-w-[68ch]">
+				<summary>More details<CaretDownIcon class="caret" aria-hidden="true" /></summary>
+				<dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-2.5 text-small">
+					{#if anime.title.native}<dt class="text-ink-3">Japanese</dt>
+						<dd lang="ja">{anime.title.native}</dd>{/if}
+					{#if anime.title.romaji !== name && anime.title.romaji !== other}<dt class="text-ink-3">Romaji</dt>
+						<dd>{anime.title.romaji}</dd>{/if}
+					{#if humanizeFormat(anime.format)}<dt class="text-ink-3">Format</dt>
+						<dd>{humanizeFormat(anime.format)}</dd>{/if}
+					{#if season}<dt class="text-ink-3">Season</dt>
+						<dd>{season} · {statusLabel(anime.status)}</dd>{/if}
+					{#if anime.duration}<dt class="text-ink-3">Episode length</dt>
+						<dd class="num">{anime.duration} min</dd>{/if}
+					{#if anime.studios.length > 1}<dt class="text-ink-3">Studios</dt>
+						<dd>{anime.studios.join(', ')}</dd>{/if}
+					{#if anime.tags.length}<dt class="text-ink-3">Tags</dt>
+						<dd>{anime.tags.slice(0, 12).join(', ')}</dd>{/if}
+					<dt class="text-ink-3">Elsewhere</dt>
+					<dd class="flex flex-wrap gap-x-4">
+						<a class={outLink} href="https://anilist.co/anime/{anime.id}" target="_blank" rel="noopener"
+							>AniList<ArrowSquareOutIcon aria-hidden="true" /><span class="sr-only"> (opens in a new tab)</span></a
+						>
+						{#if anime.malId}<a
+								class={outLink}
 								href="https://myanimelist.net/anime/{anime.malId}"
 								target="_blank"
 								rel="noopener"
-								class={outLink}
-							>
-								MAL
-								<ArrowSquareOutIcon size={12} />
-							</a>
-						{/if}
-					</span>
-				</div>
-			</div>
-		</section>
-
-		<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-			<div class="flex min-w-0 flex-col gap-4">
-				<div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Title sections">
-					{#each tabs as item (item.id)}
-						<button
-							type="button"
-							role="tab"
-							id="tab-{item.id}"
-							aria-selected={tab === item.id}
-							aria-controls="panel-{item.id}"
-							class="shrink-0 rounded-[var(--radius-md)] px-3 py-2 text-sm font-semibold transition-colors duration-[var(--transition-fast)] {tab ===
-							item.id
-								? 'bg-[var(--color-accent-10)] text-[var(--color-accent)]'
-								: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]'}"
-							onclick={() => (tab = item.id)}
-						>
-							{item.label}
-						</button>
-					{/each}
-				</div>
-
-				{#if tab === 'overview'}
-					<div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="flex flex-col gap-5">
-						{#if description}
-							<div class="flex flex-col items-start gap-1.5">
-								<p
-									class="max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-[var(--color-text-secondary)] {descriptionExpanded
-										? ''
-										: 'line-clamp-4'}"
-								>
-									{description}
-								</p>
-								<button
-									type="button"
-									class="text-sm text-[var(--color-accent)] hover:underline"
-									aria-expanded={descriptionExpanded}
-									onclick={() => (descriptionExpanded = !descriptionExpanded)}
-								>
-									{descriptionExpanded ? 'Read less' : 'Read more'}
-								</button>
-							</div>
-						{:else}
-							<p class="text-sm text-[var(--color-text-muted)]">No synopsis available.</p>
-						{/if}
-
-						{#if trailerId}
-							<div class="flex flex-col gap-2">
-								<h2 class={sectionLabel}>Trailer</h2>
-								<TrailerEmbed
-									videoId={trailerId}
-									poster={anime.bannerImage ?? anime.coverImage}
-									title={heading}
-								/>
-							</div>
-						{/if}
-					</div>
-				{:else if tab === 'episodes'}
-					<div id="panel-episodes" role="tabpanel" aria-labelledby="tab-episodes">
-						{#if episodesState.pending}
-							<div class="flex flex-col gap-2" aria-busy="true" aria-label="Loading episodes">
-								{#each Array.from({ length: 6 }) as _, i (i)}
-									<Skeleton class="h-14 w-full" />
-								{/each}
-							</div>
-						{:else if episodesBroken}
-							<EpisodesNotice
-								reason={episodesState.current.failed ? 'failed' : 'provisional'}
-								{retrying}
-								onRetry={retryEpisodes}
-							/>
-						{:else if episodes.length === 0}
-							<div class="flex flex-col gap-2 py-4">
-								<p class="text-sm text-[var(--color-text-muted)]">No episodes have aired yet.</p>
-								<NextEpCountdown next={anime.nextAiringEpisode ?? null} />
-							</div>
-						{:else}
-							<EpisodeList
-								{episodes}
-								animeId={anime.id}
-								title={anime.title.romaji}
-								{watchedUpTo}
-							/>
-						{/if}
-					</div>
-				{:else}
-					<div id="panel-characters" role="tabpanel" aria-labelledby="tab-characters">
-						<CharacterGrid characters={anime.characters} />
-					</div>
-				{/if}
-			</div>
-
-			<aside class="flex flex-col gap-3 lg:sticky lg:top-[72px]">
-				{#if anime.nextAiringEpisode}
-					<NextEpCountdown next={anime.nextAiringEpisode} />
-				{/if}
-				<FactsCard {anime} {airedCount} />
-			</aside>
+								>MyAnimeList<ArrowSquareOutIcon aria-hidden="true" /><span class="sr-only"> (opens in a new tab)</span></a
+							>{/if}
+					</dd>
+				</dl>
+			</details>
 		</div>
+	</header>
+</div>
 
-		{#if relatedItems.length > 0}
-			<section class="flex flex-col gap-3">
-				<h2 class={sectionLabel}>Related</h2>
-				<TitleGrid items={relatedItems} />
-			</section>
-		{/if}
-
-		{#if recItems.length > 0}
-			<section class="flex flex-col gap-3">
-				<h2 class={sectionLabel}>You might also like</h2>
-				<TitleGrid items={recItems} />
-			</section>
-		{/if}
+<div
+	class="wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-14 pb-24 md:mt-20 xl:grid-cols-[minmax(0,1fr)_360px]"
+	style:--tint-raw={tint ?? undefined}
+>
+	<div class={['grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-14', !hasAside && 'xl:col-span-2']}>
+		<EpisodesSection
+			episodes={eps.current.items}
+			total={anime.episodes}
+			next={anime.nextAiringEpisode}
+			{watchHref}
+			{entry}
+			pending={eps.pending}
+			failed={eps.current.failed}
+			provisional={eps.current.provisional}
+			{retrying}
+			onretry={retry}
+		/>
+		{#if anime.characters.length}<CastList characters={anime.characters} {tint} />{/if}
 	</div>
+
+	{#if hasAside}
+		<aside class="grid content-start gap-10">
+			{#if trailerId}
+				<section aria-labelledby="trailer">
+					<h2 id="trailer" class="mb-4 font-display text-heading font-bold">Trailer</h2>
+					<TrailerEmbed videoId={trailerId} poster={anime.bannerImage ?? anime.coverImage} title={name} />
+				</section>
+			{/if}
+			{#if relations.length}<RelatedList {relations} {tint} />{/if}
+		</aside>
+	{/if}
+
+	{#if recs.length}
+		<div class="min-w-0 xl:col-span-2">
+			<Rail id="recs" title="If you like this" kind="posters">
+				{#each recs as r (r.id)}
+					<li>
+						<Poster href="/info/{r.id}/{slugify(r.title)}" title={r.title} src={r.coverImage}>
+							{#snippet meta()}
+								{#if r.meanScore}<span
+										><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+										{r.meanScore}</span
+									>{/if}
+							{/snippet}
+						</Poster>
+					</li>
+				{/each}
+			</Rail>
+		</div>
+	{/if}
 </div>

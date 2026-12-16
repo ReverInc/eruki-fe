@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { getAnimeDetail } from '$lib/api/endpoints/anime';
-import { ApiError } from '$lib/api/client';
-import { loadEpisodes } from '$lib/features/watch/load-episodes';
+import { getAnimeDetail } from '#lib/api/endpoints/anime.ts';
+import { ApiError } from '#lib/api/client.ts';
+import { loadEpisodes } from '#lib/features/watch/load-episodes.ts';
 
 /**
  * Detail is fast and cached; episodes depend on Jikan and can take many seconds
@@ -11,7 +11,7 @@ import { loadEpisodes } from '$lib/features/watch/load-episodes';
  * client; it never rejects (see `loadEpisodes`), so a failure becomes a retry
  * prompt on the page rather than a failed navigation.
  */
-export const load: PageServerLoad = async ({ params, fetch }) => {
+export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 	const id = Number(params.id);
 	if (!Number.isInteger(id)) {
 		error(404, 'Not found');
@@ -28,6 +28,10 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 		}
 		error(502, 'Upstream unavailable');
 	}
+
+	// Kept short: the streamed episodes can fail, and a cached page replays that
+	// failure until it expires.
+	setHeaders({ 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' });
 
 	return { detail, episodes };
 };

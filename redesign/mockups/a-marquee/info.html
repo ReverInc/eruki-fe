@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Apothecary Diaries Season 3 · Eruki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/regular/style.css">
+<link rel="stylesheet" href="../vendor/phosphor-2.1.2/fill/style.css">
+<link rel="stylesheet" href="../shared/fallback.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
+<script src="../shared/data.js"></script>
+<script src="app.js"></script>
+</head>
+<body class="pb-20 md:pb-0">
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="relative isolate overflow-x-clip"></main>
+
+<script>
+(() => {
+  const { img, esc, detail: d } = ERUKI;
+  const { fmt, historyFor } = MQ;
+  MQ.shell();
+  const h = historyFor(d.id);
+  const cap = (s) => s[0] + s.slice(1).toLowerCase();
+  const aired = d.episodeList.filter((e) => !e.unaired).length;
+  const epDate = (iso) => fmt.day(Date.parse(iso) / 1000);
+
+  const episodes = d.episodeList.map((e) => {
+    const cur = h && h.episode === e.number;
+    const title = e.title ? esc(e.title) : `Episode ${e.number}`;
+    const inner = `
+      <span class="n num">${String(e.number).padStart(2, '0')}</span>
+      <span class="min-w-0">
+        <span class="block font-semibold leading-snug clamp-1 ${e.unaired ? 'text-ink-2' : ''}">${title}</span>
+        <span class="block text-[13px] text-ink-3 clamp-1 mt-0.5">${e.titleJapanese ? `<span class="jp" lang="ja">${esc(e.titleJapanese)}</span> · ` : ''}<span class="num">${e.unaired ? 'Not yet aired' : epDate(e.aired)}</span></span>
+        ${cur ? `<span class="progress block mt-2 max-w-[220px]"><span style="--p:${(h.position / h.duration).toFixed(3)}"></span></span>` : ''}
+      </span>
+      ${e.unaired
+        ? `<span class="chip !h-8 num"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Airs ${fmt.day(d.next.airingAt)}</span>`
+        : cur ? `<span class="text-small font-semibold text-accent-ink num whitespace-nowrap">${fmt.left(h)}</span>`
+        : `<i class="ph ph-play text-ink-3 text-lg" aria-hidden="true"></i>`}`;
+    return e.unaired
+      ? `<li><div class="ep-row is-unaired" aria-label="Episode ${e.number}, airs ${fmt.day(d.next.airingAt)} at ${fmt.time(d.next.airingAt)} WIB">${inner}</div></li>`
+      : `<li><a class="ep-row${cur ? ' is-current' : ''}" href="watch.html" ${cur ? 'aria-current="true"' : ''}>${inner}</a></li>`;
+  }).join('');
+
+  document.getElementById('main').innerHTML = `
+  <div class="relative" style="--tint-raw:${esc(d.coverColor)}">
+    <div class="ambience"></div>
+    <div class="absolute inset-x-0 top-0 h-[260px] md:h-[340px] xl:h-[380px] -z-10 overflow-hidden">
+      ${img(d.banner, '', d.coverColor, 'art-quiet absolute inset-0 opacity-90')}
+      <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 to-canvas/10"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-canvas/70 via-transparent to-transparent"></div>
+    </div>
+
+    <header class="wrap pt-[132px] md:pt-[150px] xl:pt-[128px] grid grid-cols-[104px_minmax(0,1fr)] md:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)] gap-x-5 md:gap-x-10 xl:gap-x-14 gap-y-6">
+      <div class="md:row-span-2 self-start">
+        ${img(d.cover, d.title, d.coverColor, 'aspect-[2/3] w-full rounded-[var(--radius-lg)] shadow-[var(--shadow-float)]')}
+      </div>
+      <div class="self-end md:self-auto md:pt-10 xl:pt-16">
+        <p class="eyebrow mb-3 dot-sep"><span>${cap(d.season)} ${d.seasonYear}</span><span>${cap(d.status)}</span></p>
+        <h1 class="font-display font-bold text-display text-balance">${esc(d.title)}</h1>
+        <p class="mt-3 text-ink-2 text-small md:text-body">${esc(d.romaji)}</p>
+      </div>
+      <div class="col-span-2 md:col-span-1 md:col-start-2 grid gap-6">
+        <dl class="flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
+          <div class="flex items-baseline gap-1.5"><dt class="sr-only">Score</dt><dd class="font-display text-[28px] font-bold num leading-none">${d.meanScore}</dd><span class="text-ink-3">/100</span></div>
+          <div><dt class="text-ink-3 text-[13px] font-medium">Studio</dt><dd class="font-semibold">${esc(d.studios[0])}</dd></div>
+          <div><dt class="text-ink-3 text-[13px] font-medium">Episodes</dt><dd class="font-semibold num">${aired} of ${d.episodes} aired · ${d.duration} min</dd></div>
+        </dl>
+        <ul class="flex flex-wrap gap-2" aria-label="Genres">${d.genres.map((g) => `<li><a class="chip hover:text-ink" href="#">${g}</a></li>`).join('')}</ul>
+        <div class="flex flex-wrap items-center gap-3">
+          <a class="btn btn-primary" href="watch.html"><i class="ph-fill ph-play"></i>${h ? `Continue Ep ${h.episode}` : 'Watch Ep 1'}</a>
+          ${h ? `<span class="text-small text-ink-2 num">${fmt.left(h)} in “${esc(d.episodeList[h.episode - 1].title)}”</span>` : ''}
+        </div>
+        <div class="max-w-[68ch]">
+          <div class="text-ink-2 leading-relaxed space-y-3 clamp-4" id="synopsis">
+            ${d.description.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('')}
+          </div>
+          <button class="mt-1 min-h-11 text-small font-semibold text-ink hover:text-accent-ink" id="read-more" aria-expanded="false" aria-controls="synopsis" hidden>Read more</button>
+        </div>
+        <details class="more max-w-[68ch]">
+          <summary>More details<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+          <dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-2.5 text-small">
+            <dt class="text-ink-3">Japanese</dt><dd class="jp" lang="ja">${esc(d.native)}</dd>
+            <dt class="text-ink-3">Season</dt><dd>${cap(d.season)} ${d.seasonYear} · ${cap(d.status)}</dd>
+            <dt class="text-ink-3">Episode length</dt><dd class="num">${d.duration} min</dd>
+            <dt class="text-ink-3">Tags</dt><dd>${d.tags.map(esc).join(', ')}</dd>
+          </dl>
+        </details>
+      </div>
+    </header>
+  </div>
+
+  <div class="wrap grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_360px] gap-x-14 gap-y-14 mt-14 md:mt-20 pb-24">
+    <div class="grid gap-14 min-w-0">
+      <section aria-labelledby="eps">
+        <div class="section-head flex-wrap">
+          <h2 id="eps">Episodes</h2>
+          <span class="text-small text-ink-3 pb-1.5 num">${aired} of ${d.episodes} aired · Ep ${d.next.episode} airs ${fmt.day(d.next.airingAt)}, ${fmt.time(d.next.airingAt)} WIB</span>
+          ${d.episodes > 24 ? `<div class="aside">
+            <label class="relative">
+              <span class="sr-only">Go to episode</span>
+              <i class="ph ph-hash absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true"></i>
+              <input inputmode="numeric" placeholder="Episode" class="h-11 w-36 rounded-full bg-surface-1 pl-9 pr-4 text-small shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-3 focus:outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)]">
+            </label>
+          </div>` : ''}
+        </div>
+        <ol class="grid gap-1 2xl:grid-cols-2 2xl:grid-flow-col 2xl:grid-rows-6 2xl:gap-x-4" style="--tint-raw:${esc(d.coverColor)}" data-stagger>${episodes}</ol>
+      </section>
+
+      <details class="more" aria-labelledby="chars">
+        <summary><span id="chars" class="font-display text-heading font-bold">Characters &amp; cast</span><span class="text-small text-ink-3 font-medium num">${d.characters.length}</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+        <ul class="grid sm:grid-cols-2 gap-3 mt-4">
+          ${d.characters.map((c) => `
+          <li class="flex items-center gap-4 rounded-2xl bg-surface-1 p-3 pr-5">
+            ${img(c.image, c.name, d.coverColor, 'art-quiet size-14 rounded-full shrink-0')}
+            <div class="min-w-0">
+              <p class="font-semibold">${esc(c.name)}</p>
+              <p class="text-[13px] text-ink-3">${c.role === 'MAIN' ? 'Main' : 'Supporting'}</p>
+            </div>
+            <div class="ml-auto text-right min-w-0">
+              <p class="text-small font-medium text-ink-2 clamp-1">${esc(c.va)}</p>
+              <p class="text-[13px] text-ink-3">Japanese</p>
+            </div>
+          </li>`).join('')}
+        </ul>
+      </details>
+    </div>
+
+    <aside class="grid gap-10 content-start">
+      <section aria-labelledby="rel">
+        <h2 id="rel" class="font-display text-heading font-bold mb-4">Related</h2>
+        <ul class="grid gap-3">
+          ${d.relations.map((r) => `
+          <li><a href="info.html" class="card flex items-center gap-4 p-3 rounded-2xl bg-surface-1 hover:bg-surface-2 transition-colors" style="--tint-raw:${esc(d.coverColor)}">
+            ${img(r.cover, r.title, d.coverColor, 'art-quiet w-14 aspect-[2/3] rounded-md shrink-0')}
+            <span class="min-w-0">
+              <span class="eyebrow !text-[13px]">${cap(r.relationType)}</span>
+              <span class="block font-semibold leading-snug clamp-2 mt-1">${esc(r.title)}</span>
+              <span class="block text-[13px] text-ink-3 mt-0.5">${r.format}</span>
+            </span>
+            <i class="ph ph-arrow-right ml-auto text-ink-3" aria-hidden="true"></i>
+          </a></li>`).join('')}
+        </ul>
+      </section>
+    </aside>
+
+    <section aria-labelledby="recs" class="xl:col-span-2 min-w-0">
+      <div class="section-head">
+        <h2 id="recs">If you like this</h2>
+        <div class="aside">
+          <button class="icon-btn hidden md:inline-grid" data-rail-prev="recs-rail" aria-label="Scroll back"><i class="ph ph-caret-left"></i></button>
+          <button class="icon-btn hidden md:inline-grid" data-rail-next="recs-rail" aria-label="Scroll forward"><i class="ph ph-caret-right"></i></button>
+        </div>
+      </div>
+      <ul class="rail rail-posters" id="recs-rail" data-stagger>
+        ${d.recommendations.map((r) => `
+        <li><a class="card block" href="info.html" style="--tint-raw:${esc(r.coverColor)}">
+          ${img(r.cover, r.title, r.coverColor, 'art aspect-[2/3] w-full')}
+          <span class="block mt-3 font-semibold leading-snug clamp-2">${esc(r.title)}</span>
+          <span class="block text-small text-ink-2 mt-1 num"><i class="ph-fill ph-star text-accent-ink" aria-hidden="true"></i> ${r.meanScore}</span>
+        </a></li>`).join('')}
+      </ul>
+    </section>
+  </div>`;
+
+  // Read more appears only when the synopsis is actually cut off.
+  const syn = document.getElementById('synopsis'), more = document.getElementById('read-more');
+  requestAnimationFrame(() => {
+    if (syn.scrollHeight > syn.clientHeight + 2) more.hidden = false;
+  });
+  more.addEventListener('click', () => {
+    const open = more.getAttribute('aria-expanded') !== 'true';
+    syn.classList.toggle('clamp-4', !open);
+    more.setAttribute('aria-expanded', open);
+    more.textContent = open ? 'Show less' : 'Read more';
+  });
+
+  MQ.stagger();
+  MQ.railButtons();
+})();
+</script>
+</body>
+</html>

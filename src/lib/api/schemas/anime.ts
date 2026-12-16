@@ -22,6 +22,14 @@ export const AnimeSchema = z.looseObject({
 	}),
 	description: z.string().nullable(),
 	coverImage: z.string().nullable(),
+	/** Every AniList size; absent from APIs older than eruki-be PR 1. */
+	covers: z
+		.looseObject({
+			extraLarge: z.string().nullable(),
+			large: z.string().nullable(),
+			medium: z.string().nullable()
+		})
+		.optional(),
 	coverColor: z.string().nullable(),
 	bannerImage: z.string().nullable(),
 	format: z.string().nullable(),
@@ -102,7 +110,11 @@ export const EpisodeSchema = z.looseObject({
 	aired: z.string().nullable(),
 	filler: z.boolean().nullable(),
 	recap: z.boolean().nullable(),
-	score: z.number().nullable()
+	score: z.number().nullable(),
+	/** False for an announced episode that has not aired. Absent from older APIs. */
+	hasAired: z.boolean().optional(),
+	/** Unix seconds of the broadcast, when the schedule knows it. */
+	airingAt: z.number().nullable().optional()
 });
 
 export const EPISODE_SOURCES = ['anizip', 'jikan', 'synthesized', 'mixed'] as const;
