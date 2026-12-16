@@ -68,9 +68,10 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 			page,
 			items: res.items,
 			hasNextPage: res.pageInfo.hasNextPage,
-			mode
+			mode,
+			failed: false
 		};
 	} catch {
-		return { q, sort, season, year, page, items: EMPTY, hasNextPage: false, mode };
+		return { q, sort, season, year, page, items: EMPTY, hasNextPage: false, mode, failed: true };
 	}
 };

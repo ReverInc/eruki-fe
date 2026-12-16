@@ -4,51 +4,42 @@ import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 const EMPTY: ScheduleItem[] = [];
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DAY = 86400;
 
-// Parses `?d=YYYY-MM-DD` as a LOCAL midnight Date, falling back to today when
-// missing, malformed, or not a real calendar date (e.g. Feb 30).
-function parseDate(raw: string | null): Date {
+/**
+ * `?d=YYYY-MM-DD` is a calendar date in the viewer's own zone. The server
+ * can't know that zone, so it works in plain calendar dates (UTC fields only)
+ * and fetches the Sunday-to-Saturday week around the date with a day of
+ * margin on each side. Every zone's local midnights fall within 14 hours of
+ * UTC's, so the browser can cut its own days out of that window.
+ */
+function parseDate(raw: string | null): Date | null {
 	const match = raw ? ISO_DATE_RE.exec(raw) : null;
-	if (match) {
-		const year = Number(match[1]);
-		const month = Number(match[2]);
-		const dayOfMonth = Number(match[3]);
-		const date = new Date(year, month - 1, dayOfMonth);
-		if (
-			date.getFullYear() === year &&
-			date.getMonth() === month - 1 &&
-			date.getDate() === dayOfMonth
-		) {
-			return date;
-		}
-	}
-	return new Date();
+	if (!match) return null;
+	const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+	const date = new Date(Date.UTC(y, m - 1, d));
+	return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date : null;
 }
 
 function toISODate(date: Date): string {
-	const y = date.getFullYear();
-	const m = String(date.getMonth() + 1).padStart(2, '0');
-	const d = String(date.getDate()).padStart(2, '0');
-	return `${y}-${m}-${d}`;
+	return date.toISOString().slice(0, 10);
 }
 
 export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
-	const selectedDate = parseDate(url.searchParams.get('d'));
-	// Sun-Sat week containing the selected date, local midnight.
-	const weekStartDate = new Date(
-		selectedDate.getFullYear(),
-		selectedDate.getMonth(),
-		selectedDate.getDate() - selectedDate.getDay()
-	);
-	const weekStart = Math.floor(weekStartDate.getTime() / 1000);
+	const picked = parseDate(url.searchParams.get('d'));
+	const now = new Date();
+	const selected = picked ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+	const weekStart = Math.floor(selected.getTime() / 1000) - selected.getUTCDay() * DAY;
 
-	const schedule = await getSchedule({ fetch }, weekStart, weekStart + 7 * 86400).catch(() => null);
-	// Only a real result is cached; the empty fallback is not.
+	const schedule = await getSchedule({ fetch }, weekStart - DAY, weekStart + 8 * DAY).catch(() => null);
+	// Only a real result is cached; the failure is not.
 	if (schedule) setHeaders({ 'cache-control': 'public, s-maxage=300' });
 
 	return {
-		selected: toISODate(selectedDate),
-		weekStart,
-		items: schedule?.items ?? EMPTY
+		/** The date in the address, or null when the page should open on the viewer's today. */
+		picked: picked ? toISODate(picked) : null,
+		weekStart: toISODate(new Date(weekStart * 1000)),
+		items: schedule?.items ?? EMPTY,
+		failed: schedule === null
 	};
 };

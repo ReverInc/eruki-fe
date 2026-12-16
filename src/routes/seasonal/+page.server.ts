@@ -30,8 +30,8 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 		const res = await getSeasonal({ fetch }, { season, year, page, perPage: 24 });
 		// Only a real result is cached; the empty fallback below is not.
 		setHeaders({ 'cache-control': 'public, s-maxage=1800, stale-while-revalidate=86400' });
-		return { season, year, page, items: res.items, hasNextPage: res.pageInfo.hasNextPage };
+		return { season, year, page, items: res.items, hasNextPage: res.pageInfo.hasNextPage, failed: false };
 	} catch {
-		return { season, year, page, items: EMPTY, hasNextPage: false };
+		return { season, year, page, items: EMPTY, hasNextPage: false, failed: true };
 	}
 };

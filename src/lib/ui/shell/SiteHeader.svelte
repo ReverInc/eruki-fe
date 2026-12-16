@@ -3,6 +3,7 @@
 	import HeaderSearch from './HeaderSearch.svelte';
 	import SettingsPopover from './SettingsPopover.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import { cn } from '#lib/utils.ts';
 	import { MagnifyingGlassIcon } from 'phosphor-svelte';
 	import { isActive, MAIN_NAV } from './nav.ts';
 
@@ -35,17 +36,20 @@
 			{/each}
 		</nav>
 		<div class="ml-auto flex items-center gap-2">
-			<!-- The field needs room; between md and lg a link to /search keeps search one tap away. -->
-			<div class="hidden lg:block">
-				<HeaderSearch />
-			</div>
-			<a
-				href="/search"
-				class={[buttonVariants({ variant: 'icon', size: 'icon' }), 'hidden md:inline-flex lg:hidden']}
-				aria-label="Search"
-			>
-				<MagnifyingGlassIcon size={20} aria-hidden="true" />
-			</a>
+			<!-- The field needs room; between md and lg a link to /search keeps search one tap away.
+			     The search page has its own field, so the header's steps aside there. -->
+			{#if page.url.pathname !== '/search'}
+				<div class="hidden lg:block">
+					<HeaderSearch />
+				</div>
+				<a
+					href="/search"
+					class={cn(buttonVariants({ variant: 'icon', size: 'icon' }), 'hidden md:inline-flex lg:hidden')}
+					aria-label="Search"
+				>
+					<MagnifyingGlassIcon size={20} aria-hidden="true" />
+				</a>
+			{/if}
 			<SettingsPopover />
 		</div>
 	</div>
