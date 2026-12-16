@@ -8,9 +8,16 @@ Requires pnpm 10 and Node 22.17 or later. Cloudflare builds use the version in `
 
 ```sh
 pnpm install
-cp .env.example .env   # point PUBLIC_API_BASE at an API
 pnpm dev
 ```
+
+`pnpm dev` talks to the live API at `https://eruki-api.walver.dev`, set in `cloudflare.config.ts`. To use a local [eruki-be](https://github.com/ReverInc/eruki-be) instead, set `PUBLIC_API_BASE` in the shell:
+
+```sh
+PUBLIC_API_BASE=http://localhost:3000 pnpm dev
+```
+
+A `.env` file does not change it, because the value from `cloudflare.config.ts` takes precedence over `.env`.
 
 | Command | What it does |
 |---|---|
@@ -19,7 +26,7 @@ pnpm dev
 | `pnpm preview` | Runs the built Worker locally in `workerd` |
 | `pnpm check` | Type check |
 | `pnpm test` | Unit tests |
-| `pnpm test:e2e` | Playwright smoke test |
+| `pnpm test:e2e` | Playwright smoke tests in Chromium, against the same API as `pnpm dev` |
 
 ## Deploy on Cloudflare Workers
 
