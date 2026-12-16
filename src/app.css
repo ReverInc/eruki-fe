@@ -513,6 +513,213 @@
 		background: color-mix(in srgb, var(--color-canvas) 78%, transparent);
 		backdrop-filter: blur(6px);
 	}
+
+	/* ---------- Title page ---------- */
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 30px;
+		padding: 0 12px;
+		border-radius: 999px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--color-ink-2);
+		background: var(--color-surface-2);
+		box-shadow: inset 0 0 0 1px var(--color-line);
+	}
+	/* The title's colour, faint, behind the top of the page. */
+	.ambience {
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 900px;
+		z-index: -1;
+		pointer-events: none;
+		background:
+			radial-gradient(55% 60% at 22% 0%, color-mix(in oklab, var(--tint) 20%, transparent), transparent 70%),
+			radial-gradient(40% 50% at 90% 10%, color-mix(in oklab, var(--tint) 10%, transparent), transparent 70%);
+	}
+	.disclosure > summary {
+		list-style: none;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-weight: 600;
+		color: var(--color-ink);
+		border-radius: var(--radius-sm);
+		transition: color var(--duration-fast);
+	}
+	.disclosure > summary::-webkit-details-marker {
+		display: none;
+	}
+	.disclosure > summary:hover {
+		color: var(--color-accent-ink);
+	}
+	.disclosure > summary .caret {
+		color: var(--color-ink-3);
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+	.disclosure[open] > summary .caret {
+		transform: rotate(180deg);
+	}
+
+	/* ---------- Episode rows ---------- */
+	.ep-row {
+		display: grid;
+		grid-template-columns: 52px minmax(0, 1fr) auto;
+		gap: 16px;
+		align-items: center;
+		min-height: 64px;
+		padding: 10px 16px;
+		border-radius: 12px;
+		transition: background-color var(--duration-fast);
+	}
+	a.ep-row:hover {
+		background: var(--color-surface-2);
+	}
+	.ep-row .n {
+		font: 700 22px / 1 var(--font-display);
+		letter-spacing: -0.02em;
+		color: var(--color-ink-3);
+	}
+	.ep-row.is-watched .n {
+		color: color-mix(in oklab, var(--color-ink-3) 60%, transparent);
+	}
+	.ep-row.is-current {
+		background: color-mix(in oklab, var(--tint) 12%, var(--color-surface-1));
+		box-shadow: inset 3px 0 0 var(--color-accent);
+	}
+	.ep-row.is-current .n {
+		color: var(--color-accent-ink);
+	}
+	.ep-row.is-upcoming {
+		color: var(--color-ink-3);
+		background: repeating-linear-gradient(
+			135deg,
+			transparent 0 10px,
+			color-mix(in srgb, var(--color-ink) 2.5%, transparent) 10px 20px
+		);
+	}
+	.ep-row.is-compact {
+		grid-template-columns: 40px minmax(0, 1fr) auto;
+		gap: 12px;
+		min-height: 56px;
+		padding: 8px 12px;
+	}
+	.ep-row.is-compact .n {
+		font-size: 18px;
+	}
+
+	/* ---------- Watch ---------- */
+	/* Below lg the player stacks above the list; at lg the player's width is
+	   capped by the viewport height so the frame and its controls always fit. */
+	.theater {
+		display: grid;
+		gap: 20px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	@media (min-width: 1024px) {
+		.theater {
+			grid-template-columns: minmax(0, calc((100dvh - 172px) * 16 / 9)) 340px;
+			justify-content: center;
+		}
+		.theater .ep-col {
+			position: relative;
+		}
+		/* Hugs a short list, scrolls a long one, never taller than the player column. */
+		.theater .ep-col > * {
+			position: absolute;
+			inset: 0 0 auto;
+			max-height: 100%;
+		}
+	}
+	@media (max-width: 1023.98px) {
+		.player-sticky {
+			position: sticky;
+			top: 64px;
+			z-index: 30;
+			margin-inline: calc(-1 * var(--gutter));
+		}
+		.player-sticky .player:not(.is-theater) {
+			border-radius: 0;
+		}
+	}
+	.player {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		width: 100%;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: #08080d;
+		box-shadow: var(--shadow-float), 0 0 0 1px var(--color-line);
+		isolation: isolate;
+	}
+	.player.is-theater {
+		position: fixed;
+		inset: 0;
+		z-index: 90;
+		margin: auto;
+		width: min(96vw, 1600px, calc(92dvh * 16 / 9));
+		height: min(54vw, 900px, 92dvh);
+		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.82), var(--shadow-float);
+	}
+	.player.is-fullscreen {
+		border-radius: 0;
+		aspect-ratio: auto;
+	}
+	.player-note {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 24px;
+		text-align: center;
+		background:
+			radial-gradient(60% 80% at 50% 40%, color-mix(in oklab, var(--tint) 16%, transparent), transparent),
+			#08080d;
+	}
+	.player-spinner {
+		width: 28px;
+		height: 28px;
+		margin-bottom: 6px;
+		border-radius: 50%;
+		border: 2.5px solid var(--color-surface-3);
+		border-top-color: var(--color-accent);
+		animation: spin 0.8s linear infinite;
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	.ep-list {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-surface-3) transparent;
+	}
+	/* Rows fade out under the panel's header instead of being cut off. */
+	.ep-scroll {
+		mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+	}
+	.select {
+		appearance: none;
+		height: 44px;
+		border-radius: var(--radius-md);
+		background: var(--color-surface-2);
+		padding: 0 40px 0 16px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--color-ink);
+		box-shadow: inset 0 0 0 1px var(--color-line);
+	}
+	.select:focus-visible {
+		outline: none;
+		box-shadow: inset 0 0 0 1.5px var(--color-accent);
+	}
 }
 
 /* Line clamps stay unlayered so a display utility on the same element can't undo them. */

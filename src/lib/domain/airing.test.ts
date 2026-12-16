@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayWindow, formatAbsolute, formatAgo, formatCountdown, groupByHour, latestWindow, newestFirst } from './airing';
+import { dayWindow, formatAbsolute, formatAgo, formatCountdown, formatDay, formatDayTime, groupByHour, latestWindow, newestFirst, zoneLabel } from './airing';
 
 const local = (h: number, min = 0) => Math.floor(new Date(2026, 6, 10, h, min).getTime() / 1000);
 
@@ -90,4 +90,21 @@ describe('formatAgo', () => {
 		[at(25 * 3_600_000), '1 day ago'],
 		[at(3 * 86_400_000), '3 days ago']
 	])('%s -> %s', (sec, label) => expect(formatAgo(sec, now)).toBe(label));
+});
+
+describe('formatDay and formatDayTime', () => {
+	// Asserted on shape only: the runner's zone decides the date and hour.
+	const t = Date.UTC(2026, 11, 22, 12, 0) / 1000;
+	it('reads weekday, day and month without a comma', () => {
+		expect(formatDay(t)).toMatch(/^(Mon|Tue|Wed) \d{1,2} Dec$/);
+	});
+	it('adds a 24-hour time', () => {
+		expect(formatDayTime(t)).toMatch(/^\w{3} \d{1,2} Dec, \d{2}:\d{2}$/);
+	});
+});
+
+describe('zoneLabel', () => {
+	it('names the zone as a GMT offset', () => {
+		expect(zoneLabel()).toMatch(/^GMT([+-]\d{1,2}(:\d{2})?)?$/);
+	});
 });

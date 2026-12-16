@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { airedDate, autoView, episodeRanges, prevNext, rangeForEpisode } from './episodes';
+import { airedDate, airedOnly, autoView, episodeRanges, isUpcoming, prevNext, rangeForEpisode } from './episodes';
 
 describe('episodeRanges', () => {
 	it('empty for zero or negative', () => {
@@ -94,5 +94,25 @@ describe('airedDate', () => {
 
 	it('returns null for something that is not a date', () => {
 		expect(airedDate('soon')).toBeNull();
+	});
+});
+
+describe('isUpcoming', () => {
+	it("trusts the API's hasAired flag", () => {
+		expect(isUpcoming({ number: 3, hasAired: false }, null)).toBe(true);
+		expect(isUpcoming({ number: 9, hasAired: true }, { episode: 5 })).toBe(false);
+	});
+
+	it('falls back to the next scheduled episode', () => {
+		expect(isUpcoming({ number: 5 }, { episode: 5 })).toBe(true);
+		expect(isUpcoming({ number: 4 }, { episode: 5 })).toBe(false);
+		expect(isUpcoming({ number: 40 }, null)).toBe(false);
+	});
+});
+
+describe('airedOnly', () => {
+	it('drops upcoming episodes', () => {
+		const eps = [{ number: 1 }, { number: 2 }, { number: 3, hasAired: false }];
+		expect(airedOnly(eps, null).map((e) => e.number)).toEqual([1, 2]);
 	});
 });

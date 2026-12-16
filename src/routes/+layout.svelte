@@ -11,8 +11,8 @@
 
 	// The watch page uses the wider container so the player can grow on large screens.
 	const wide = $derived(page.route.id?.startsWith('/watch') ?? false);
-	// Home's hero runs under the transparent header, so it skips the header's padding.
-	const bleed = $derived(page.route.id === '/');
+	// Pages whose art runs under the transparent header skip the header's padding.
+	const bleed = $derived(page.route.id === '/' || page.route.id === '/info/[id]/[[slug]]');
 </script>
 
 <svelte:head>

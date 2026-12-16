@@ -45,6 +45,26 @@ export function prevNext(
 }
 
 /**
+ * Whether an episode can't be watched yet. The API's own flag wins; without it
+ * (older APIs), anything at or after the next scheduled episode is upcoming.
+ */
+export function isUpcoming(
+	ep: { number: number; hasAired?: boolean },
+	next: { episode: number } | null | undefined
+): boolean {
+	if (ep.hasAired !== undefined) return !ep.hasAired;
+	return !!next && ep.number >= next.episode;
+}
+
+/** Episodes that have aired, in order. */
+export function airedOnly<T extends { number: number; hasAired?: boolean }>(
+	episodes: T[],
+	next: { episode: number } | null | undefined
+): T[] {
+	return episodes.filter((e) => !isUpcoming(e, next));
+}
+
+/**
  * `Episode.aired` is a full ISO 8601 timestamp; only the calendar date is
  * meaningful for an air date, and the old payload's `airdate` was already
  * `YYYY-MM-DD`.

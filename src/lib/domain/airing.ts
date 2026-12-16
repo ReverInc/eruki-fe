@@ -99,3 +99,25 @@ export function formatAgo(unixSec: number, nowMs: number): string {
 	const days = Math.floor(hours / 24);
 	return days === 1 ? '1 day ago' : `${days} days ago`;
 }
+
+const DAY_FMT = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const TIME_FMT = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+/** "Tue 22 Dec" in the runtime's zone. Call it only in the browser. */
+export function formatDay(unixSec: number): string {
+	return DAY_FMT.format(unixSec * 1000).replace(',', '');
+}
+
+/** "Tue 22 Dec, 14:00" in the runtime's zone. Call it only in the browser. */
+export function formatDayTime(unixSec: number): string {
+	return `${formatDay(unixSec)}, ${TIME_FMT.format(unixSec * 1000)}`;
+}
+
+/** The runtime's zone as an offset, "GMT+7". */
+export function zoneLabel(at = new Date()): string {
+	return (
+		new Intl.DateTimeFormat('en-GB', { timeZoneName: 'shortOffset' })
+			.formatToParts(at)
+			.find((p) => p.type === 'timeZoneName')?.value ?? ''
+	);
+}
