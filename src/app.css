@@ -1,84 +1,294 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/noto-sans-jp';
 
+/* Marquee tokens (DESIGN.md). Use them as utilities: bg-surface-2, text-ink-3, rounded-md. */
 @theme {
-  --color-bg-base: #0a0d11;
-  --color-bg-surface: #11151b;
-  --color-bg-elevated: #151b23;
-  --color-bg-highest: #1e252e;
+	--color-canvas: #11111b;
+	--color-surface-1: #181825;
+	--color-surface-2: #1e1e2e;
+	--color-surface-3: #313244;
+	--color-line: rgb(205 214 244 / 0.09);
+	--color-line-strong: rgb(205 214 244 / 0.16);
+	--color-ink: #cdd6f4;
+	--color-ink-2: #c6cfee;
+	--color-ink-3: #bac2de;
+	--color-accent: #89b4fa;
+	--color-accent-hover: #7aa8f5;
+	--color-accent-press: #6c9cf0;
+	--color-accent-ink: #89b4fa;
+	--color-on-accent: #1e1e2e;
+	--color-live: #a6e3a1;
+	--color-warning: #f9e2af;
+	--color-danger: #f38ba8;
 
-  --color-text-primary: #e9ecf1;
-  --color-text-secondary: #a8b0bc;
-  --color-text-muted: #7a8494;
+	--font-display: 'Figtree Variable', 'Instrument Sans Variable', system-ui, sans-serif;
+	--font-sans: 'Instrument Sans Variable', system-ui, 'Noto Sans JP Variable', sans-serif;
+	--font-jp: 'Noto Sans JP Variable', 'Hiragino Sans', sans-serif;
 
-  --color-accent: #b5a8ff;
-  --color-accent-10: rgba(181, 168, 255, 0.1);
-  --color-accent-25: rgba(181, 168, 255, 0.25);
-  --color-on-accent: #0a0d11;
+	--text-display-xl: clamp(2.25rem, 1.1rem + 3.1vw, 4.25rem);
+	--text-display-xl--line-height: 0.96;
+	--text-display-xl--letter-spacing: -0.02em;
+	--text-display: clamp(2rem, 1.2rem + 2.2vw, 3.5rem);
+	--text-display--line-height: 1;
+	--text-display--letter-spacing: -0.02em;
+	--text-title: clamp(1.5rem, 1.05rem + 1.1vw, 2.25rem);
+	--text-title--line-height: 1.05;
+	--text-title--letter-spacing: -0.015em;
+	--text-heading: 1.25rem;
+	--text-heading--line-height: 1.2;
+	--text-heading--letter-spacing: -0.01em;
+	--text-body: 1rem;
+	--text-body--line-height: 1.55;
+	--text-small: 0.875rem;
+	--text-small--line-height: 1.4;
+	--text-label: 0.8125rem;
+	--text-label--line-height: 1.2;
 
-  --color-status-airing: #7ddb84;
-  --color-status-finished: #5ba8e8;
-  --color-status-upcoming: #e8b45b;
-  --color-status-dropped: #e86b6b;
+	--radius-md: 10px;
+	--radius-lg: 16px;
 
-  --radius-md: 8px;
-  --radius-sm: 6px;
+	--shadow-lift: 0 14px 30px -12px rgb(8 8 16 / 0.7);
+	--shadow-float: 0 28px 70px -16px rgb(8 8 16 / 0.85), 0 0 0 1px rgb(205 214 244 / 0.08);
 
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, 'Noto Sans JP', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--duration-fast: 160ms;
+	--duration-base: 240ms;
+	--duration-slow: 400ms;
+
+	--container-content: 1552px;
+
+	/* Legacy names, kept only so pages not yet rebuilt render in the new palette.
+	   Delete this block once every page uses the tokens above. */
+	--color-bg-base: var(--color-canvas);
+	--color-bg-surface: var(--color-surface-1);
+	--color-bg-elevated: var(--color-surface-2);
+	--color-bg-highest: var(--color-surface-3);
+	--color-text-primary: var(--color-ink);
+	--color-text-secondary: var(--color-ink-2);
+	--color-text-muted: var(--color-ink-3);
+	--color-accent-10: rgb(137 180 250 / 0.1);
+	--color-accent-25: rgb(137 180 250 / 0.25);
+	--color-status-airing: var(--color-live);
+	--color-status-finished: #89dceb;
+	--color-status-upcoming: var(--color-warning);
+	--color-status-dropped: var(--color-danger);
+	--radius-sm: 6px;
+	--font-mono: var(--font-sans);
 }
 
+/* Legacy, see above. */
 :root {
-  --border-hairline: 1px solid rgba(245, 247, 250, 0.08);
-  --border-strong: 1px solid rgba(245, 247, 250, 0.14);
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.5);
-  --transition-fast: 0.18s ease;
+	--border-hairline: 1px solid var(--color-line);
+	--border-strong: 1px solid var(--color-line-strong);
+	--shadow-card: var(--shadow-lift);
+	--transition-fast: 160ms;
 }
 
-html {
-  background: var(--color-bg-base);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  color-scheme: dark;
+@layer base {
+	/* Cover tint: every title's coverColor lands at one lightness with capped chroma,
+	   so loud covers can't take over a page. No coverColor falls back to a neutral grey. */
+	* {
+		--tint: oklch(from var(--tint-raw, #45475a) 0.62 min(c, 0.11) h);
+	}
+
+	html {
+		background: var(--color-canvas);
+		color: var(--color-ink);
+		color-scheme: dark;
+		scroll-padding-top: 80px;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	body {
+		margin: 0;
+		min-height: 100dvh;
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	:lang(ja) {
+		font-family: var(--font-jp);
+	}
+
+	::selection {
+		background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+	}
+
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-surface-3) transparent;
+	}
+
+	input,
+	textarea {
+		caret-color: var(--color-accent);
+	}
+
+	:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid var(--color-accent-ink);
+		outline-offset: 3px;
+		border-radius: 8px;
+	}
+
+	button:not(:disabled),
+	[role='button']:not(:disabled) {
+		cursor: pointer;
+	}
 }
 
-body { margin: 0; min-height: 100dvh; }
+@layer components {
+	/* Page container: 1552px of content, gutters from 16px to 64px. */
+	.wrap {
+		--gutter: clamp(16px, 3.4vw, 64px);
+		width: 100%;
+		max-width: calc(var(--container-content) + 2 * var(--gutter));
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
+	.wrap-wide {
+		--gutter: clamp(16px, 2vw, 40px);
+		width: 100%;
+		max-width: 1880px;
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
 
-::selection { background: var(--color-accent-25); }
+	.wordmark {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		font: 700 26px/1 var(--font-display);
+		letter-spacing: -0.045em;
+	}
+	.wordmark i {
+		order: 2;
+		flex: none;
+		width: 9px;
+		height: 9px;
+		margin-left: -6px;
+		margin-bottom: 4px;
+		align-self: flex-end;
+		border-radius: 2px;
+		background: var(--color-accent);
+		transform: skewX(-12deg);
+	}
 
-/* Browser chrome we did not draw still ships with this page. A default light
-   scrollbar on a near-black surface is the loudest tell that nobody looked. */
-* { scrollbar-width: thin; scrollbar-color: rgba(245, 247, 250, 0.16) transparent; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(245, 247, 250, 0.16);
-  background-clip: content-box;
-  border: 3px solid transparent;
-  border-radius: 9999px;
+	kbd {
+		display: inline-grid;
+		place-items: center;
+		min-width: 22px;
+		height: 22px;
+		padding: 0 6px;
+		border-radius: 6px;
+		font: 600 11px/1 var(--font-sans);
+		color: var(--color-ink-2);
+		background: var(--color-surface-3);
+		box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35);
+	}
+
+	.eyebrow {
+		font-size: var(--text-small);
+		font-weight: 600;
+		color: var(--color-accent-ink);
+	}
+
+	.dot-sep > * + *::before {
+		content: '·';
+		margin: 0 0.5em;
+		color: var(--color-ink-3);
+	}
+
+	.num {
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Designed fallback for cover and banner art: the title's tint as a gradient,
+	   with its name in the display face. The <img> sits on top when it loads. */
+	.eruki-img {
+		position: relative;
+		display: block;
+		overflow: hidden;
+		isolation: isolate;
+		container-type: inline-size;
+		background:
+			radial-gradient(90% 70% at 85% 0%, color-mix(in oklab, var(--tint) 55%, transparent), transparent 70%),
+			radial-gradient(70% 60% at 0% 100%, color-mix(in oklab, var(--tint) 35%, var(--color-canvas)), transparent 75%),
+			linear-gradient(
+				165deg,
+				color-mix(in oklab, var(--tint) 42%, var(--color-surface-1)),
+				color-mix(in oklab, var(--tint) 14%, var(--color-canvas))
+			);
+	}
+	.eruki-img::after {
+		content: attr(data-alt);
+		position: absolute;
+		inset: auto 9% 8% 9%;
+		z-index: -1;
+		display: -webkit-box;
+		-webkit-line-clamp: 4;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		font: 700 clamp(11px, 9.5cqi, 26px) / 1.02 var(--font-display);
+		letter-spacing: -0.02em;
+		color: color-mix(in oklab, var(--tint) 25%, #fff8f0);
+		opacity: 0.92;
+	}
+	.eruki-img.art-quiet::after {
+		display: none;
+	}
+	.eruki-img > img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 600ms var(--ease-out);
+	}
+
+	.progress {
+		height: 4px;
+		overflow: hidden;
+		border-radius: 4px;
+		background: rgb(205 214 244 / 0.14);
+	}
+	.progress > span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--color-accent);
+		transform-origin: left;
+		transform: scaleX(var(--p, 0));
+		transition: transform 900ms var(--ease-out);
+	}
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(245, 247, 250, 0.28); background-clip: content-box; }
-::-webkit-scrollbar-corner { background: transparent; }
 
-input, textarea { caret-color: var(--color-accent); }
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+/* Line clamps stay unlayered so a display utility on the same element can't undo them. */
+.clamp-1,
+.clamp-2,
+.clamp-3,
+.clamp-4 {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
-
-/* Form controls opt out of the offset accent ring: on a field it reads as a
-   stray box floating around the input rather than as part of it. They are not
-   left without an indicator - each one draws a tight neutral ring on its own
-   box instead, which WCAG 2.4.7 still requires and which sits flush with the
-   field's radius. */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
-}
+.clamp-1 { -webkit-line-clamp: 1; }
+.clamp-2 { -webkit-line-clamp: 2; }
+.clamp-3 { -webkit-line-clamp: 3; }
+.clamp-4 { -webkit-line-clamp: 4; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		transition-delay: 0ms !important;
+		scroll-behavior: auto !important;
+	}
 }
