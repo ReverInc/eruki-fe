@@ -3,9 +3,9 @@ name: Eruki
 description: A cinematic anime streaming site. A calm Catppuccin Mocha stage, one soft blue accent, and each show's own cover colour setting the mood.
 colors:
   canvas: "#11111b"
-  surface-1: "#1e1e2e"
-  surface-2: "#313244"
-  surface-3: "#45475a"
+  surface-1: "#181825"
+  surface-2: "#1e1e2e"
+  surface-3: "#313244"
   line: "rgb(205 214 244 / 0.09)"
   line-strong: "rgb(205 214 244 / 0.16)"
   ink: "#cdd6f4"
@@ -102,9 +102,9 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 | Role | Token | Value | Use |
 |---|---|---|---|
 | Page | `canvas` | #11111b (Crust) | Page background, behind everything |
-| Panel | `surface-1` | #1e1e2e | Episode list, player frame, header and tab bar on scroll |
-| Control | `surface-2` | #313244 | Inputs, rows, ghost buttons, dropdowns |
-| Raised | `surface-3` | #45475a | Hover, selected row, active segment |
+| Panel | `surface-1` | #181825 (Mantle) | Episode list, player frame, header and tab bar on scroll |
+| Control | `surface-2` | #1e1e2e (Base) | Inputs, rows, ghost buttons, dropdowns |
+| Raised | `surface-3` | #313244 (Surface 0) | Hover, selected row, active segment |
 | Text | `ink` | #cdd6f4 | Titles, body, primary labels |
 | Secondary text | `ink-2` | #c6cfee | Metadata, descriptions |
 | Muted text | `ink-3` | #bac2de | Dates, counts, captions |
@@ -113,7 +113,7 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 | Live | `live` | #a6e3a1 | The "airing now" dot only |
 | Warning, danger | `warning`, `danger` | #f9e2af, #f38ba8 | Error and alert states only |
 
-**Contrast (WCAG):** ink on canvas 13.0:1, ink-3 on canvas 10.6:1, ink-3 on surface-3 5.2:1, on-accent on accent 7.8:1, on-accent on accent-press 6.0:1. Every text pair above passes AA.
+**Contrast (WCAG):** ink on canvas 13.0:1, ink-3 on canvas 10.6:1, ink-3 on surface-3 7.1:1, on-accent on accent 7.8:1, on-accent on accent-press 6.0:1. Every text pair above passes AA.
 
 **Cover tint.** Set `--tint-raw` from `coverColor` on the element that owns the title. The system derives `--tint` from it:
 
@@ -121,7 +121,7 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 * { --tint: oklch(from var(--tint-raw, #45475a) 0.62 min(c, 0.11) h); }
 ```
 
-Every tint lands at the same lightness with capped chroma, so a neon pink cover and a pale beige one sit at the same weight. A title with no `coverColor` falls back to `surface-3`. Mix `--tint` into surfaces with `color-mix(in oklab, …)` at 12–14% for rows and washes, and up to 40% only in the hero gradient.
+Every tint lands at the same lightness with capped chroma, so a neon pink cover and a pale beige one sit at the same weight. A title with no `coverColor` falls back to a neutral grey (#45475a). Mix `--tint` into surfaces with `color-mix(in oklab, …)` at 12–14% for rows and washes, and up to 40% only in the hero gradient.
 
 ## Typography
 
@@ -180,7 +180,7 @@ Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only f
 
 ## Depth
 
-Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour for depth before shadow.
+Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour for depth before shadow. The steps are deliberately small (Crust, Mantle, Base, Surface 0), so any panel that sits on the canvas also gets a 1px `line` ring to keep its edge.
 
 - `shadow-lift` (`0 14px 30px -12px rgb(8 8 16 / .7)`): cards and art on hover.
 - `shadow-float` (`0 28px 70px -16px rgb(8 8 16 / .85)` plus a 1px `line` ring): player, poster, dropdowns, dialogs.

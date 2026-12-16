@@ -2,9 +2,9 @@
 document.head.insertAdjacentHTML('beforeend', `<style type="text/tailwindcss">
 @theme static {
   --color-canvas: #11111b;
-  --color-surface-1: #1e1e2e;
-  --color-surface-2: #313244;
-  --color-surface-3: #45475a;
+  --color-surface-1: #181825;
+  --color-surface-2: #1e1e2e;
+  --color-surface-3: #313244;
   --color-line: rgb(205 214 244 / 0.09);
   --color-line-strong: rgb(205 214 244 / 0.16);
   --color-ink: #cdd6f4;
