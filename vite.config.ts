@@ -7,7 +7,9 @@ import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
 	define: {
-		__APP_VERSION__: JSON.stringify(pkg.version)
+		__APP_VERSION__: JSON.stringify(pkg.version),
+		// Workers Builds sets this; local builds have no commit to show.
+		__APP_COMMIT__: JSON.stringify(process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? '')
 	},
 	plugins: [
 		tailwindcss(),
