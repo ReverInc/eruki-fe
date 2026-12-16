@@ -23,12 +23,12 @@ This audit is the evidence for [the redesign goals](goals.md). It reviews commit
 
 Five agents each audited one slice in parallel: discover pages, title flow, shell and design system, login removal, and outside references. A sixth agent then checked 17 of the main claims against the code. It confirmed 13, found 3 partly right, and found 1 wrong. This document keeps only the claims that held, and it states the limits of the partly right ones.
 
-A second pass opened the live site in a browser at 1440 by 900 and 500 by 900 pixels, without signing in. It also called the public API with plain GET requests. The screenshots are in [`live/`](live/).
+A second pass opened the live site in a browser at 1440 by 900 and 500 by 900 pixels, without signing in. It also called the public API with plain GET requests. The owner then added three screenshots from their own laptop, at 1920 pixels wide in UTC+7. All screenshots are in [`live/`](live/), and the owner's start with `owner-`.
 
 The audit has four limits:
 
-- **Cover images did not load in the audit browser.** AniList's image CDN refused that browser, so every screenshot shows alt text where a cover should be. The layout around the images is still real.
-- **The audit browser ran in UTC.** It cannot show the schedule's time zone bug, which needs a viewer east or west of UTC.
+- **Cover images did not load in the audit browser.** AniList's image CDN refused that browser, so its screenshots show alt text where a cover should be. The owner's screenshots show covers and banners loading normally.
+- **The audit browser ran in UTC.** The owner's schedule screenshot covers UTC+7, but only for a visit after 07:00 local time, when the time zone bug does not show.
 - **No Lighthouse run.** The audit browser has no DevTools or Lighthouse tool. Performance findings come from load functions and markup, not from measurements.
 - **No live view of miruro.tv.** Its pages need JavaScript. Its patterns come from its 2024 open-source code.
 
@@ -39,11 +39,11 @@ The live site confirmed four code findings:
 - **"Continue watching" ignores local history.** After one episode was opened, `/history` listed it at 1:10 of 23:40, but the home rail still showed only a sign-in prompt ([mobile home](live/mobile-home.jpg)).
 - **The mobile watch page opens scrolled past the player.** At 500 pixels wide, the top of the player loads under the header ([mobile watch](live/mobile-watch.jpg)).
 - **Search does not fill the header box.** `/search?q=frieren` shows results, but the header search box is empty ([desktop search](live/desktop-search.jpg)).
-- **Posters skip the title page.** Search results, seasonal covers and every home rail link to `/watch`.
+- **Posters skip the title page.** Search results, seasonal covers and the home rails link to `/watch`. For the "Latest episodes" rail that is the right target, because each card is one episode ([owner home](live/owner-home-1920.jpg)). For titles, it is not.
 
 It also showed five problems the code reading missed:
 
-- **The seasonal page opens on a season that has not started.** In December, `currentSeason()` returns next year's winter (`src/lib/domain/season.ts:8`). Every card on the default page reads "Upcoming", and the home "Popular this season" rail lists the same unaired titles ([desktop seasonal](live/desktop-seasonal.jpg)). The fall shows that are airing are one click away.
+- **The seasonal page opens on a season that has not started.** In December, `currentSeason()` returns next year's winter (`src/lib/domain/season.ts:8`). Every card on the default page reads "Upcoming", and the home "Popular this season" rail lists the same unaired titles ([owner seasonal](live/owner-seasonal-1920.jpg)). The fall shows that are airing are one click away.
 - **Unaired episodes look playable.** The API lists future episodes when its source knows them: `/api/anime/152677/episodes` returned episodes 11 to 13 with air dates up to 30 December. The watch page offers "Ep 11" as the next button, and both episode lists link to all three. This corrects the earlier claim that the backend lists only aired episodes. That holds for some sources only.
 - **The episode list fails for some titles and the page has no fallback.** `/api/anime/207329/episodes` returned a 502 from the API host, twice, while `/health` returned `ok`. The watch page then showed "Couldn't load episodes" and disabled both "Ep" buttons, although the title's episode count was already on the page ([desktop watch](live/desktop-watch.jpg)).
 - **The countdown reads "Episode 11 in now".** `NextEpCountdown` prints "in" before `formatCountdown()`, which returns "now" for any time in the past (`src/lib/features/watch/NextEpCountdown.svelte:30`, `src/lib/domain/airing.ts:20`). On the live page it showed this under a date from the previous day.
@@ -52,13 +52,14 @@ It also showed five problems the code reading missed:
 The live pages also showed smaller layout problems:
 
 - **The mobile schedule cuts off the selected day.** The day names scroll sideways with a visible scrollbar, and "Wednesday" is cut at the edge ([mobile schedule](live/mobile-schedule.jpg)).
-- **Schedule rows draw a second box inside the card.** Rows that share an hour show an inner border that ends before the time ([desktop schedule](live/desktop-schedule.jpg)).
+- **Seasonal cards leave gaps.** Cards in one row stretch to the longest synopsis, so short ones end in empty space above their tags ([owner seasonal](live/owner-seasonal-1920.jpg)).
+- **The home hero takes half a laptop screen.** At 1920 by 1032 pixels, the banner ends about 600 pixels down, and the first episode row starts near the fold ([owner home](live/owner-home-1920.jpg)).
 - **The home "Continue watching" panel loads after the rest of the page.** It appeared between two screenshots and pushed the rails down. This was seen, not measured, so the layout shift score is unknown.
 - **`/history` has no empty state.** With no entries, it shows only the sign-in banner.
 
 ## The main flow has bugs that a redesign must fix
 
-- **The schedule uses the server's time zone.** The week window and the default day are computed with the server's `new Date()` (`src/routes/schedule/+page.server.ts:24,38-43`), but the page groups airings by the browser's time zone (`src/lib/domain/airing.ts:62-68`). For a viewer in UTC+7, airings between Sunday 00:00 and 07:00 fall outside the fetched week, and before 07:00 the default day is yesterday.
+- **The schedule fetches its week in the server's time zone.** Times and day columns use the browser's time zone, so a viewer in UTC+7 sees correct local times ([owner schedule](live/owner-schedule-1920.jpg)). But the week window and the default day come from the server's `new Date()` (`src/routes/schedule/+page.server.ts:24,38-43`), which is UTC on Cloudflare. For a viewer in UTC+7 this has two narrow effects. Airings on Sunday between 00:00 and 07:00 local time are missing from the week. A visit between 00:00 and 07:00 local time opens on yesterday. The fix is small: send the viewer's offset or compute the window in the browser.
 - **Links to upcoming episodes can play the wrong episode.** Schedule rows link to `/watch?ep=N` for an episode that has not aired (`src/lib/features/schedule/ScheduleRows.svelte:54`). When the episode source lists only aired episodes, the watch page falls back to the first listed episode and keeps `?ep=N` in the URL (`src/routes/watch/[id]/[[slug]]/+page.svelte:46-48`). When the source lists future episodes too, the page offers an episode that cannot play yet. See [the live findings](#the-live-site-confirms-the-main-bugs-and-shows-five-more).
 - **API failures look like empty results.** All four discover loaders turn an error into `[]` (`src/routes/search/+page.server.ts:71-73`, `seasonal/+page.server.ts:32-34`, `schedule/+page.server.ts:45-47`, `+page.server.ts:16-18`). Users see "No results" when the API is down.
 - **Search ignores relevance.** The sort allowlist leaves out `SEARCH_MATCH` and defaults to popularity (`src/routes/search/+page.server.ts:20,30-32`). The API supports a genre filter, but the UI does not offer one.
