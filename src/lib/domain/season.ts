@@ -1,13 +1,18 @@
 export const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'] as const;
 export type Season = (typeof SEASONS)[number];
 
+/**
+ * The broadcast season a date falls in, by calendar quarter: January to March
+ * is WINTER, April to June SPRING, July to September SUMMER, October to
+ * December FALL, all of the same year. That is how AniList files shows, so
+ * December is FALL of its own year, not WINTER of the next (which listed shows
+ * that hadn't started yet). Read in UTC, matching the API's own default.
+ */
 export function currentSeason(date: Date): { season: Season; year: number } {
-	const month = date.getMonth();
-	const year = date.getFullYear();
+	return { season: SEASONS[Math.floor(date.getUTCMonth() / 3)]!, year: date.getUTCFullYear() };
+}
 
-	if (month === 11) return { season: 'WINTER', year: year + 1 };
-	if (month <= 1) return { season: 'WINTER', year };
-	if (month <= 4) return { season: 'SPRING', year };
-	if (month <= 7) return { season: 'SUMMER', year };
-	return { season: 'FALL', year };
+/** "Fall 2026" */
+export function seasonLabel(s: { season: Season; year: number }): string {
+	return `${s.season[0]}${s.season.slice(1).toLowerCase()} ${s.year}`;
 }
