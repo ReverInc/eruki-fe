@@ -4,7 +4,7 @@ Eruki is an anime streaming site. This repository is the SvelteKit frontend. The
 
 ## Run it locally
 
-Requires Node 22.17 or later and pnpm 10.
+Requires pnpm 10 and Node 22.17 or later. Cloudflare builds use the version in `.node-version` (Node 26).
 
 ```sh
 pnpm install
