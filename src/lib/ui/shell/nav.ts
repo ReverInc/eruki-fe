@@ -1,6 +1,6 @@
 import {
+	BooksIcon,
 	CalendarBlankIcon,
-	ClockCounterClockwiseIcon,
 	HouseIcon,
 	MagnifyingGlassIcon,
 	SparkleIcon
@@ -13,7 +13,7 @@ export const MAIN_NAV: NavItem[] = [
 	{ href: '/', label: 'Home', icon: HouseIcon },
 	{ href: '/seasonal', label: 'Seasonal', icon: SparkleIcon },
 	{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
-	{ href: '/history', label: 'History', icon: ClockCounterClockwiseIcon }
+	{ href: '/library', label: 'Library', icon: BooksIcon }
 ];
 
 /** Bottom tab bar on phones. Search takes Seasonal's place; Home links to Seasonal. */
@@ -21,7 +21,7 @@ export const TAB_NAV: NavItem[] = [
 	{ href: '/', label: 'Home', icon: HouseIcon },
 	{ href: '/search', label: 'Search', icon: MagnifyingGlassIcon },
 	{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
-	{ href: '/history', label: 'History', icon: ClockCounterClockwiseIcon }
+	{ href: '/library', label: 'Library', icon: BooksIcon }
 ];
 
 /** Home matches only itself; every other item matches its subpaths too. */

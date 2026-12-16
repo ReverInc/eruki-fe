@@ -8,8 +8,8 @@ describe('isActive', () => {
 	});
 
 	it('matches a section and its subpaths, not lookalikes', () => {
-		expect(isActive('/history', '/history')).toBe(true);
-		expect(isActive('/history/saved', '/history')).toBe(true);
-		expect(isActive('/historyx', '/history')).toBe(false);
+		expect(isActive('/library', '/library')).toBe(true);
+		expect(isActive('/library/saved', '/library')).toBe(true);
+		expect(isActive('/libraryx', '/library')).toBe(false);
 	});
 });

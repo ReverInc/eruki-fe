@@ -12,6 +12,7 @@
 	import RelatedList from '#lib/features/info/RelatedList.svelte';
 	import CastList from '#lib/features/info/CastList.svelte';
 	import TrailerEmbed from '#lib/features/info/TrailerEmbed.svelte';
+	import SaveButton from '#lib/features/library/SaveButton.svelte';
 	import { readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
@@ -180,6 +181,15 @@
 						><PlayIcon weight="fill" aria-hidden="true" />{action.label}</a
 					>
 				{/if}
+				<SaveButton
+					title={{
+						animeId: anime.id,
+						romaji: anime.title.romaji,
+						name,
+						coverImage: anime.coverImage,
+						coverColor: anime.coverColor
+					}}
+				/>
 				{#if resumeNote && entry}
 					<span class="num text-small text-ink-2">{resumeNote} in episode {entry.episodeNumber}</span>
 				{:else if !action && anime.nextAiringEpisode && mounted}

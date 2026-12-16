@@ -1,0 +1,86 @@
+import { z } from 'zod';
+
+/**
+ * Titles saved for later, kept in this browser only (no accounts). One rune
+ * store so the info page's Save button and the Library page agree, and a
+ * `storage` listener so another tab's change shows up here too.
+ */
+const STORAGE_KEY = 'eruki:saved:v1';
+const MAX_SAVED = 500;
+
+const SavedSchema = z.object({
+	animeId: z.number().int(),
+	/** Romaji title, for the address slug. */
+	romaji: z.string(),
+	name: z.string(),
+	coverImage: z.string().nullable(),
+	coverColor: z.string().nullable(),
+	savedAt: z.string()
+});
+
+export type SavedTitle = z.infer<typeof SavedSchema>;
+
+export const saved: { items: SavedTitle[]; ready: boolean } = $state({ items: [], ready: false });
+
+function storage(): Storage | null {
+	try {
+		return typeof localStorage === 'undefined' ? null : localStorage;
+	} catch {
+		return null;
+	}
+}
+
+/** Invalid rows are dropped one by one, so one bad row does not cost the rest. */
+export function readSaved(): SavedTitle[] {
+	let parsed: unknown;
+	try {
+		const raw = storage()?.getItem(STORAGE_KEY);
+		parsed = raw ? JSON.parse(raw) : [];
+	} catch {
+		return [];
+	}
+	if (!Array.isArray(parsed)) return [];
+	return parsed.flatMap((row) => {
+		const r = SavedSchema.safeParse(row);
+		return r.success ? [r.data] : [];
+	});
+}
+
+function write(items: SavedTitle[]): void {
+	saved.items = items;
+	try {
+		storage()?.setItem(STORAGE_KEY, JSON.stringify(items));
+	} catch {
+		/* quota or blocked storage: kept for this visit only */
+	}
+}
+
+let listening = false;
+
+/** Call from onMount; safe to call more than once. */
+export function loadSaved(): void {
+	saved.items = readSaved();
+	saved.ready = true;
+	if (listening || typeof window === 'undefined') return;
+	listening = true;
+	window.addEventListener('storage', (e) => {
+		if (e.key === STORAGE_KEY || e.key === null) saved.items = readSaved();
+	});
+}
+
+export function isSaved(animeId: number): boolean {
+	return saved.items.some((s) => s.animeId === animeId);
+}
+
+export function save(title: Omit<SavedTitle, 'savedAt'>): void {
+	const rest = readSaved().filter((s) => s.animeId !== title.animeId);
+	write([{ ...title, savedAt: new Date().toISOString() }, ...rest].slice(0, MAX_SAVED));
+}
+
+export function unsave(animeId: number): void {
+	write(readSaved().filter((s) => s.animeId !== animeId));
+}
+
+export function clearSaved(): void {
+	write([]);
+}

@@ -28,7 +28,7 @@
 {#if entries.length > 0}
 	<section aria-labelledby="continue">
 		<SectionHead id="continue" title="Continue watching">
-			{#snippet aside()}<a class="see-all" href="/history">History</a>{/snippet}
+			{#snippet aside()}<a class="see-all" href="/library">Library</a>{/snippet}
 		</SectionHead>
 		<ul class="cw-grid">
 			{#each entries.slice(0, MAX) as entry (entry.animeId)}
