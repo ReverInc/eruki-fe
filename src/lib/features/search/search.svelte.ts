@@ -26,6 +26,8 @@ export const search: {
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let searchToken = 0;
+/** The term the current results answer, so a new query never shows another query's titles. */
+let resultsFor = '';
 
 export function trimmedQuery(): string {
 	return search.query.trim();
@@ -67,10 +69,12 @@ async function run(term: string): Promise<void> {
 		const res = await searchAnime({ fetch: window.fetch }, { q: term, page: 1 });
 		if (token !== searchToken) return;
 		search.results = res.items.slice(0, 6);
+		resultsFor = term;
 		search.failed = false;
 	} catch {
 		if (token !== searchToken) return;
 		search.results = [];
+		resultsFor = '';
 		search.failed = true;
 	} finally {
 		if (token === searchToken) search.loading = false;
@@ -84,9 +88,18 @@ export function queryChanged(): void {
 	if (term.length < MIN_QUERY) {
 		searchToken++;
 		search.results = [];
+		resultsFor = '';
 		search.loading = false;
 		search.failed = false;
 		return;
+	}
+	// Pending from the first keystroke: the dropdown says "Searching…", not "No titles match".
+	search.loading = true;
+	search.failed = false;
+	// Typing more keeps the last titles on screen; a different query drops them.
+	if (!resultsFor || !term.toLowerCase().startsWith(resultsFor.toLowerCase())) {
+		search.results = [];
+		resultsFor = '';
 	}
 	debounceTimer = setTimeout(() => run(term), 250);
 }

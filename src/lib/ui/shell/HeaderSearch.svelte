@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { MagnifyingGlassIcon, StarIcon, ClockCounterClockwiseIcon } from 'phosphor-svelte';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
+	import Art from '#lib/ui/Art.svelte';
 	import { altTitle, infoHref, mainTitle } from '#lib/domain/title.ts';
 	import {
 		clearRecent,
@@ -173,12 +174,7 @@
 					{#if option.kind === 'title'}
 						{@const a = option.anime}
 						{@const alt = altTitle(a.title)}
-						<span
-							class="eruki-img art-quiet aspect-[2/3] w-11 rounded-md"
-							style:--tint-raw={a.coverColor ?? undefined}
-						>
-							{#if a.coverImage}<img src={a.coverImage} alt="" loading="lazy" referrerpolicy="no-referrer" />{/if}
-						</span>
+						<Art src={a.coverImage} title={mainTitle(a.title)} tint={a.coverColor} quiet class="aspect-[2/3] w-11 rounded-md" />
 						<span class="min-w-0">
 							<span class="clamp-1 text-[15px] leading-snug font-semibold">{@render marked(mainTitle(a.title))}</span>
 							{#if alt}<span class="clamp-1 text-small text-ink-3">{@render marked(alt)}</span>{/if}
