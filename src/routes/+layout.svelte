@@ -11,6 +11,8 @@
 
 	// The watch page uses the wider container so the player can grow on large screens.
 	const wide = $derived(page.route.id?.startsWith('/watch') ?? false);
+	// Home's hero runs under the transparent header, so it skips the header's padding.
+	const bleed = $derived(page.route.id === '/');
 </script>
 
 <svelte:head>
@@ -28,7 +30,7 @@
 
 <SiteHeader {wide} />
 <div class="flex min-h-dvh flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
-	<main id="main" class="flex-1 pt-16">
+	<main id="main" class={['flex-1', !bleed && 'pt-16']}>
 		{@render children()}
 	</main>
 	<SiteFooter />

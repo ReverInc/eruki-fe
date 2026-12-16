@@ -88,3 +88,14 @@ export function latestWindow(now: Date, days: number): { from: number; to: numbe
 export function newestFirst<T extends { airingAt: number }>(items: T[], limit: number): T[] {
 	return [...items].sort((a, b) => b.airingAt - a.airingAt).slice(0, limit);
 }
+
+/** "just now", "14m ago", "14h ago", "1 day ago", "3 days ago". For times already past. */
+export function formatAgo(unixSec: number, nowMs: number): string {
+	const minutes = Math.floor((nowMs - unixSec * 1000) / 60_000);
+	if (minutes < 1) return 'just now';
+	if (minutes < 60) return `${minutes}m ago`;
+	const hours = Math.floor(minutes / 60);
+	if (hours < 24) return `${hours}h ago`;
+	const days = Math.floor(hours / 24);
+	return days === 1 ? '1 day ago' : `${days} days ago`;
+}

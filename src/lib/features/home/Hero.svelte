@@ -1,0 +1,145 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { PlayIcon, StarIcon } from 'phosphor-svelte';
+	import Art from '#lib/ui/Art.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { stripHtml } from '#lib/domain/text.ts';
+	import { infoHref, mainTitle } from '#lib/domain/title.ts';
+	import { slugify } from '#lib/domain/slug.ts';
+	import type { HistoryEntry } from '#lib/domain/progress.ts';
+	import type { Anime } from '#lib/api/schemas/anime.ts';
+
+	/**
+	 * Up to four discovery slides. No auto-rotation: the pager, arrow keys or a
+	 * swipe change the title, with a 400ms crossfade. Titles already in this
+	 * browser's history move to the end so the hero doesn't repeat Continue
+	 * watching, and their button resumes instead of starting at Ep 1.
+	 */
+	let { items }: { items: Anime[] } = $props();
+
+	const MAX = 4;
+	let history = $state<HistoryEntry[]>([]);
+	let current = $state(0);
+
+	onMount(() => {
+		history = readLocalHistory();
+	});
+
+	const watched = $derived(new Map(history.map((h) => [h.animeId, h])));
+	const slides = $derived(
+		[...items.filter((a) => !watched.has(a.id)), ...items.filter((a) => watched.has(a.id))].slice(0, MAX)
+	);
+
+	const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
+
+	function eyebrow(a: Anime): string {
+		const h = watched.get(a.id);
+		if (h) return `Up next for you · Episode ${h.episodeNumber}`;
+		// The day depends on the viewer's zone, so it is added after mount.
+		if (a.nextAiringEpisode && mounted)
+			return `Episode ${a.nextAiringEpisode.episode} airs ${weekday.format(a.nextAiringEpisode.airingAt * 1000)}`;
+		if (a.nextAiringEpisode) return 'Airing now';
+		return a.genres.slice(0, 2).join(', ');
+	}
+
+	function action(a: Anime): { href: string; label: string } {
+		const h = watched.get(a.id);
+		const ep = h && !h.completed ? h.episodeNumber : h ? h.episodeNumber + 1 : 1;
+		return {
+			href: `/watch/${a.id}/${slugify(a.title.romaji)}?ep=${ep}`,
+			label: h ? `Continue Ep ${ep}` : 'Watch Ep 1'
+		};
+	}
+
+	function go(n: number): void {
+		current = (n + slides.length) % slides.length;
+	}
+
+	function onkeydown(e: KeyboardEvent): void {
+		if (e.key === 'ArrowRight') go(current + 1);
+		else if (e.key === 'ArrowLeft') go(current - 1);
+	}
+
+	let x0: number | null = null;
+	function onpointerdown(e: PointerEvent): void {
+		if (e.pointerType !== 'mouse') x0 = e.clientX;
+	}
+	function onpointerup(e: PointerEvent): void {
+		if (x0 === null) return;
+		const dx = e.clientX - x0;
+		x0 = null;
+		if (Math.abs(dx) > 48) go(current + (dx < 0 ? 1 : -1));
+	}
+</script>
+
+{#if slides.length > 0}
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<section
+		class="hero"
+		aria-roledescription="carousel"
+		aria-label="Featured"
+		{onkeydown}
+		{onpointerdown}
+		{onpointerup}
+	>
+		{#each slides as a, i (a.id)}
+			{@const name = mainTitle(a.title)}
+			{@const act = action(a)}
+			{@const active = i === current}
+			<article
+				class={['hero-slide', active && 'is-active']}
+				style:--tint-raw={a.coverColor ?? undefined}
+				aria-roledescription="slide"
+				aria-label="{i + 1} of {slides.length}: {name}"
+				aria-hidden={!active}
+				inert={!active}
+			>
+				<Art src={a.bannerImage ?? a.coverImage} title={name} tint={a.coverColor} quiet eager={i === 0} />
+				<div class="wrap relative z-10 flex h-full flex-col justify-end pt-20 pb-16 md:pb-14">
+					<div class="hero-copy max-w-[min(1080px,100%)]">
+						<p class="eyebrow mb-3">{eyebrow(a)}</p>
+						<h2 class={['hero-title', name.length > 34 && 'is-long']}><a href={infoHref(a)}>{name}</a></h2>
+						<p class="dot-sep num mt-3 text-small text-ink-2 md:text-body">
+							{#if a.meanScore}<span class="font-semibold text-ink"
+									><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+									{a.meanScore}</span
+								>{/if}
+							{#if a.studios[0]}<span>{a.studios[0]}</span>{/if}
+							{#if a.genres.length}<span>{a.genres.slice(0, 2).join(', ')}</span>{/if}
+							<span class="hidden sm:inline">{a.episodes ? `${a.episodes} episodes` : 'Ongoing'}</span>
+						</p>
+						{#if a.description}
+							<p class="clamp-2 mt-3 max-w-[58ch] text-ink-2">{stripHtml(a.description)}</p>
+						{/if}
+						<div class="mt-5 flex items-center gap-4">
+							<a class={buttonVariants()} href={act.href}
+								><PlayIcon weight="fill" aria-hidden="true" />{act.label}</a
+							>
+						</div>
+					</div>
+				</div>
+			</article>
+		{/each}
+
+		{#if slides.length > 1}
+			<div class="absolute inset-x-0 bottom-0 z-10">
+				<div class="wrap flex items-center justify-end gap-1 pb-6">
+					<div class="pager" role="group" aria-label="Choose featured title">
+						{#each slides as a, i (a.id)}
+							<button
+								type="button"
+								class={['seg', i === current && 'is-active']}
+								aria-label={mainTitle(a.title)}
+								aria-current={i === current}
+								onclick={() => go(i)}><span></span></button
+							>
+						{/each}
+					</div>
+				</div>
+			</div>
+		{/if}
+	</section>
+{/if}

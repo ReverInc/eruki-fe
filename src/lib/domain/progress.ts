@@ -100,3 +100,17 @@ export function sanitizeDuration(durationSeconds?: number | null): number | null
 	const floored = Math.floor(durationSeconds);
 	return floored > 0 ? floored : null;
 }
+
+/** "6 min left", or null when the length is unknown or nothing meaningful is left. */
+export function timeLeft(e: { progressSec: number; durationSec: number | null }): string | null {
+	if (e.durationSec === null || e.durationSec <= 0) return null;
+	const minutes = Math.ceil((e.durationSec - e.progressSec) / 60);
+	if (minutes <= 0) return null;
+	return `${minutes} min left`;
+}
+
+/** Share of the episode watched, 0 to 1. */
+export function watchedShare(e: { progressSec: number; durationSec: number | null }): number {
+	if (e.durationSec === null || e.durationSec <= 0) return 0;
+	return Math.min(1, Math.max(0, e.progressSec / e.durationSec));
+}

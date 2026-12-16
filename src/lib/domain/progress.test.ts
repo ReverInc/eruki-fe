@@ -3,6 +3,8 @@ import {
 	formatClock,
 	progressFraction,
 	resumePoint,
+	timeLeft,
+	watchedShare,
 	sanitizeDuration,
 	sanitizePosition
 } from './progress';
@@ -73,5 +75,20 @@ describe('sanitizePosition', () => {
 	it('rejects a negative or non-finite position', () => {
 		expect(sanitizePosition(-1, 1447)).toBeNull();
 		expect(sanitizePosition(Number.NaN, 1447)).toBeNull();
+	});
+});
+
+describe('timeLeft', () => {
+	it('rounds the rest up to whole minutes', () =>
+		expect(timeLeft({ progressSec: 1000, durationSec: 1440 })).toBe('8 min left'));
+	it('is null without a length', () => expect(timeLeft({ progressSec: 10, durationSec: null })).toBeNull());
+	it('is null at the end', () => expect(timeLeft({ progressSec: 1440, durationSec: 1440 })).toBeNull());
+});
+
+describe('watchedShare', () => {
+	it('clamps to 0..1', () => {
+		expect(watchedShare({ progressSec: 720, durationSec: 1440 })).toBe(0.5);
+		expect(watchedShare({ progressSec: 2000, durationSec: 1440 })).toBe(1);
+		expect(watchedShare({ progressSec: 5, durationSec: null })).toBe(0);
 	});
 });

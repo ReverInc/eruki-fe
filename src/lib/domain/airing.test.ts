@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayWindow, formatAbsolute, formatCountdown, groupByHour, latestWindow, newestFirst } from './airing';
+import { dayWindow, formatAbsolute, formatAgo, formatCountdown, groupByHour, latestWindow, newestFirst } from './airing';
 
 const local = (h: number, min = 0) => Math.floor(new Date(2026, 6, 10, h, min).getTime() / 1000);
 
@@ -78,4 +78,16 @@ describe('newestFirst', () => {
 		newestFirst(items, 2);
 		expect(items.map((i) => i.id)).toEqual(['c', 'a', 'b']);
 	});
+});
+
+describe('formatAgo', () => {
+	const now = Date.UTC(2026, 11, 16, 12, 0, 0);
+	const at = (ms: number) => (now - ms) / 1000;
+	it.each([
+		[at(20_000), 'just now'],
+		[at(14 * 60_000), '14m ago'],
+		[at(14 * 3_600_000), '14h ago'],
+		[at(25 * 3_600_000), '1 day ago'],
+		[at(3 * 86_400_000), '3 days ago']
+	])('%s -> %s', (sec, label) => expect(formatAgo(sec, now)).toBe(label));
 });

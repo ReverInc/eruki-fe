@@ -1,58 +1,55 @@
 <script lang="ts">
-	import HeroCarousel from '#lib/features/home/HeroCarousel.svelte';
+	import Hero from '#lib/features/home/Hero.svelte';
 	import ContinueRail from '#lib/features/home/ContinueRail.svelte';
-	import ScheduleBand from '#lib/features/home/ScheduleBand.svelte';
-	import SidePanel from '#lib/features/home/SidePanel.svelte';
-	import PosterCard from '#lib/ui/PosterCard.svelte';
+	import AiringNext from '#lib/features/home/AiringNext.svelte';
+	import EpisodeCard from '#lib/ui/cards/EpisodeCard.svelte';
+	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
+	import Rail from '#lib/ui/Rail.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
-	import { slugify } from '#lib/domain/slug.ts';
+	import { seasonLabel } from '#lib/domain/season.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-
-	const sectionLabel =
-		'text-sm font-semibold text-[var(--color-text-secondary)]';
 </script>
 
 <Seo
 	title="Eruki"
-	description="Watch TV anime with a schedule you can read, episode lists that stay honest, and progress that follows you between devices."
+	description="Watch TV anime with a schedule you can read, episode lists that stay honest, and progress saved in your browser."
 />
 
-<div class="mx-auto flex w-full max-w-[1760px] flex-col gap-8 px-4 py-6 lg:px-8">
-	<HeroCarousel items={data.hero} />
+<h1 class="sr-only">Eruki home</h1>
 
-	<ContinueRail />
+<Hero items={data.hero} />
 
-	<div class="flex flex-col gap-8 lg:grid lg:grid-cols-[1fr_340px] lg:items-start">
-		<section class="flex flex-col gap-3">
-			<div class="flex items-center gap-2">
-				<h2 class={sectionLabel}>Latest episodes</h2>
-				<span
-					class="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]"
+<div class="wrap relative z-10 -mt-2 grid grid-cols-[minmax(0,1fr)] gap-[clamp(40px,4.4vw,72px)] pb-24">
+	<ContinueRail known={[...data.hero, ...data.seasonal, ...data.latest.map((l) => l.anime)]} />
+
+	{#if data.latest.length > 0}
+		<Rail id="latest" title="Latest episodes" kind="episodes">
+			{#snippet note()}
+				<span class="hidden items-center gap-2 pb-1.5 text-small text-ink-3 sm:inline-flex"
+					><span class="size-2 rounded-full bg-live" aria-hidden="true"></span>Updated as they air</span
 				>
-					<span class="h-1.5 w-1.5 rounded-full bg-[var(--color-status-airing)]"></span>
-					Live
-				</span>
-			</div>
-			{#if data.latest.length === 0}
-				<p class="text-sm text-[var(--color-text-muted)]">Nothing aired recently.</p>
-			{:else}
-				<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-					{#each data.latest as item (`${item.anime.id}-${item.episode}`)}
-						<PosterCard
-							anime={item.anime}
-							href="/watch/{item.anime.id}/{slugify(item.anime.title.romaji)}?ep={item.episode}"
-							badge="EP {item.episode}"
-							showMeta={false}
-						/>
-					{/each}
-				</div>
-			{/if}
-		</section>
+			{/snippet}
+			{#each data.latest as item (`${item.anime.id}-${item.episode}`)}
+				<li><EpisodeCard anime={item.anime} episode={item.episode} airingAt={item.airingAt} /></li>
+			{/each}
+		</Rail>
+	{/if}
 
-		<SidePanel title="Popular this season" items={data.seasonal} to="watch" />
-	</div>
+	<AiringNext items={data.schedule} />
 
-	<ScheduleBand items={data.schedule} />
+	{#if data.seasonal.length > 0}
+		<Rail
+			id="popular"
+			title="Popular this season"
+			eyebrow={seasonLabel(data.season)}
+			kind="posters"
+			link={{ href: '/seasonal', label: 'Seasonal' }}
+		>
+			{#each data.seasonal as anime (anime.id)}
+				<li><PosterCard {anime} /></li>
+			{/each}
+		</Rail>
+	{/if}
 </div>
