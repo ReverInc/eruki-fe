@@ -178,23 +178,31 @@ test('switching server remounts the iframe on the same episode', async ({ page }
 });
 
 test('theater mode toggles from our own chrome', async ({ page }) => {
+	// At this size the theater player reaches the top of the viewport, where the
+	// fixed site header sits, so a covered exit button fails the click below.
+	await page.setViewportSize({ width: 1280, height: 720 });
 	await page.goto('/watch/1535/death-note?ep=2');
 
 	const theaterButton = page.locator('button[aria-label="Theater mode"]');
+	const theater = () => page.evaluate(() => document.body.dataset.theater);
 	await expect(theaterButton).toBeVisible({ timeout: 15_000 });
 
-	await theaterButton.click();
-	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('true');
+	// The button is server-rendered, so a click before hydration does nothing.
+	// Click only while theater mode is off, so a retry can't toggle it back.
+	await expect(async () => {
+		if ((await theater()) !== 'true') await theaterButton.click();
+		expect(await theater()).toBe('true');
+	}).toPass({ timeout: 15_000 });
 
 	// Theater turns the player into a fixed overlay that covers the toolbar the
 	// toggle lives in, so exiting has to be reachable from inside the overlay.
-	await page.getByRole('button', { name: 'Exit theater mode' }).click();
-	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
+	await page.getByRole('button', { name: 'Exit theater mode' }).click({ timeout: 5_000 });
+	await expect.poll(theater).toBe('false');
 
 	await theaterButton.click();
-	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('true');
+	await expect.poll(theater).toBe('true');
 	await page.keyboard.press('Escape');
-	await expect.poll(() => page.evaluate(() => document.body.dataset.theater)).toBe('false');
+	await expect.poll(theater).toBe('false');
 });
 
 test('seasonal renders season tabs and info-linked cards', async ({ page }) => {

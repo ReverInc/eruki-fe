@@ -619,6 +619,11 @@
 		height: min(54vw, 900px, 92dvh);
 		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.82), var(--shadow-float);
 	}
+	/* .watch-stage is isolated for .ambience, so the theater player's z-index
+	   only ranks inside it. Lift the whole stage over the fixed header (z-50). */
+	.watch-stage:has(.player.is-theater) {
+		z-index: 60;
+	}
 	.player.is-fullscreen {
 		border-radius: 0;
 		aspect-ratio: auto;

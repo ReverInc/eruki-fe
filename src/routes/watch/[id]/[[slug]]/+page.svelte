@@ -261,7 +261,7 @@
 	type="video.tv_show"
 />
 
-<div class="relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
+<div class="watch-stage relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
 	<div class="ambience opacity-70"></div>
 	<div class="wrap-wide lg:pt-3">
 		<div class="theater">
