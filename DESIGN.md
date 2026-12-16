@@ -2,7 +2,7 @@
 name: Eruki
 description: A cinematic anime streaming site. A calm Catppuccin Mocha stage, one soft blue accent, and each show's own cover colour setting the mood.
 colors:
-  canvas: "#181825"
+  canvas: "#11111b"
   surface-1: "#1e1e2e"
   surface-2: "#313244"
   surface-3: "#45475a"
@@ -101,7 +101,7 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 
 | Role | Token | Value | Use |
 |---|---|---|---|
-| Page | `canvas` | #181825 | Page background, behind everything |
+| Page | `canvas` | #11111b (Crust) | Page background, behind everything |
 | Panel | `surface-1` | #1e1e2e | Episode list, player frame, header and tab bar on scroll |
 | Control | `surface-2` | #313244 | Inputs, rows, ghost buttons, dropdowns |
 | Raised | `surface-3` | #45475a | Hover, selected row, active segment |
@@ -113,7 +113,7 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 | Live | `live` | #a6e3a1 | The "airing now" dot only |
 | Warning, danger | `warning`, `danger` | #f9e2af, #f38ba8 | Error and alert states only |
 
-**Contrast (WCAG):** ink on canvas 12.1:1, ink-3 on canvas 9.9:1, ink-3 on surface-3 5.2:1, on-accent on accent 7.8:1, on-accent on accent-press 6.0:1. Every text pair above passes AA.
+**Contrast (WCAG):** ink on canvas 13.0:1, ink-3 on canvas 10.6:1, ink-3 on surface-3 5.2:1, on-accent on accent 7.8:1, on-accent on accent-press 6.0:1. Every text pair above passes AA.
 
 **Cover tint.** Set `--tint-raw` from `coverColor` on the element that owns the title. The system derives `--tint` from it:
 

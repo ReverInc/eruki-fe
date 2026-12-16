@@ -1,7 +1,7 @@
 // Marquee tokens. Injected as a text/tailwindcss block so every page shares one @theme.
 document.head.insertAdjacentHTML('beforeend', `<style type="text/tailwindcss">
 @theme static {
-  --color-canvas: #181825;
+  --color-canvas: #11111b;
   --color-surface-1: #1e1e2e;
   --color-surface-2: #313244;
   --color-surface-3: #45475a;
