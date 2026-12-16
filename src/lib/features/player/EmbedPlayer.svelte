@@ -219,16 +219,16 @@
 				referrerpolicy="strict-origin-when-cross-origin"
 			></iframe>
 		{/key}
+	{/if}
 
-		{#if theaterMode}
-			<button
-				type="button"
-				class="absolute top-3 right-3 z-20 grid size-11 place-items-center rounded-full bg-black/60 text-white transition-colors duration-(--duration-fast) hover:bg-black/80"
-				aria-label="Exit theater mode"
-				onclick={toggleTheater}
-			>
-				<XIcon class="size-5" aria-hidden="true" />
-			</button>
-		{/if}
+	{#if theaterMode}
+		<button
+			type="button"
+			class="absolute top-3 right-3 z-20 grid size-11 place-items-center rounded-full bg-black/60 text-white transition-colors duration-(--duration-fast) hover:bg-black/80"
+			aria-label="Exit theater mode"
+			onclick={toggleTheater}
+		>
+			<XIcon class="size-5" aria-hidden="true" />
+		</button>
 	{/if}
 </div>
