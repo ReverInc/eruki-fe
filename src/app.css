@@ -420,7 +420,8 @@
 	.hero.is-auto .pager .seg.is-active span::after {
 		animation: hero-dwell var(--hero-dwell) linear;
 	}
-	.hero.is-paused .pager .seg span::after {
+	/* As specific as the rule above, whose shorthand would reset the play state. */
+	.hero.is-auto.is-paused .pager .seg.is-active span::after {
 		animation-play-state: paused;
 	}
 	@keyframes hero-dwell {
