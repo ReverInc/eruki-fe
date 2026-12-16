@@ -1,6 +1,7 @@
 import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { sveltePhosphorOptimize } from 'phosphor-svelte/vite';
 import { defineConfig } from 'vite';
 import pkg from './package.json' with { type: 'json' };
 
@@ -17,6 +18,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter()
-		})
+		}),
+		// Runs after the Svelte compiler and rewrites root icon imports to per-icon
+		// files, so a build doesn't compile all 3000 icons.
+		{ ...sveltePhosphorOptimize(), enforce: 'post' }
 	]
 });
