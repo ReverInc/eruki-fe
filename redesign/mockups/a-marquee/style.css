@@ -1,3 +1,4 @@
+:root { --wash: 255 236 214; }
 /* Marquee: component layer. Tokens live in theme.js (@theme static), so var(--color-*) works here.
    Layer order is declared first so utilities can still override components; fallback-art rules stay
    unlayered because shared/fallback.css is unlayered. */
@@ -7,8 +8,8 @@
 .eruki-img { container-type: inline-size;
   background:
     radial-gradient(90% 70% at 85% 0%, color-mix(in oklab, var(--tint) 55%, transparent), transparent 70%),
-    radial-gradient(70% 60% at 0% 100%, color-mix(in oklab, var(--tint) 35%, #13110f), transparent 75%),
-    linear-gradient(165deg, color-mix(in oklab, var(--tint) 42%, #1c1916), color-mix(in oklab, var(--tint) 14%, #13110f)); }
+    radial-gradient(70% 60% at 0% 100%, color-mix(in oklab, var(--tint) 35%, var(--color-canvas)), transparent 75%),
+    linear-gradient(165deg, color-mix(in oklab, var(--tint) 42%, var(--color-surface-1)), color-mix(in oklab, var(--tint) 14%, var(--color-canvas))); }
 .eruki-img::after { inset: auto 9% 8% 9%; font: 700 clamp(11px, 9.5cqi, 26px)/1.02 var(--font-display);
   letter-spacing: -0.02em; color: color-mix(in oklab, var(--tint) 25%, #fff8f0); opacity: .92; -webkit-line-clamp: 4; }
 .eruki-img.art-quiet::after { display: none; }
@@ -89,7 +90,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
   transition: background var(--duration-fast), transform var(--duration-fast) var(--ease-out); }
 .tabbar a:active i { transform: scale(.92); }
 .tabbar a[aria-current="page"] { color: var(--color-ink); }
-.tabbar a[aria-current="page"] i { background: rgb(200 67 42 / .22); color: var(--color-accent-ink); }
+.tabbar a[aria-current="page"] i { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-accent-ink); }
 @media (min-width: 768px) { .tabbar { display: none; } }
 
 /* ---------- Buttons ---------- */
@@ -98,26 +99,26 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
   transition: background var(--duration-fast), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast); }
 .btn:active { transform: scale(.97); }
 .btn i { font-size: 18px; }
-.btn-primary { background: var(--color-accent); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 20px -10px rgb(200 67 42 / .9); }
+.btn-primary { background: var(--color-accent); color: var(--on-accent, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 20px -10px color-mix(in oklab, var(--color-accent) 90%, transparent); }
 .btn-primary:hover { background: var(--color-accent-hover); }
 .btn-primary:active { background: var(--color-accent-press); }
-.btn-ghost { background: rgb(255 236 214 / .08); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
-.btn-ghost:hover { background: rgb(255 236 214 / .13); }
+.btn-ghost { background: rgb(var(--wash) / .08); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
+.btn-ghost:hover { background: rgb(var(--wash) / .13); }
 .btn-sm { height: 40px; padding: 0 16px; font-size: 14px; }
 .icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; color: var(--color-ink-2); font-size: 20px;
   transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out); }
-.icon-btn:hover { background: rgb(255 236 214 / .09); color: var(--color-ink); }
+.icon-btn:hover { background: rgb(var(--wash) / .09); color: var(--color-ink); }
 .icon-btn:active { transform: scale(.92); }
 .icon-btn:disabled { opacity: .35; pointer-events: none; }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
-  color: var(--color-ink-2); background: rgb(255 236 214 / .07); box-shadow: inset 0 0 0 1px var(--color-line); }
+  color: var(--color-ink-2); background: rgb(var(--wash) / .07); box-shadow: inset 0 0 0 1px var(--color-line); }
 .dot-sep > * + *::before { content: "·"; margin: 0 .5em; color: var(--color-ink-3); }
 
 .eyebrow { font-size: var(--text-label); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-ink); }
 
 /* Progress */
-.progress { height: 4px; border-radius: 4px; background: rgb(255 236 214 / .14); overflow: hidden; }
+.progress { height: 4px; border-radius: 4px; background: rgb(var(--wash) / .14); overflow: hidden; }
 .progress > span { display: block; height: 100%; width: 100%; background: var(--color-accent); transform-origin: left; transform: scaleX(var(--p));
   border-radius: inherit; transition: transform 900ms var(--ease-out); }
 
@@ -127,7 +128,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
   letter-spacing: var(--text-title--letter-spacing); font-weight: 700; }
 .section-head .aside { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .see-all { font-size: 14px; font-weight: 600; color: var(--color-ink-2); padding: 10px 12px; border-radius: 999px; }
-.see-all:hover { color: var(--color-ink); background: rgb(255 236 214 / .07); }
+.see-all:hover { color: var(--color-ink); background: rgb(var(--wash) / .07); }
 
 .rail { display: grid; grid-auto-flow: column; gap: clamp(12px, 1.1vw, 20px); overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px); scrollbar-width: none;
@@ -187,7 +188,7 @@ kbd { font: 600 11px/1 var(--font-sans); min-width: 22px; height: 22px; padding:
 .hero-title a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--color-accent); }
 .pager { display: flex; align-items: center; gap: 4px; }
 .pager button.seg { width: 44px; height: 44px; display: grid; align-items: center; }
-.pager .seg span { height: 3px; border-radius: 3px; background: rgb(255 236 214 / .22); overflow: hidden; display: block; }
+.pager .seg span { height: 3px; border-radius: 3px; background: rgb(var(--wash) / .22); overflow: hidden; display: block; }
 .pager .seg span::after { content: ""; display: block; height: 100%; background: var(--color-ink); transform-origin: left; transform: scaleX(0); }
 .pager .seg.is-done span::after { transform: scaleX(1); }
 .pager .seg.is-active span::after { animation: fill var(--hero-interval, 7s) linear forwards; }
@@ -213,7 +214,7 @@ a.ep-row:hover { background: var(--color-surface-2); }
 .ep-row .n { font: 700 22px/1 var(--font-display); color: var(--color-ink-3); letter-spacing: -0.02em; }
 .ep-row.is-current { background: color-mix(in oklab, var(--tint) 12%, var(--color-surface-1)); box-shadow: inset 3px 0 0 var(--color-accent); }
 .ep-row.is-current .n { color: var(--color-accent-ink); }
-.ep-row.is-unaired { color: var(--color-ink-3); background: repeating-linear-gradient(135deg, transparent 0 10px, rgb(255 236 214 / .025) 10px 20px); }
+.ep-row.is-unaired { color: var(--color-ink-3); background: repeating-linear-gradient(135deg, transparent 0 10px, rgb(var(--wash) / .025) 10px 20px); }
 
 /* Player */
 .player { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: #0c0b0a;
@@ -229,7 +230,7 @@ a.ep-row:hover { background: var(--color-surface-2); }
 .scrub:hover .track { transform: scaleY(1.5); }
 
 .toggle { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-ink-2); }
-.toggle:hover { background: rgb(255 236 214 / .07); color: var(--color-ink); }
+.toggle:hover { background: rgb(var(--wash) / .07); color: var(--color-ink); }
 .toggle .sw { width: 30px; height: 18px; border-radius: 999px; background: var(--color-surface-3); position: relative; flex: none; transition: background var(--duration-fast); }
 .toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink-2);
   transition: transform var(--duration-base) var(--ease-out), background var(--duration-fast); }

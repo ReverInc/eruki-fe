@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../shared/fallback.css">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="palette.js"></script>
 <script src="../vendor/tailwindcss-browser-4.3.5.js"></script>
 <script src="../shared/data.js"></script>
 <script src="app.js"></script>
@@ -197,7 +198,7 @@
           ${img(a.banner || a.cover, '', a.coverColor, `aspect-video w-full ${a.banner ? 'art-quiet' : ''}`)}
           <span class="absolute inset-0 bg-gradient-to-t from-canvas/70 via-transparent to-transparent"></span>
           <span class="ep-badge absolute left-3 top-3 num">EP ${episode}</span>
-          <span class="play-badge absolute right-3 bottom-3 size-11 rounded-full bg-accent text-white grid place-items-center"><i class="ph-fill ph-play text-lg"></i></span>
+          <span class="play-badge absolute right-3 bottom-3 size-11 rounded-full bg-accent text-[var(--on-accent,#fff)] grid place-items-center"><i class="ph-fill ph-play text-lg"></i></span>
         </span>
         <span class="block mt-3 font-semibold leading-snug clamp-1">${esc(a.title)}</span>
         <span class="block text-small text-ink-3 mt-0.5 num">Episode ${episode} · ${fmt.ago(airedAt)}</span>
