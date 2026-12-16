@@ -25,6 +25,7 @@
 	import Poster from '#lib/ui/cards/Poster.svelte';
 	import { getEmbeds, getSkipTimes, reportEmbed } from '#lib/api/endpoints/embeds.ts';
 	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
+	import { preferredServerIndex } from '#lib/features/watch/server-choice.ts';
 	import { readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { skipLabels } from '#lib/features/player/skip.ts';
@@ -111,7 +112,10 @@
 	let category = $state<'sub' | 'dub'>(initialCategory());
 
 	// Server choice resets whenever the episode or category changes, because the
-	// server list itself is refetched and can come back a different length.
+	// server list itself is refetched and can come back a different length. Once
+	// it arrives, the viewer's last pick wins if it is in the list: a server that
+	// works badly on their device (e.g. one whose player can't be paused by touch)
+	// shouldn't come back on every episode and every auto-next.
 	let serverIndex = $state(0);
 	$effect(() => {
 		void ep;
@@ -146,7 +150,9 @@
 		loading = true;
 		getEmbeds({ fetch: window.fetch }, { animeId: id, episode: currentEp, category: cat, t: resume })
 			.then((res) => {
-				if (!cancelled) servers = res.servers;
+				if (cancelled) return;
+				servers = res.servers;
+				serverIndex = preferredServerIndex(res.servers, getPref('pref:server', ''));
 			})
 			.catch(() => {
 				if (cancelled) return;
@@ -206,6 +212,12 @@
 	function setCategory(value: 'sub' | 'dub'): void {
 		category = value;
 		setPref('pref:category', value);
+	}
+
+	function pickServer(index: number): void {
+		serverIndex = index;
+		const server = servers[index];
+		if (server) setPref('pref:server', server.id);
 	}
 
 	let panelOpen = $state(false);
@@ -365,7 +377,7 @@
 									bind:this={serverSelect}
 									class="select"
 									value={serverIndex}
-									onchange={(e) => (serverIndex = Number(e.currentTarget.value))}
+									onchange={(e) => pickServer(Number(e.currentTarget.value))}
 								>
 									{#each servers as s, i (s.id)}
 										<option value={i}>{s.label ?? `Server ${i + 1}`}{s.origin === null ? ' (progress not saved)' : ''}</option>
@@ -407,7 +419,7 @@
 					{/if}
 					{#if servers.length > 1 && !panelOpen}
 						<p>
-							Not playing? <button
+							Not playing, or can't pause? <button
 								type="button"
 								class="min-h-11 font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-accent-ink"
 								onclick={openServers}>Try another server</button
