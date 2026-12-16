@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { readLocalHistory, removeLocalHistory } from '#lib/features/history/local-history.ts';
+	import {
+		clearLocalHistory,
+		readLocalHistory,
+		removeLocalHistory
+	} from '#lib/features/history/local-history.ts';
 	import { formatAbsolute } from '#lib/domain/airing.ts';
 	import {
 		displayTitle,
@@ -28,6 +32,26 @@
 		entries = entries.filter((e) => e.animeId !== animeId);
 	}
 
+	function handleExport(): void {
+		const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = 'eruki-history.json';
+		link.click();
+		// Revoking in the same tick can cancel the download in some browsers.
+		setTimeout(() => URL.revokeObjectURL(url));
+	}
+
+	function handleClear(): void {
+		if (!window.confirm('Clear your watch history from this browser? This cannot be undone.')) return;
+		clearLocalHistory();
+		entries = [];
+	}
+
+	const dataButton =
+		'h-9 shrink-0 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]';
+
 	function watchedAtLabel(entry: HistoryEntry): string {
 		return formatAbsolute(Math.floor(new Date(entry.watchedAt).getTime() / 1000));
 	}
@@ -37,7 +61,24 @@
 <Seo title="History" description="The episodes you have watched." noindex />
 
 <div class="mx-auto flex w-full max-w-[1760px] flex-col gap-6 px-4 py-6 lg:px-8">
-	<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">History</h1>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-col gap-1">
+			<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">History</h1>
+			<p class="text-sm text-[var(--color-text-muted)]">
+				Stored in this browser only. Export it to keep a copy.
+			</p>
+		</div>
+		{#if entries.length > 0}
+			<div class="flex items-center gap-2">
+				<button type="button" class={dataButton} style="border: var(--border-hairline);" onclick={handleExport}>
+					Export
+				</button>
+				<button type="button" class={dataButton} style="border: var(--border-hairline);" onclick={handleClear}>
+					Clear history
+				</button>
+			</div>
+		{/if}
+	</div>
 
 	{#if loaded && entries.length === 0}
 		<EmptyState message="Nothing watched yet." actionHref="/" actionLabel="Browse anime" />

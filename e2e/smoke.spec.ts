@@ -55,6 +55,36 @@ test('continue watching reads unfinished history from this browser', async ({ pa
 	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 });
 
+test('history page clears this browser\'s history after confirming', async ({ page }) => {
+	await page.goto('/history');
+	await page.evaluate(() => {
+		localStorage.setItem(
+			'eruki:history:v1',
+			JSON.stringify([
+				{
+					animeId: 1535,
+					episodeNumber: 3,
+					progressSec: 300,
+					durationSec: 1400,
+					completed: false,
+					category: 'sub',
+					watchedAt: '2026-07-01T00:00:00.000Z',
+					title: 'Death Note',
+					coverImage: null
+				}
+			])
+		);
+	});
+	await page.reload();
+
+	await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
+	page.once('dialog', (dialog) => dialog.accept());
+	await page.getByRole('button', { name: 'Clear history' }).click();
+	await expect(page.getByText('Nothing watched yet.')).toBeVisible();
+	await page.reload();
+	await expect(page.getByText('Nothing watched yet.')).toBeVisible();
+});
+
 test('latest episodes links carry an episode number', async ({ page }) => {
 	await page.goto('/');
 
