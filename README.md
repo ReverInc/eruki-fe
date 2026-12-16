@@ -40,3 +40,22 @@ Each push to a branch other than `master` gets a preview URL. The API answers br
 ## Design
 
 Read [DESIGN.md](DESIGN.md) before changing the UI. Tokens live in `src/app.css`.
+
+## Versioning
+
+The version follows [SemVer](https://semver.org) with an alpha prerelease: `1.0.0-alpha.1`, `1.0.0-alpha.2`, and so on until `1.0.0`. The footer shows it with the short commit of the build, which Workers Builds passes in as `WORKERS_CI_COMMIT_SHA`. Local builds show the version alone.
+
+To cut a release, bump the version on a branch:
+
+```sh
+pnpm version prerelease --preid alpha --no-git-tag-version
+```
+
+After the branch merges, tag the merge commit on `master` and push the tag:
+
+```sh
+git tag v1.0.0-alpha.2
+git push origin v1.0.0-alpha.2
+```
+
+The API in eruki-be keeps its own version.
