@@ -32,7 +32,7 @@ function toISODate(date: Date): string {
 	return `${y}-${m}-${d}`;
 }
 
-export const load: PageServerLoad = async ({ url, fetch }) => {
+export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const selectedDate = parseDate(url.searchParams.get('d'));
 	// Sun-Sat week containing the selected date, local midnight.
 	const weekStartDate = new Date(
@@ -42,13 +42,13 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 	);
 	const weekStart = Math.floor(weekStartDate.getTime() / 1000);
 
-	const schedule = await getSchedule({ fetch }, weekStart, weekStart + 7 * 86400).catch(() => ({
-		items: EMPTY
-	}));
+	const schedule = await getSchedule({ fetch }, weekStart, weekStart + 7 * 86400).catch(() => null);
+	// Only a real result is cached; the empty fallback is not.
+	if (schedule) setHeaders({ 'cache-control': 'public, s-maxage=300' });
 
 	return {
 		selected: toISODate(selectedDate),
 		weekStart,
-		items: schedule.items
+		items: schedule?.items ?? EMPTY
 	};
 };

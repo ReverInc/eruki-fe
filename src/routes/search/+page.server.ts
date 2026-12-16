@@ -23,7 +23,7 @@ export type SearchSeason = Season;
 
 const EMPTY: Anime[] = [];
 
-export const load: PageServerLoad = async ({ url, fetch }) => {
+export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const q = (url.searchParams.get('q') ?? '').trim();
 
 	const sortParam = url.searchParams.get('sort');
@@ -58,6 +58,8 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		} else {
 			res = await getTrending(ctx, { page, perPage: 24 });
 		}
+		// Only a real result is cached; the empty fallback below is not.
+		setHeaders({ 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' });
 		return {
 			q,
 			sort,

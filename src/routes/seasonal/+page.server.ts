@@ -5,7 +5,7 @@ import { currentSeason, SEASONS, type Season } from '#lib/domain/season.ts';
 
 const EMPTY: Anime[] = [];
 
-export const load: PageServerLoad = async ({ url, fetch }) => {
+export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const now = new Date();
 	const defaults = currentSeason(now);
 	const currentYear = now.getFullYear();
@@ -28,6 +28,8 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		// `/api/anime/seasonal` is sorted POPULARITY_DESC server-side and is not
 		// selectable; the old `sort` param was silently discarded upstream.
 		const res = await getSeasonal({ fetch }, { season, year, page, perPage: 24 });
+		// Only a real result is cached; the empty fallback below is not.
+		setHeaders({ 'cache-control': 'public, s-maxage=1800, stale-while-revalidate=86400' });
 		return { season, year, page, items: res.items, hasNextPage: res.pageInfo.hasNextPage };
 	} catch {
 		return { season, year, page, items: EMPTY, hasNextPage: false };

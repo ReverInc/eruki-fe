@@ -19,9 +19,10 @@ function settled<T>(r: PromiseSettledResult<T>, fallback: T): T {
 
 /**
  * Continue Watching reads this browser's history after hydration, so nothing
- * here depends on the visitor and the whole payload stays cacheable.
+ * here depends on the visitor and the whole payload is cached at the edge.
+ * A page built from a failed upstream call is not cached.
  */
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
 	const ctx = { fetch };
 	const now = new Date();
 	const season = currentSeason(now);
@@ -36,6 +37,10 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		getSchedule(ctx, week.from, week.to),
 		getSeasonal(ctx, { season: season.season, year: season.year, perPage: SEASONAL_LIMIT })
 	]);
+
+	if ([hero, latestAirings, weekly, seasonal].every((r) => r.status === 'fulfilled')) {
+		setHeaders({ 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' });
+	}
 
 	let latestItems = settled(latestAirings, { items: EMPTY_SCHEDULE }).items;
 	// A fixed one-step widening, not an expanding search. On a live sample the

@@ -11,7 +11,7 @@ import { loadEpisodes } from '#lib/features/watch/load-episodes.ts';
  * client; it never rejects (see `loadEpisodes`), so a failure becomes a retry
  * prompt on the page rather than a failed navigation.
  */
-export const load: PageServerLoad = async ({ params, fetch }) => {
+export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 	const id = Number(params.id);
 	if (!Number.isInteger(id)) {
 		error(404, 'Not found');
@@ -28,6 +28,10 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 		}
 		error(502, 'Upstream unavailable');
 	}
+
+	// Kept short: the streamed episodes can fail, and a cached page replays that
+	// failure until it expires.
+	setHeaders({ 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' });
 
 	return { detail, episodes };
 };
