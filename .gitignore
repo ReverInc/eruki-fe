@@ -5,11 +5,8 @@ node_modules/
 build/
 .env
 .env.*
-!.env.example
-docs/
 screenshots/
 test-results/
 .DS_Store
 *.local
 vite.config.ts.timestamp-*
-.impeccable/

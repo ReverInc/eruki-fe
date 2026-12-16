@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-// Smoke suite against the LIVE local API (dev server on :5173, API on :3000).
-// Selectors are role/text based and timeouts are generous because content is
-// backed by real network calls, not fixtures.
+// Smoke suite against a real API, not fixtures. The dev server on :5173 uses
+// the API set in cloudflare.config.ts unless PUBLIC_API_BASE is set in the
+// shell. Selectors are role/text based and timeouts are generous because
+// content is backed by real network calls.
 //
 // Rate limit to budget for (eruki-be docs/api.md): 300/min across /api/*.
 //
@@ -14,10 +15,10 @@ import { expect, test } from '@playwright/test';
 test('home renders its sections', async ({ page }) => {
 	await page.goto('/');
 
-	await expect(page.getByRole('link', { name: 'Watch now' }).first()).toBeVisible();
+	await expect(page.getByRole('link', { name: /^(Watch Ep 1|Continue Ep \d+)$/ }).first()).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Latest episodes' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: /^Popular this / })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Airing schedule' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Popular this season' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Airing next' })).toBeVisible();
 	// A fresh browser has nothing to continue, so the rail is not there at all.
 	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 });
@@ -48,15 +49,20 @@ test('continue watching reads unfinished history from this browser', async ({ pa
 	await expect(section.locator('a[href^="/watch/21/"]')).toHaveCount(0);
 
 	// Removing the last item hides the rail, and the removal survives a reload.
-	await section.getByRole('button', { name: 'Remove Death Note from history' }).click();
+	await section.getByRole('button', { name: 'Remove Death Note from Continue watching' }).click();
 	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'Latest episodes' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Continue watching' })).toHaveCount(0);
 });
 
-test('history page clears this browser\'s history after confirming', async ({ page }) => {
+test('old /history links land on the library', async ({ page }) => {
 	await page.goto('/history');
+	await expect(page).toHaveURL(/\/library$/);
+});
+
+test('library clears this browser\'s history after confirming', async ({ page }) => {
+	await page.goto('/library');
 	await page.evaluate(() => {
 		localStorage.setItem(
 			'eruki:history:v1',
@@ -77,12 +83,13 @@ test('history page clears this browser\'s history after confirming', async ({ pa
 	});
 	await page.reload();
 
+	await expect(page.getByRole('link', { name: 'Continue Death Note, episode 3' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
 	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Clear history' }).click();
-	await expect(page.getByText('Nothing watched yet.')).toBeVisible();
+	await expect(page.getByText('Nothing watched yet', { exact: true })).toBeVisible();
 	await page.reload();
-	await expect(page.getByText('Nothing watched yet.')).toBeVisible();
+	await expect(page.getByText('Nothing watched yet', { exact: true })).toBeVisible();
 });
 
 test('latest episodes links carry an episode number', async ({ page }) => {
@@ -92,11 +99,11 @@ test('latest episodes links carry an episode number', async ({ page }) => {
 	expect(await cards.count()).toBeGreaterThanOrEqual(5);
 });
 
-test('palette search navigates to the selected result', async ({ page }) => {
+test('header search opens the selected title', async ({ page }) => {
 	await page.goto('/seasonal');
 
-	const input = page.getByPlaceholder('Search anime');
-	const listbox = page.locator('#palette-listbox');
+	const input = page.getByRole('combobox', { name: 'Search anime' });
+	const listbox = page.getByRole('listbox', { name: 'Suggestions' });
 
 	// Right after navigation the client bundle may still be hydrating, so the
 	// first fill()'s input event can land before Svelte's handler is wired up.
@@ -109,26 +116,26 @@ test('palette search navigates to the selected result', async ({ page }) => {
 	await input.press('ArrowDown');
 	await input.press('Enter');
 
-	await expect(page).toHaveURL(/\/watch\/154587\//, { timeout: 10_000 });
+	await expect(page).toHaveURL(/\/info\/154587\//, { timeout: 10_000 });
 });
 
 test('watch deep-link opens the requested episode', async ({ page }) => {
 	await page.goto('/watch/1535/death-note?ep=2');
 
-	await expect(page.getByRole('heading', { name: /^2\.\s*Confrontation/ })).toBeVisible({
+	await expect(page.getByRole('heading', { name: 'Death Note', level: 1 })).toBeVisible({
 		timeout: 15_000
 	});
 
-	const currentRow = page.getByRole('button', { name: /^Episode 2:/ });
-	await expect(currentRow).toBeVisible();
-	await expect(currentRow).toHaveAttribute('aria-current', 'true');
-	await expect(currentRow.getByText('Now playing')).toBeVisible();
+	const currentRow = page.getByRole('complementary', { name: 'Episodes' }).locator('a[aria-current="true"]');
+	await expect(currentRow).toHaveCount(1);
+	await expect(currentRow).toHaveAttribute('href', /[?&]ep=2$/);
+	await expect(currentRow).toContainText('Confrontation');
 });
 
-test('player mounts a sandboxed iframe and lists servers', async ({ page }) => {
+test('player mounts a locked-down iframe and lists servers', async ({ page }) => {
 	await page.goto('/watch/1535/death-note?ep=2');
 
-	const player = page.locator('div[aria-label="Video player"]');
+	const player = page.getByRole('region', { name: 'Video player, episode 2' });
 	await expect(player).toBeVisible();
 
 	const frame = player.locator('iframe');
@@ -137,29 +144,33 @@ test('player mounts a sandboxed iframe and lists servers', async ({ page }) => {
 	// The sandbox is a security boundary, not a detail: without it a provider
 	// can open popups and navigate the top-level page, which one of them did.
 	// allow-same-origin is required for event.origin to resolve to the real
-	// provider domain, which the postMessage origin check depends on.
-	await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
+	// provider domain, which the postMessage origin check depends on. A server
+	// that refuses sandboxed frames is mounted with no sandbox at all, never a
+	// looser one.
+	const sandbox = await frame.getAttribute('sandbox');
+	expect([null, 'allow-scripts allow-same-origin']).toContain(sandbox);
 
 	// Pinned because it looks like a hardening knob and is not one: megaplay makes
 	// no getSources call at all without a Referer, so 'no-referrer' silently turns
 	// the primary server into a dead one. See the comment in EmbedPlayer.svelte.
 	await expect(frame).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
 
-	const serverButtons = page.locator('button[aria-pressed]', { hasText: /Primary|Server \d|No ads/ });
-	expect(await serverButtons.count()).toBeGreaterThanOrEqual(2);
-	await expect(page.getByRole('button', { name: 'Report' })).toBeVisible();
+	await page.getByRole('button', { name: 'Playback', exact: true }).click();
+	expect(await page.locator('#playback select option').count()).toBeGreaterThanOrEqual(1);
+	await expect(page.getByRole('button', { name: 'Report this server' })).toBeVisible();
 });
 
 test('switching server remounts the iframe on the same episode', async ({ page }) => {
 	await page.goto('/watch/1535/death-note?ep=2');
 
-	const frame = page.locator('div[aria-label="Video player"] iframe');
+	const frame = page.getByRole('region', { name: 'Video player, episode 2' }).locator('iframe');
 	await expect(frame).toBeVisible({ timeout: 15_000 });
 	const firstSrc = await frame.getAttribute('src');
 
-	const second = page.locator('button[aria-pressed]', { hasText: /Server 2/ });
-	test.skip((await second.count()) === 0, 'only one server available');
-	await second.click();
+	await page.getByRole('button', { name: 'Playback', exact: true }).click();
+	const servers = page.locator('#playback select');
+	test.skip((await servers.locator('option').count()) < 2, 'only one server available');
+	await servers.selectOption({ index: 1 });
 
 	await expect.poll(() => frame.getAttribute('src')).not.toBe(firstSrc);
 	// Same episode, different provider.
@@ -189,66 +200,57 @@ test('theater mode toggles from our own chrome', async ({ page }) => {
 test('seasonal renders season tabs and info-linked cards', async ({ page }) => {
 	await page.goto('/seasonal');
 
+	const seasons = page.getByRole('navigation', { name: 'Season' });
 	for (const season of ['Winter', 'Spring', 'Summer', 'Fall']) {
-		await expect(page.getByRole('link', { name: season })).toBeVisible();
+		await expect(seasons.getByRole('link', { name: season, exact: true })).toBeVisible();
 	}
 
 	const infoLinks = page.locator('a[href^="/info/"]');
 	expect(await infoLinks.count()).toBeGreaterThanOrEqual(1);
 });
 
-test('schedule renders day tabs and at least one watch link', async ({ page }) => {
+test('schedule renders a week of days and switches between them', async ({ page }) => {
 	await page.goto('/schedule');
 
-	const dayButtons = page.locator('button', { hasText: /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)/ });
-	await expect(dayButtons).toHaveCount(7);
+	const days = page.getByRole('navigation', { name: 'Day' }).getByRole('link');
+	await expect(days).toHaveCount(7);
+	await expect(page.locator('#day-title')).toBeVisible({ timeout: 15_000 });
 
-	const watchLinks = page.locator('a[href^="/watch/"][href*="?ep="]');
-	expect(await watchLinks.count()).toBeGreaterThanOrEqual(1);
+	const first = days.first();
+	await first.click();
+	await expect(page).toHaveURL(/[?&]d=\d{4}-\d{2}-\d{2}/);
+	await expect(first).toHaveAttribute('aria-current', 'date');
 });
 
-test('search browse mode disables the filters it cannot honour', async ({ page }) => {
+test('search offers sorting only for a query', async ({ page }) => {
+	// Browse is served by plain trending, which takes no sort; only
+	// /api/anime/search does.
 	await page.goto('/search');
-
-	// Browse is served by /api/anime/seasonal (season + year) or plain trending;
-	// sort only exists on /api/anime/search. There is deliberately no Format
-	// control: the platform serves format: TV only and 400s on anything else.
-	await expect(page.getByLabel('Sort')).toBeDisabled();
-	await expect(page.getByLabel('Season')).toBeEnabled();
-	await expect(page.getByLabel('Year')).toBeEnabled();
-	await expect(page.getByLabel('Format')).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Find a show', level: 1 })).toBeVisible();
+	await expect(page.getByRole('group', { name: 'Sort results' })).toHaveCount(0);
 
 	await page.goto('/search?q=frieren');
-	await expect(page.getByLabel('Sort')).toBeEnabled();
-	await expect(page.getByLabel('Season')).toBeDisabled();
+	const sort = page.getByRole('group', { name: 'Sort results' });
+	await expect(sort).toBeVisible();
+	await expect(sort.getByRole('radio', { name: 'Popular' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('info page shows facts card and the episodes tab', async ({ page }) => {
+test('info page shows key facts, more details and the episode list', async ({ page }) => {
 	await page.goto('/info/1535/death-note');
 
-	await expect(page.getByRole('heading', { name: 'DEATH NOTE', level: 1 })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Death Note', level: 1 })).toBeVisible();
+	await expect(page.locator('dt', { hasText: /^Studio$/ })).toBeVisible();
+	await expect(page.locator('dt', { hasText: /^Episodes$/ })).toBeVisible();
 
-	// The facts card carries only what the chips beside the title cannot; status,
-	// format, season and episode count live up there and are deliberately not
-	// repeated here.
-	await expect(page.getByText('Duration', { exact: true })).toBeVisible();
-	await expect(page.getByText('Studios', { exact: true })).toBeVisible();
-	await expect(page.getByText('Status', { exact: true })).toHaveCount(0);
+	// Secondary facts sit in a closed disclosure.
+	const details = page.getByText('Episode length', { exact: true });
+	await expect(details).toBeHidden();
+	await page.getByText('More details', { exact: true }).click();
+	await expect(details).toBeVisible();
 
-	// Episodes are a tab, and the list only exists once that tab is selected.
-	const episodesTab = page.getByRole('tab', { name: 'Episodes' });
-	await expect(episodesTab).toHaveAttribute('aria-selected', 'false');
-
-	// The tab ships server-rendered, so a click can land before Svelte has wired
-	// its handler. Retry until the selection actually flips, as the palette test
-	// above does for the same reason.
-	await expect(async () => {
-		await episodesTab.click();
-		await expect(episodesTab).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 });
-	}).toPass({ timeout: 15_000 });
-
+	await expect(page.getByRole('heading', { name: 'Episodes', level: 2 })).toBeVisible();
 	const episodeLinks = page.locator('a[href^="/watch/1535"][href*="?ep="]');
-	expect(await episodeLinks.count()).toBeGreaterThanOrEqual(1);
+	await expect(episodeLinks.first()).toBeVisible({ timeout: 15_000 });
 });
 
 test('a missing title gets a real error page, not the framework default', async ({ page }) => {
@@ -261,7 +263,7 @@ test('a missing title gets a real error page, not the framework default', async 
 	await expect(page.getByText('not a TV series')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 	// The shell stays: an error page that loses the nav is a dead end.
-	await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 });
 
 test('shared links carry a real preview card', async ({ page }) => {
@@ -281,6 +283,6 @@ test('shared links carry a real preview card', async ({ page }) => {
 	);
 
 	// Per-browser routes stay out of the index.
-	await page.goto('/history');
+	await page.goto('/library');
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
