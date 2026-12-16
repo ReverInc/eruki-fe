@@ -261,7 +261,7 @@
 	class="wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-14 pb-24 md:mt-20 xl:grid-cols-[minmax(0,1fr)_360px]"
 	style:--tint-raw={tint ?? undefined}
 >
-	<div class={['grid min-w-0 content-start gap-14', !hasAside && 'xl:col-span-2']}>
+	<div class={['grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-14', !hasAside && 'xl:col-span-2']}>
 		<EpisodesSection
 			episodes={eps.current.items}
 			total={anime.episodes}

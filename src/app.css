@@ -59,32 +59,6 @@
 	--duration-slow: 400ms;
 
 	--container-content: 1552px;
-
-	/* Legacy names, kept only so pages not yet rebuilt render in the new palette.
-	   Delete this block once every page uses the tokens above. */
-	--color-bg-base: var(--color-canvas);
-	--color-bg-surface: var(--color-surface-1);
-	--color-bg-elevated: var(--color-surface-2);
-	--color-bg-highest: var(--color-surface-3);
-	--color-text-primary: var(--color-ink);
-	--color-text-secondary: var(--color-ink-2);
-	--color-text-muted: var(--color-ink-3);
-	--color-accent-10: rgb(137 180 250 / 0.1);
-	--color-accent-25: rgb(137 180 250 / 0.25);
-	--color-status-airing: var(--color-live);
-	--color-status-finished: #89dceb;
-	--color-status-upcoming: var(--color-warning);
-	--color-status-dropped: var(--color-danger);
-	--radius-sm: 6px;
-	--font-mono: var(--font-sans);
-}
-
-/* Legacy, see above. */
-:root {
-	--border-hairline: 1px solid var(--color-line);
-	--border-strong: 1px solid var(--color-line-strong);
-	--shadow-card: var(--shadow-lift);
-	--transition-fast: 160ms;
 }
 
 @layer base {
@@ -548,7 +522,7 @@
 		min-height: 44px;
 		font-weight: 600;
 		color: var(--color-ink);
-		border-radius: var(--radius-sm);
+		border-radius: 6px;
 		transition: color var(--duration-fast);
 	}
 	.disclosure > summary::-webkit-details-marker {

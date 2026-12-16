@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { refreshAll } from '$app/navigation';
 	import { ArrowClockwiseIcon } from 'phosphor-svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import Seo from '#lib/ui/Seo.svelte';
 
 	/**
@@ -31,10 +32,10 @@
 	});
 
 	const destinations = [
-		{ href: '/', label: 'Home' },
 		{ href: '/seasonal', label: 'Seasonal' },
 		{ href: '/schedule', label: 'Schedule' },
-		{ href: '/search', label: 'Search' }
+		{ href: '/search', label: 'Search' },
+		{ href: '/library', label: 'Library' }
 	];
 
 	let retrying = $state(false);
@@ -50,55 +51,29 @@
 
 <Seo title={`${status}`} description={body} noindex />
 
-<div class="mx-auto flex w-full max-w-[1760px] flex-col px-4 py-20 lg:px-8">
-	<div class="flex max-w-[60ch] flex-col gap-5">
-		<span class="font-mono text-[64px] font-bold leading-none text-[var(--color-bg-highest)]">
-			{status}
-		</span>
-
-		<div class="flex flex-col gap-2">
-			<h1 class="text-2xl font-bold text-[var(--color-text-primary)]">{heading}</h1>
-			<p class="text-sm leading-relaxed text-[var(--color-text-secondary)]">{body}</p>
-			{#if page.error?.message && !isNotFound && !isUpstream}
-				<p class="font-mono text-xs text-[var(--color-text-muted)]">{page.error.message}</p>
-			{/if}
+<div class="wrap pt-16 pb-24 md:pt-24">
+	<div class="grid max-w-[60ch] gap-6">
+		<div>
+			<p class="eyebrow num mb-1">Error {status}</p>
+			<h1 class="font-display text-display font-bold">{heading}</h1>
+			<p class="mt-3 leading-relaxed text-ink-2">{body}</p>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<a
-				href="/"
-				class="flex h-10 items-center rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)] transition-opacity duration-[var(--transition-fast)] hover:opacity-90"
-			>
-				Back to home
-			</a>
+		<div class="flex flex-wrap items-center gap-3">
+			<a href="/" class={buttonVariants()}>Back to home</a>
 			{#if isUpstream}
-				<button
-					type="button"
-					class="flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] px-4 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)] disabled:opacity-50"
-					style="border: var(--border-hairline);"
-					disabled={retrying}
-					onclick={retry}
-				>
-					<ArrowClockwiseIcon size={16} />
-					{retrying ? 'Retrying' : 'Try again'}
+				<button type="button" class={buttonVariants({ variant: 'ghost' })} disabled={retrying} onclick={retry}>
+					<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
+					{retrying ? 'Checking' : 'Try again'}
 				</button>
 			{/if}
 		</div>
 
-		<div class="flex flex-col gap-2 pt-2" style="border-top: var(--border-hairline);">
-			<span class="pt-4 text-xs text-[var(--color-text-muted)]">
-				Or start from
-			</span>
-			<nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Suggested pages">
-				{#each destinations as item (item.href)}
-					<a
-						href={item.href}
-						class="text-sm text-[var(--color-text-secondary)] transition-colors duration-[var(--transition-fast)] hover:text-[var(--color-accent)]"
-					>
-						{item.label}
-					</a>
-				{/each}
-			</nav>
-		</div>
+		<nav class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5" aria-label="Suggested pages">
+			<span class="text-small text-ink-3">Or start from</span>
+			{#each destinations as item (item.href)}
+				<a href={item.href} class="text-small font-semibold text-ink-2 hover:text-ink">{item.label}</a>
+			{/each}
+		</nav>
 	</div>
 </div>
