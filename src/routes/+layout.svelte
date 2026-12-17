@@ -47,7 +47,7 @@
 		top: 12px;
 		left: 16px;
 		z-index: 100;
-		padding: 10px 16px;
+		padding: 12px 16px;
 		border-radius: var(--radius-md);
 		background: var(--color-ink);
 		color: var(--color-canvas);

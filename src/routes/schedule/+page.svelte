@@ -98,14 +98,14 @@
 
 <Seo title="Airing schedule" description="This week's TV anime broadcasts, day by day, in your own time zone." />
 
-<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
+<div class="wrap grid gap-block pt-8 pb-page md:pt-12">
 	<header class="flex items-end gap-x-6 gap-y-3">
 		<div class="min-w-0 flex-1">
-			<p class="eyebrow mb-1">{thisWeek ? 'This week' : 'Schedule'}</p>
+			<p class="eyebrow mb-item">{thisWeek ? 'This week' : 'Schedule'}</p>
 			<h1 class="font-display text-display font-bold">
 				<span class="sr-only">Airing schedule, </span><span class="num">{weekLabel}</span>
 			</h1>
-			<p class="mt-2 min-h-[1lh] text-small text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
+			<p class="mt-item min-h-[1lh] text-small text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
 		</div>
 		<div class="mb-7 flex shrink-0 items-center gap-1">
 			{#if todayISO && !thisWeek}
@@ -121,7 +121,7 @@
 	</header>
 
 	<nav aria-label="Day">
-		<ol class="grid grid-cols-7 gap-1 rounded-lg bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-line)] sm:gap-1.5 sm:p-1.5">
+		<ol class="grid grid-cols-7 gap-1 rounded-lg bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-line)] sm:gap-2 sm:p-2">
 			{#each week as day (day)}
 				{@const date = fromISO(day)}
 				{@const count = counts?.get(day)}
@@ -130,7 +130,7 @@
 						href="/schedule?d={day}"
 						data-sveltekit-reset="false"
 						aria-current={day === selected ? 'date' : undefined}
-						class="group grid place-items-center gap-0.5 rounded-md px-0.5 py-2.5 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink aria-[current=date]:bg-surface-3 aria-[current=date]:text-ink md:py-3"
+						class="group grid place-items-center gap-0.5 rounded-md px-0.5 py-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink aria-[current=date]:bg-surface-3 aria-[current=date]:text-ink md:py-3"
 					>
 						<span class="text-[12px] font-semibold sm:text-label {day === todayISO ? 'text-accent-ink' : ''}"
 							>{#if day === todayISO}<span class="sr-only">Today, </span>{/if}{weekday.format(date)}</span
@@ -162,16 +162,16 @@
 	{:else if nowMs === null || !selected}
 		<div class="grid gap-3" aria-hidden="true">
 			{#each { length: 5 } as _, i (i)}
-				<div class="h-[84px] animate-pulse rounded-md bg-surface-1"></div>
+				<div class="h-22 animate-pulse rounded-md bg-surface-1"></div>
 			{/each}
 		</div>
 	{:else}
-		<section aria-labelledby="day-title" class="grid gap-4">
+		<section aria-labelledby="day-title" class="grid gap-group">
 			<h2 id="day-title" class="font-display text-heading font-bold">{weekdayLong.format(fromISO(selected))}</h2>
 			{#if slots.length === 0}
 				<Notice title="Nothing airs this day" body="Pick another day above, or check the next week." />
 			{:else}
-				<ol class="grid gap-2">
+				<ol class="grid gap-group">
 					{#each slots as slot, i (slot.at)}
 						{@const aired = slot.at * 1000 <= nowMs}
 						{#if isToday && i === firstUpcoming}
@@ -186,7 +186,7 @@
 								class="num pt-3 font-display text-[18px] font-bold md:pt-4 md:text-[22px] {aired ? 'text-ink-3' : 'text-ink'}"
 								>{time.format(slot.at * 1000)}</time
 							>
-							<ul class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+							<ul class="grid gap-item md:grid-cols-2 xl:grid-cols-3">
 								{#each slot.items as item (`${item.anime.id}-${item.episode}`)}
 									{@const name = mainTitle(item.anime.title)}
 									<li>
@@ -194,7 +194,7 @@
 											href={aired
 												? `/watch/${item.anime.id}/${slugify(item.anime.title.romaji)}?ep=${item.episode}`
 												: infoHref(item.anime)}
-											class="flex h-full items-center gap-3 rounded-md bg-surface-1 p-2.5 pr-4 shadow-[0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
+											class="flex h-full items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
 										>
 											<Art
 												src={item.anime.coverImage}

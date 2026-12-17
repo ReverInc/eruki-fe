@@ -355,7 +355,7 @@
 
 				<div
 					id="playback"
-					class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg bg-surface-1 p-3 shadow-[0_0_0_1px_var(--color-line)] sm:p-4"
+					class="mt-2 flex flex-wrap items-center gap-x-group gap-y-inset rounded-lg bg-surface-1 p-group shadow-[0_0_0_1px_var(--color-line)] sm:gap-x-block sm:p-block"
 					hidden={!panelOpen}
 				>
 					<label class="flex min-h-11 items-center gap-3 text-small font-medium text-ink-2">
@@ -391,7 +391,7 @@
 						</label>
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-ink-2 hover:text-ink disabled:opacity-50"
+							class="inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink disabled:opacity-50"
 							disabled={reporting}
 							onclick={report}><WarningIcon aria-hidden="true" />Report this server</button
 						>
@@ -446,7 +446,7 @@
 			</aside>
 		</div>
 
-		<div class="below mx-auto grid gap-14 pt-12 pb-24 md:pt-16">
+		<div class="below mx-auto grid gap-section pt-12 pb-page md:pt-16">
 			<section
 				class="grid max-w-[1240px] grid-cols-[88px_minmax(0,1fr)] gap-x-5 gap-y-5 md:grid-cols-[140px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8"
 				aria-labelledby="title"
@@ -455,7 +455,7 @@
 					<Art src={anime.covers?.large ?? anime.coverImage} title={name} {tint} class="art aspect-[2/3] w-full" />
 				</a>
 				<div class="min-w-0">
-					<p class="eyebrow dot-sep clamp-2 mb-2">
+					<p class="eyebrow dot-sep clamp-2 mb-item">
 						<span>Episode {ep}{epTitle ? `: ${epTitle}` : ''}</span>
 						{#if epDate}<span class="num">Aired {epDate}</span>{/if}
 					</p>
@@ -481,7 +481,7 @@
 					{#if synopsis}<p class="clamp-3 max-w-[68ch] leading-relaxed text-ink-2">{synopsis}</p>{/if}
 					<a
 						href="/info/{animeId}/{slug}"
-						class="mt-3 inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-ink hover:text-accent-ink"
+						class="mt-3 inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink hover:text-accent-ink"
 						>Title details<ArrowRightIcon aria-hidden="true" /></a
 					>
 				</div>

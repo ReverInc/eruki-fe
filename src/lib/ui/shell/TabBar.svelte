@@ -19,6 +19,7 @@
 
 <style>
 	.tabbar {
+		/* 6 + 52 + 6 = 64px, the clearance +layout.svelte leaves above the safe area. */
 		padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 		background: color-mix(in srgb, var(--color-surface-1) 94%, transparent);
 		backdrop-filter: blur(18px);
@@ -29,7 +30,7 @@
 		display: grid;
 		justify-items: center;
 		align-content: center;
-		gap: 3px;
+		gap: var(--spacing-tight);
 		min-height: 52px;
 		border-radius: 12px;
 		font-size: 11px;

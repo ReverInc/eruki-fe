@@ -13,9 +13,9 @@
 		<span class="num text-small font-medium text-ink-3">{characters.length}</span>
 		<CaretDownIcon class="caret" aria-hidden="true" />
 	</summary>
-	<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+	<ul class="mt-group grid gap-3 sm:grid-cols-2">
 		{#each characters as c (c.id)}
-			<li class="flex items-center gap-4 rounded-md bg-surface-1 p-3 pr-5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+			<li class="flex items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[inset_0_0_0_1px_var(--color-line)]">
 				<Art src={c.image} title={c.name} {tint} quiet class="size-14 shrink-0 rounded-full" />
 				<div class="min-w-0">
 					<p class="clamp-1 font-semibold">{c.name}</p>

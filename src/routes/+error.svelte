@@ -51,10 +51,10 @@
 
 <Seo title={`${status}`} description={body} noindex />
 
-<div class="wrap pt-16 pb-24 md:pt-24">
+<div class="wrap pt-16 pb-page md:pt-24">
 	<div class="grid max-w-[60ch] gap-6">
 		<div>
-			<p class="eyebrow num mb-1">Error {status}</p>
+			<p class="eyebrow num mb-item">Error {status}</p>
 			<h1 class="font-display text-display font-bold">{heading}</h1>
 			<p class="mt-3 leading-relaxed text-ink-2">{body}</p>
 		</div>
