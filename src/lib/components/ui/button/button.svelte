@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { type VariantProps, tv } from 'tailwind-variants';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
-	import { cn, type WithElementRef } from '#lib/utils.ts';
+	import { cn, twMerge, type WithElementRef } from '#lib/utils.ts';
 
 	// Marquee buttons (DESIGN.md, Components). Shape is rounded-md; only icon buttons are round.
 	export const buttonVariants = tv({
@@ -22,7 +22,7 @@
 		},
 		compoundVariants: [{ variant: 'icon', class: 'px-0' }],
 		defaultVariants: { variant: 'primary', size: 'default' }
-	});
+	}, { twMerge });
 
 	export type ButtonVariant = VariantProps<typeof buttonVariants>['variant'];
 	export type ButtonSize = VariantProps<typeof buttonVariants>['size'];
