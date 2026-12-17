@@ -5,7 +5,7 @@
 	// Phones only (DESIGN.md: Tab bar). 52px items plus the safe area; the active icon sits in an accent pill.
 </script>
 
-<nav class="tabbar fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 md:hidden" aria-label="Main">
+<nav class="tabbar fixed inset-x-0 bottom-0 z-header grid grid-cols-4 md:hidden" aria-label="Main">
 	{#each TAB_NAV as item (item.href)}
 		{@const current = isActive(page.url.pathname, item.href)}
 		<a href={item.href} aria-current={current ? 'page' : undefined}>

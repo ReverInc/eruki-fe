@@ -22,7 +22,7 @@
 	});
 </script>
 
-<header class="site-header fixed inset-x-0 top-0 z-50" class:is-solid={isSolid}>
+<header class="site-header fixed inset-x-0 top-0 z-header" class:is-solid={isSolid}>
 	<div class={[wide ? 'wrap-wide' : 'wrap', 'flex h-16 items-center gap-6 lg:gap-10']}>
 		<a href="/" class="text-ink" aria-label="Eruki home"><Wordmark /></a>
 		<nav aria-label="Main" class="hidden items-center gap-5 md:flex lg:gap-7">

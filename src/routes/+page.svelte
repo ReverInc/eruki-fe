@@ -21,7 +21,7 @@
 
 <Hero items={data.hero} />
 
-<div class="wrap relative z-10 -mt-2 grid grid-cols-[minmax(0,1fr)] gap-section pb-page">
+<div class="wrap relative z-raised -mt-2 grid grid-cols-[minmax(0,1fr)] gap-section pb-page">
 	<ContinueRail known={[...data.hero, ...data.seasonal, ...data.latest.map((l) => l.anime)]} />
 
 	{#if data.latest.length > 0}

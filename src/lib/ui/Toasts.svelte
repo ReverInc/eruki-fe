@@ -11,7 +11,7 @@
 
 <!-- Above the tab bar on phones; announced politely so errors are not silent for screen readers. -->
 <div
-	class="pointer-events-none fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-70 flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:bottom-6"
+	class="pointer-events-none fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-toast flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:bottom-6"
 	role="status"
 	aria-live="polite"
 >
