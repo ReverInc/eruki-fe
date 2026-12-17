@@ -305,7 +305,24 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 - Blur on the sticky header and tab bar, and on small controls that sit over art (the remove buttons and the episode badge), where it keeps them readable.
 - Each shadow is used whole. `shadow-float` already carries its ring, so nothing adds a second one.
 
-Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off.
+## Motion
+
+**Durations and easings are tokens, and layout never animates.** `pnpm check:motion` fails on raw times or curves in `duration-*`, `delay-*`, `ease-*` and `animate-*` utilities and in `transition` or `animation` declarations, and on transitions of layout properties or `all`.
+
+| Token | Value | Use |
+|---|---|---|
+| `--duration-fast` | 160ms | Hover, press, colour changes. The default for a bare `transition` or `transition-colors`. |
+| `--duration-base` | 240ms | Washes, toggles, popovers and toasts coming in. |
+| `--duration-slow` | 400ms | The hero crossfade. |
+| `--duration-slower` | 600ms | Art zooming on hover, hero copy arriving, progress bars filling. |
+| `--duration-stagger` | 60ms | The step between items that arrive in sequence: `calc(var(--duration-stagger) * n)`. |
+| `--ease-out` | `cubic-bezier(.22,1,.36,1)` | Everything that arrives or responds. The default easing. |
+| `--ease-in-out` | `cubic-bezier(.65,0,.35,1)` | Crossfades between two states. |
+
+- Spinners turn at `animate-spin` (800ms a turn); skeletons use `animate-pulse`.
+- Animate `transform`, `opacity` and colours (`color`, `background-color`, `box-shadow`). Never `width`, `height`, `top`, `left`, margins or padding: scale or translate instead.
+- A one-off that belongs to one component is named as a custom property where it's used, with a comment on why: the hero art settles over `--settle` (1.2s), and the navigation bar creeps over `--creep` (8s).
+- `prefers-reduced-motion` cuts every transition and animation to an instant change. Loading indicators stay visible without moving: spinners fade in and out instead of turning, and the hero never rotates.
 
 ## Interaction states
 
