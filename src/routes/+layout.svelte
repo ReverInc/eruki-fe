@@ -59,9 +59,12 @@
 		transform: none;
 	}
 
+	/* A one-off: creeps toward 90% over 8s and never looks finished on a slow load. */
 	.nav-progress {
+		--creep: 8s;
+		--creep-ease: cubic-bezier(0.1, 0.6, 0.2, 1);
 		transform-origin: left;
-		animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+		animation: nav-progress var(--creep) var(--creep-ease) forwards;
 	}
 
 	@keyframes nav-progress {
