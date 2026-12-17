@@ -144,7 +144,7 @@
 <div
 	bind:this={containerEl}
 	class={[
-		'player select-none outline-none focus-visible:ring-2 focus-visible:ring-accent-ink',
+		'player select-none outline-none focus-visible:ring-2 focus-visible:ring-accent',
 		theaterMode && 'is-theater',
 		isFullscreen && 'is-fullscreen'
 	]}
@@ -224,7 +224,7 @@
 	{#if theaterMode}
 		<button
 			type="button"
-			class="absolute top-3 right-3 z-raised grid size-11 place-items-center rounded-full bg-black/60 text-white transition-colors duration-(--duration-fast) hover:bg-black/80"
+			class="absolute top-3 right-3 z-raised grid size-11 place-items-center rounded-full bg-scrim text-ink transition-colors duration-(--duration-fast) hover:bg-canvas"
 			aria-label="Exit theater mode"
 			onclick={toggleTheater}
 		>

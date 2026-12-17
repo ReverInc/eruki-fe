@@ -132,7 +132,7 @@
 						<h2 class={['hero-title', name.length > 34 && 'is-long']}><a href={infoHref(a)}>{name}</a></h2>
 						<p class="dot-sep num mt-3 text-small text-ink-2 md:text-body">
 							{#if a.meanScore}<span class="font-semibold text-ink"
-									><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+									><StarIcon weight="fill" class="inline align-[-2px] text-ink" aria-label="Score" />
 									{a.meanScore}</span
 								>{/if}
 							{#if a.studios[0]}<span>{a.studios[0]}</span>{/if}

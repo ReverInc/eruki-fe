@@ -94,7 +94,7 @@
 
 		<form role="search" class="flex max-w-[720px] gap-2" onsubmit={submit} action="/search">
 			<label
-				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-2 px-5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:ring-2 focus-within:ring-accent-ink focus-within:ring-inset"
+				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-2 px-5 inset-ring inset-ring-line transition-shadow focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset"
 			>
 				<MagnifyingGlassIcon aria-hidden="true" class="size-5 shrink-0 text-ink-3" />
 				<span class="sr-only">Search anime</span>

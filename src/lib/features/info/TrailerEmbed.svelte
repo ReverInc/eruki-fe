@@ -23,7 +23,7 @@
 </script>
 
 <div
-	class="relative aspect-video w-full overflow-hidden rounded-md bg-surface-1 shadow-[inset_0_0_0_1px_var(--color-line)]"
+	class="relative aspect-video w-full overflow-hidden rounded-md bg-surface-1 inset-ring inset-ring-line"
 >
 	{#if playing}
 		<iframe

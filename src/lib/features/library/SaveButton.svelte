@@ -18,6 +18,6 @@
 	disabled={!saved.ready}
 	onclick={() => (on ? unsave(title.animeId) : save(title))}
 >
-	<BookmarkSimpleIcon weight={on ? 'fill' : 'regular'} aria-hidden="true" class={on ? 'text-accent-ink' : ''} />
+	<BookmarkSimpleIcon weight={on ? 'fill' : 'regular'} aria-hidden="true" class={on ? 'text-accent' : ''} />
 	{on ? 'Saved' : 'Save'}
 </button>

@@ -56,6 +56,6 @@
 	}
 	a[aria-current='page'] .pill {
 		background: color-mix(in oklab, var(--color-accent) 22%, transparent);
-		color: var(--color-accent-ink);
+		color: var(--color-accent);
 	}
 </style>

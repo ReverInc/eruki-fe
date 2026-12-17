@@ -66,7 +66,7 @@
 				><CalendarBlankIcon aria-hidden="true" />Airs {airs}</span
 			>{/if}
 	{:else if state === 'current' && left}
-		<span class="num text-small font-semibold whitespace-nowrap text-accent-ink">{left}</span>
+		<span class="num text-small font-semibold whitespace-nowrap text-accent">{left}</span>
 	{:else if state === 'watched'}
 		<CheckIcon class="text-lg text-ink-3" aria-label="Watched" />
 	{:else}

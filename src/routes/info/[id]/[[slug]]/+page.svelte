@@ -104,7 +104,7 @@
 		}
 	}
 
-	const outLink = 'inline-flex items-center gap-1 font-medium text-ink hover:text-accent-ink';
+	const outLink = 'inline-flex items-center gap-1 font-medium text-ink-2 hover:text-ink';
 </script>
 
 <Seo
@@ -149,7 +149,7 @@
 					<div>
 						<dt class="sr-only">Score</dt>
 						<dd class="num flex items-baseline gap-item">
-							<StarIcon weight="fill" class="self-center text-accent-ink" aria-hidden="true" />
+							<StarIcon weight="fill" class="self-center text-ink" aria-hidden="true" />
 							<span class="font-display text-[28px] leading-none font-bold">{anime.meanScore}</span>
 							<span class="text-ink-3">/100</span>
 						</dd>
@@ -212,7 +212,7 @@
 					{#if synopsisCut || synopsisOpen}
 						<button
 							type="button"
-							class="mt-1 min-h-11 text-small font-semibold text-ink hover:text-accent-ink"
+							class="mt-1 min-h-11 text-small font-semibold text-ink-2 hover:text-ink"
 							aria-expanded={synopsisOpen}
 							aria-controls="synopsis"
 							onclick={() => (synopsisOpen = !synopsisOpen)}>{synopsisOpen ? 'Show less' : 'Read more'}</button
@@ -297,7 +297,7 @@
 						<Poster href="/info/{r.id}/{slugify(r.title)}" title={r.title} src={r.coverImage}>
 							{#snippet meta()}
 								{#if r.meanScore}<span
-										><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+										><StarIcon weight="fill" class="inline align-[-2px] text-ink" aria-label="Score" />
 										{r.meanScore}</span
 									>{/if}
 							{/snippet}

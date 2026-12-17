@@ -25,7 +25,7 @@
 			<p class="flex-1 py-1">{toast.message}</p>
 			<button
 				type="button"
-				class="grid size-8 shrink-0 pointer-coarse:size-11 place-items-center rounded-full text-ink-3 hover:bg-ink/9 hover:text-ink"
+				class="grid size-8 shrink-0 pointer-coarse:size-11 place-items-center rounded-full text-ink-3 hover:bg-fill hover:text-ink"
 				aria-label="Dismiss"
 				onclick={() => dismissToast(toast.id)}
 			>

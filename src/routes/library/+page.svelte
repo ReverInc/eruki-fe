@@ -75,7 +75,7 @@
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
-				class="inline-flex rounded-full bg-surface-2 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
+				class="inline-flex rounded-full bg-surface-2 p-0.5 inset-ring inset-ring-line"
 				aria-label="Library"
 			>
 				{#each tabs as t (t.id)}
@@ -128,7 +128,7 @@
 				{#if finished.length > 0}
 					<section aria-labelledby="finished-title" class="grid gap-group">
 						<h2 id="finished-title" class="font-display text-heading font-bold">Finished</h2>
-						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 shadow-[0_0_0_1px_var(--color-line)]', finished.length > 1 && 'lg:grid-cols-2']}>
+						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 ring ring-line', finished.length > 1 && 'lg:grid-cols-2']}>
 							{#each finished as entry (entry.animeId)}
 								{@const name = displayTitle(entry)}
 								<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
