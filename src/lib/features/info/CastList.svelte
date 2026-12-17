@@ -15,7 +15,7 @@
 	</summary>
 	<ul class="mt-group grid gap-3 sm:grid-cols-2">
 		{#each characters as c (c.id)}
-			<li class="flex items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[inset_0_0_0_1px_var(--color-line)]">
+			<li class="flex items-center gap-inset rounded-md bg-surface-1 p-inset inset-ring inset-ring-line">
 				<Art src={c.image} title={c.name} {tint} quiet class="size-14 shrink-0 rounded-full" />
 				<div class="min-w-0">
 					<p class="clamp-1 font-semibold">{c.name}</p>

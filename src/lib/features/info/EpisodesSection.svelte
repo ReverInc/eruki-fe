@@ -119,7 +119,7 @@
 						placeholder="Episode"
 						aria-describedby={jumpError ? 'jump-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-36 rounded-full bg-surface-1 pr-4 pl-9 text-small shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-3 focus:ring-2 focus:ring-accent-ink focus:ring-inset focus:outline-none"
+						class="h-11 w-36 rounded-full bg-surface-1 pr-4 pl-9 text-small inset-ring inset-ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
@@ -128,7 +128,7 @@
 	{#if jumpError}<p id="jump-error" role="alert" class="-mt-2 mb-3 text-small text-ink-2">{jumpError}</p>{/if}
 
 	{#if failed || provisional}
-		<div class="mb-4 flex flex-col items-start gap-3 rounded-md bg-surface-1 p-4 shadow-[inset_0_0_0_1px_var(--color-line)] sm:flex-row sm:items-center">
+		<div class="mb-4 flex flex-col items-start gap-3 rounded-md bg-surface-1 p-4 inset-ring inset-ring-line sm:flex-row sm:items-center">
 			<div class="min-w-0">
 				<p class="font-semibold">{failed ? "Episodes didn't load" : 'Episode titles are still on their way'}</p>
 				<p class="mt-0.5 text-small text-ink-2">
@@ -156,7 +156,7 @@
 			{/each}
 		</ol>
 	{:else if episodes.length === 0 && !failed}
-		<p class="rounded-md bg-surface-1 p-4 text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]">
+		<p class="rounded-md bg-surface-1 p-4 text-ink-2 inset-ring inset-ring-line">
 			{#if next && mounted}Episode {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}.
 			{:else}No episodes have aired yet.{/if}
 		</p>

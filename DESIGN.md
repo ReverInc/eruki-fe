@@ -8,9 +8,13 @@ colors:
   surface-3: "#313244"
   line: "rgb(205 214 244 / 0.09)"
   line-strong: "rgb(205 214 244 / 0.16)"
+  fill: "rgb(205 214 244 / 0.08)"
+  fill-strong: "rgb(205 214 244 / 0.13)"
+  scrim: "rgb(0 0 0 / 0.6)"
   ink: "#cdd6f4"
-  ink-2: "#c6cfee"
-  ink-3: "#bac2de"
+  ink-2: "#bac2de"
+  ink-3: "#a6adc8"
+  ink-4: "#9399b2"
   accent: "#89b4fa"
   accent-hover: "#7aa8f5"
   accent-press: "#6c9cf0"
@@ -101,7 +105,7 @@ Read this before building any screen. Tokens live in `src/app.css` (a Tailwind v
 ## Rules that matter most
 
 1. **Use tokens as utilities.** `bg-surface-2`, `text-ink-3`, `rounded-md`. Never `bg-[var(--x)]`, never a raw hex in a component.
-2. **One accent, one job.** Blue is for the main action, progress, the current episode and focus rings. Nothing else is blue.
+2. **One accent, one job.** Blue is for the main action, progress, focus rings, and what is current: the current episode, today and airing now on the schedule, a saved title, and the matched letters in search. Nothing else is blue, and hover never turns anything blue.
 3. **The cover sets the mood.** Every surface that belongs to a title sets `--tint-raw` to its `coverColor`. The system clamps it, so pages never shout.
 4. **Posters open the title page.** Only episode and Continue cards go straight to `/watch`.
 5. **Unaired episodes are not links.** Show a lock and the air time in WIB.
@@ -124,14 +128,22 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 | Control | `surface-2` | #1e1e2e (Base) | Inputs, rows, ghost buttons, dropdowns |
 | Raised | `surface-3` | #313244 (Surface 0) | Hover, selected row, active segment |
 | Text | `ink` | #cdd6f4 | Titles, body, primary labels |
-| Secondary text | `ink-2` | #c6cfee | Metadata, descriptions |
-| Muted text | `ink-3` | #bac2de | Dates, counts, captions |
-| Accent | `accent` | #89b4fa | Primary button, progress, current episode, focus |
+| Secondary text | `ink-2` | #bac2de (Subtext 1) | Metadata, descriptions, text links at rest |
+| Muted text | `ink-3` | #a6adc8 (Subtext 0) | Dates, counts, captions, placeholders |
+| Faint text | `ink-4` | #9399b2 (Overlay 2) | Watched episode numbers only, on surface-1 or 2 |
+| Edge | `line`, `line-strong` | ink at 9%, 16% | 1px edges, drawn with `ring ring-line` (outside) or `inset-ring inset-ring-line` (inside) |
+| Fill | `fill`, `fill-strong` | ink at 8%, 13% | Hover wash on quiet and icon buttons, the ghost button's rest (`fill`) and hover (`fill-strong`) |
+| Scrim | `scrim` | black at 60% | Controls laid over video |
+| Accent | `accent` | #89b4fa | Primary button, progress, focus, and what is current (rule 2) |
 | On accent | `on-accent` | #1e1e2e | Text and icons on the accent |
 | Live | `live` | #a6e3a1 | The "airing now" dot only |
 | Warning, danger | `warning`, `danger` | #f9e2af, #f38ba8 | Error and alert states only |
 
-**Contrast (WCAG):** ink on canvas 13.0:1, ink-3 on canvas 10.6:1, ink-3 on surface-3 7.1:1, on-accent on accent 7.8:1, on-accent on accent-press 6.0:1. Every text pair above passes AA.
+**Text steps down.** Each grey is one Catppuccin step below the last, so secondary and muted text read as quieter at a glance. Links rest at `ink-2` and brighten to `ink` on hover. Score stars are `ink`, not blue.
+
+**Contrast (WCAG):** ink on canvas 13.0:1; ink-2 on canvas 10.6:1; ink-3 on canvas 8.4:1 and on surface-3 5.6:1; ink-4 on surface-1 6.2:1 and on surface-2 5.8:1 (keep it off surface-3, where it drops to 4.45:1); accent on surface-3 6.0:1; on-accent on accent 7.8:1, on accent-press 6.0:1. Every text pair passes AA.
+
+**Role tokens only.** Components never use a hex, `rgb()`, `ink/N` alpha, `white` or `black`; raw values live in `app.css`. `pnpm check:colors` fails on any of those in a `.svelte` file, on a 1px edge hand-written as `shadow-[…var(--color-line)]`, and on the removed `accent-ink` token.
 
 **Cover tint.** Set `--tint-raw` from `coverColor` on the element that owns the title. The system derives `--tint` from it:
 
@@ -167,8 +179,8 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Component | Base | Notes |
 |---|---|---|
 | Primary button | `Button` | `bg-accent text-on-accent`, 48px tall (44px compact), `rounded-md`, no glow, press darkens to `accent-press` |
-| Ghost button | `Button variant="ghost"` | `bg-surface-2` with a 1px `line` inset, same shape as primary |
-| Icon button | `Button size="icon"` | 44×44 hit area, round, `ink-2` turning `ink` on hover |
+| Ghost button | `Button variant="ghost"` | `bg-fill` with a 1px `line` inset, `fill-strong` on hover, same shape as primary |
+| Icon button | `Button size="icon"` | 44×44 hit area, round, `ink-2` turning `ink` with a `fill` wash on hover |
 | Search | `Command` in a `Popover` | 42px input, `rounded-md`, `/` focuses it, matches English, romaji and Japanese |
 | Chip | `Badge` | 30px, `rounded-full`, genres and filters only |
 | Segmented control | `ToggleGroup` | `rounded-full` track, for Sub/Dub and similar two- or three-way choices |
@@ -227,6 +239,7 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 
 - `shadow-lift` (`0 14px 30px -12px rgb(8 8 16 / .7)`): cards and art on hover.
 - `shadow-float` (`0 28px 70px -16px rgb(8 8 16 / .85)` plus a 1px `line` ring): player, poster, dropdowns, dialogs.
+- `shadow-sheen` (a 1px white highlight at 10% along the top edge): the primary button and the selected segment.
 - Blur only on the sticky header and tab bar.
 
 Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off.
@@ -238,7 +251,7 @@ Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the h
 | State | Rule |
 |---|---|
 | Hover | Tailwind's `hover:`, which only applies on devices that can hover. In CSS, `:hover` goes inside `@media (hover: hover)`, or a tapped card stays lifted on a phone. Hover is never the only way to reach something: the Continue card's remove button is always visible on touch. |
-| Focus | The global 2px `accent-ink` outline, 3px outside the element; elements with square corners get an 8px radius on it. Text fields and the select use a 2px `accent-ink` ring inside their edge instead (`focus:ring-2 focus:ring-inset focus:ring-accent-ink`), since an outline around a field reads as a second border. The player draws a 2px `accent-ink` ring on its edge. |
+| Focus | The global 2px `accent` outline, 3px outside the element; elements with square corners get an 8px radius on it. Text fields and the select use a 2px `accent` ring inside their edge instead (`focus:ring-2 focus:ring-inset focus:ring-accent`), since an outline around a field reads as a second border. The player draws a 2px `accent` ring on its edge. |
 | Press | Buttons scale to 0.97, round icon buttons and tab bar items to 0.92, cards to 0.985: the bigger the thing, the less it moves. The primary button also darkens to `accent-press`. |
 | Disabled | 40% opacity, with no hover change. |
 

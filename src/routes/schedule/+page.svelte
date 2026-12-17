@@ -121,7 +121,7 @@
 	</header>
 
 	<nav aria-label="Day">
-		<ol class="grid grid-cols-7 gap-1 rounded-lg bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-line)] sm:gap-2 sm:p-2">
+		<ol class="grid grid-cols-7 gap-1 rounded-lg bg-surface-1 p-1 ring ring-line sm:gap-2 sm:p-2">
 			{#each week as day (day)}
 				{@const date = fromISO(day)}
 				{@const count = counts?.get(day)}
@@ -132,10 +132,10 @@
 						aria-current={day === selected ? 'date' : undefined}
 						class="group grid place-items-center gap-0.5 rounded-md px-0.5 py-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink aria-[current=date]:bg-surface-3 aria-[current=date]:text-ink md:py-3"
 					>
-						<span class="text-[12px] font-semibold sm:text-label {day === todayISO ? 'text-accent-ink' : ''}"
+						<span class="text-[12px] font-semibold sm:text-label {day === todayISO ? 'text-accent' : ''}"
 							>{#if day === todayISO}<span class="sr-only">Today, </span>{/if}{weekday.format(date)}</span
 						>
-						<span class="num font-display text-[20px] leading-none font-bold sm:text-[22px] md:text-[26px] {day === todayISO ? 'text-accent-ink' : ''}">{date.getDate()}</span>
+						<span class="num font-display text-[20px] leading-none font-bold sm:text-[22px] md:text-[26px] {day === todayISO ? 'text-accent' : ''}">{date.getDate()}</span>
 						<span class="num min-h-[1lh] text-[11px] whitespace-nowrap text-ink-3 sm:text-[12px]"
 							>{count === undefined ? '' : count === 0 ? '–' : `${count} ep${count === 1 ? '' : 's'}`}</span
 						>
@@ -175,7 +175,7 @@
 					{#each slots as slot, i (slot.at)}
 						{@const aired = slot.at * 1000 <= nowMs}
 						{#if isToday && i === firstUpcoming}
-							<li class="flex items-center gap-3 py-1 text-label font-semibold text-accent-ink" aria-label="Now">
+							<li class="flex items-center gap-3 py-1 text-label font-semibold text-accent" aria-label="Now">
 								<span aria-hidden="true" class="size-2 rounded-full bg-accent"></span>Now
 								<span aria-hidden="true" class="h-px flex-1 bg-accent/40"></span>
 							</li>
@@ -194,7 +194,7 @@
 											href={aired
 												? `/watch/${item.anime.id}/${slugify(item.anime.title.romaji)}?ep=${item.episode}`
 												: infoHref(item.anime)}
-											class="flex h-full items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
+											class="flex h-full items-center gap-inset rounded-md bg-surface-1 p-inset ring ring-line transition-colors duration-(--duration-fast) hover:bg-surface-2"
 										>
 											<Art
 												src={item.anime.coverImage}
@@ -208,7 +208,7 @@
 													>{name}</span
 												>
 												<span class="dot-sep mt-0.5 block text-label text-ink-3"
-													><span>Episode {item.episode}</span>{#if aired}<span class="text-accent-ink">Watch now</span
+													><span>Episode {item.episode}</span>{#if aired}<span class="text-accent">Watch now</span
 														>{:else}<span>{startsIn(slot.at * 1000 - nowMs)}</span>{/if}</span
 												>
 											</span>

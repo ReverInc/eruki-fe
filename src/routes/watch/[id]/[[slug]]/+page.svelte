@@ -355,7 +355,7 @@
 
 				<div
 					id="playback"
-					class="mt-2 flex flex-wrap items-center gap-x-group gap-y-inset rounded-lg bg-surface-1 p-group shadow-[0_0_0_1px_var(--color-line)] sm:gap-x-block sm:p-block"
+					class="mt-2 flex flex-wrap items-center gap-x-group gap-y-inset rounded-lg bg-surface-1 p-group ring ring-line sm:gap-x-block sm:p-block"
 					hidden={!panelOpen}
 				>
 					<label class="flex min-h-11 items-center gap-3 text-small font-medium text-ink-2">
@@ -421,7 +421,7 @@
 						<p>
 							Not playing, or can't pause? <button
 								type="button"
-								class="min-h-11 font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-accent-ink"
+								class="min-h-11 font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
 								onclick={openServers}>Try another server</button
 							>
 						</p>
@@ -469,7 +469,7 @@
 						</p>{/if}
 					<p class="dot-sep num mt-3 text-small text-ink-2">
 						{#if anime.meanScore}<span class="font-semibold text-ink"
-								><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-hidden="true" />
+								><StarIcon weight="fill" class="inline align-[-2px] text-ink" aria-hidden="true" />
 								<span class="sr-only">Score</span> {anime.meanScore}</span
 							>{/if}
 						{#if anime.studios[0]}<span>{anime.studios[0]}</span>{/if}
@@ -481,7 +481,7 @@
 					{#if synopsis}<p class="clamp-3 max-w-[68ch] leading-relaxed text-ink-2">{synopsis}</p>{/if}
 					<a
 						href="/info/{animeId}/{slug}"
-						class="mt-3 inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink hover:text-accent-ink"
+						class="mt-3 inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink"
 						>Title details<ArrowRightIcon aria-hidden="true" /></a
 					>
 				</div>
@@ -509,7 +509,7 @@
 							<Poster href="/info/{r.id}/{slugify(r.title)}" title={r.title} src={r.coverImage}>
 								{#snippet meta()}
 									{#if r.meanScore}<span
-											><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+											><StarIcon weight="fill" class="inline align-[-2px] text-ink" aria-label="Score" />
 											{r.meanScore}</span
 										>{/if}
 								{/snippet}

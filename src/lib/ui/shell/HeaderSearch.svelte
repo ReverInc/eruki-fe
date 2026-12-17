@@ -117,7 +117,7 @@
 <svelte:window onkeydown={onWindowKeydown} onpointerdown={onWindowPointerdown} />
 
 {#snippet marked(text: string)}
-	{@const [a, b, c] = parts(text, term)}{a}{#if b}<mark class="bg-transparent text-accent-ink">{b}</mark>{/if}{c}
+	{@const [a, b, c] = parts(text, term)}{a}{#if b}<mark class="bg-transparent text-accent">{b}</mark>{/if}{c}
 {/snippet}
 
 <div class="relative w-[min(420px,34vw)]" role="search" bind:this={box}>
@@ -138,7 +138,7 @@
 		aria-controls="header-search-list"
 		aria-expanded={showPanel}
 		aria-activedescendant={showPanel && active >= 0 ? `hs-opt-${active}` : undefined}
-		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:ring-2 focus:ring-accent-ink focus:ring-inset focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink inset-ring inset-ring-line transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none [&::-webkit-search-cancel-button]:hidden"
 		{onfocus}
 		{oninput}
 		{onkeydown}
@@ -186,7 +186,7 @@
 						</span>
 						{#if a.meanScore != null}
 							<span class="num flex items-center gap-1 text-small font-semibold text-ink-2">
-								<StarIcon weight="fill" class="text-accent-ink" aria-hidden="true" />{a.meanScore}
+								<StarIcon weight="fill" class="text-ink" aria-hidden="true" />{a.meanScore}
 							</span>
 						{:else}
 							<span></span>

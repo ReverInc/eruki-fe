@@ -115,7 +115,7 @@
 </script>
 
 <section
-	class="flex flex-col overflow-hidden rounded-lg bg-surface-1 shadow-[0_0_0_1px_var(--color-line)]"
+	class="flex flex-col overflow-hidden rounded-lg bg-surface-1 ring ring-line"
 	aria-labelledby="eps"
 >
 	<div class="flex flex-wrap items-center gap-3 px-4 pt-4 pb-3">
@@ -137,7 +137,7 @@
 						placeholder="Go to"
 						aria-describedby={jumpError ? 'go-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-24 rounded-full bg-surface-2 pr-3 pl-8 text-small placeholder:text-ink-3 focus:ring-2 focus:ring-accent-ink focus:ring-inset focus:outline-none"
+						class="h-11 w-24 rounded-full bg-surface-2 pr-3 pl-8 text-small placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
@@ -170,7 +170,7 @@
 			</p>
 			<button
 				type="button"
-				class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-item text-small font-semibold text-ink hover:text-accent-ink"
+				class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink"
 				disabled={retrying}
 				onclick={onretry}
 			>
@@ -213,7 +213,7 @@
 
 	{#if next && mounted}
 		<p class="num flex items-center gap-item border-t border-line px-4 py-3 text-small text-ink-2">
-			<CalendarBlankIcon class="shrink-0 text-lg text-accent-ink" aria-hidden="true" />
+			<CalendarBlankIcon class="shrink-0 text-lg text-accent" aria-hidden="true" />
 			<span>Ep {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}</span>
 		</p>
 	{/if}

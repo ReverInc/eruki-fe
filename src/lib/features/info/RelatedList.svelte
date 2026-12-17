@@ -16,7 +16,7 @@
 			<li>
 				<a
 					href="/info/{r.id}/{slugify(r.title)}"
-					class="card flex items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
+					class="card flex items-center gap-inset rounded-md bg-surface-1 p-inset inset-ring inset-ring-line transition-colors duration-(--duration-fast) hover:bg-surface-2"
 					style:--tint-raw={tint ?? undefined}
 				>
 					<Art src={r.coverImage} title={r.title} {tint} quiet class="aspect-[2/3] w-14 shrink-0 rounded-[6px]" />

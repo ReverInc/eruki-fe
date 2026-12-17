@@ -67,7 +67,7 @@
 
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
-				class="inline-flex rounded-full bg-surface-2 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
+				class="inline-flex rounded-full bg-surface-2 p-0.5 inset-ring inset-ring-line"
 				aria-label="Season"
 			>
 				{#each SEASONS as s (s)}

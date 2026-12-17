@@ -21,7 +21,7 @@
 >
 	{#snippet meta()}
 		{#if anime.meanScore}<span
-				><StarIcon weight="fill" class="inline align-[-2px] text-accent-ink" aria-label="Score" />
+				><StarIcon weight="fill" class="inline align-[-2px] text-ink" aria-label="Score" />
 				{anime.meanScore}</span
 			>{/if}
 		{#if length}<span>{length}</span>{/if}

@@ -37,7 +37,7 @@
 </script>
 
 {#if upcoming.length > 0}
-	<section aria-labelledby="airing-next" class="rounded-[20px] bg-surface-1 p-5 shadow-[0_0_0_1px_var(--color-line)] md:p-6 lg:p-7">
+	<section aria-labelledby="airing-next" class="rounded-[20px] bg-surface-1 p-5 ring ring-line md:p-6 lg:p-7">
 		<div class="mb-5 flex flex-wrap items-end gap-x-6 gap-y-1">
 			<h2 id="airing-next" class="font-display text-heading font-bold">Airing next</h2>
 			{#if zone}<p class="order-last basis-full text-small text-ink-3 sm:order-none sm:basis-auto">Times in your zone ({zone})</p>{/if}

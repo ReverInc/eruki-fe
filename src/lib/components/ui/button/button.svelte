@@ -9,10 +9,10 @@
 		variants: {
 			variant: {
 				primary:
-					'bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/.14)] hover:bg-accent-hover active:bg-accent-press',
-				ghost: 'bg-ink/8 text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-ink/13',
-				quiet: 'text-ink-2 hover:bg-ink/7 hover:text-ink',
-				icon: 'rounded-full text-ink-2 hover:bg-ink/9 hover:text-ink active:scale-[.92]'
+					'bg-accent text-on-accent shadow-sheen hover:bg-accent-hover active:bg-accent-press',
+				ghost: 'bg-fill text-ink inset-ring inset-ring-line hover:bg-fill-strong',
+				quiet: 'text-ink-2 hover:bg-fill hover:text-ink',
+				icon: 'rounded-full text-ink-2 hover:bg-fill hover:text-ink active:scale-[.92]'
 			},
 			size: {
 				default: 'h-12 rounded-md px-6 text-[15px] [&_svg]:size-[18px]',

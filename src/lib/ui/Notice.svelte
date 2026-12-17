@@ -11,7 +11,7 @@
 </script>
 
 <div
-	class="flex flex-col items-start gap-3 rounded-lg bg-surface-1 p-5 shadow-[0_0_0_1px_var(--color-line)] sm:flex-row sm:items-center sm:p-6"
+	class="flex flex-col items-start gap-3 rounded-lg bg-surface-1 p-5 ring ring-line sm:flex-row sm:items-center sm:p-6"
 	role={alert ? 'alert' : undefined}
 >
 	<div class="min-w-0">
