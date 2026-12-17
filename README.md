@@ -46,7 +46,7 @@ Watch history and saved titles stay in the browser. There are no accounts.
 
 ## Merges to master deploy the site
 
-Cloudflare Workers Builds deploys `master` to eruki.walver.dev and builds a preview for other branches. The footer shows the version, `1.0.0-alpha.N` under [SemVer](https://semver.org), and the commit it was built from.
+Cloudflare Workers Builds deploys `master` to eruki.walver.dev and builds a preview for other branches. The footer shows the version, `1.0.0-alpha.N` under [SemVer](https://semver.org), and the commit it was built from. [CHANGELOG.md](CHANGELOG.md) lists what each version changed.
 
 ## License
 
