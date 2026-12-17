@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { type VariantProps, tv } from 'tailwind-variants';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
-	import { cn, type WithElementRef } from '#lib/utils.ts';
+	import { cn, twMerge, type WithElementRef } from '#lib/utils.ts';
 
 	// Marquee buttons (DESIGN.md, Components). Shape is rounded-md; only icon buttons are round.
 	export const buttonVariants = tv({
@@ -15,14 +15,14 @@
 				icon: 'rounded-full text-ink-2 hover:bg-fill hover:text-ink active:scale-[.92]'
 			},
 			size: {
-				default: 'h-12 rounded-md px-6 text-[15px] [&_svg]:size-[18px]',
-				sm: 'h-10 rounded-md px-4 text-sm pointer-coarse:h-11 [&_svg]:size-4',
+				default: 'h-12 rounded-md px-6 text-card [&_svg]:size-[18px]',
+				sm: 'h-10 rounded-md px-4 text-small pointer-coarse:h-11 [&_svg]:size-4',
 				icon: 'size-11 rounded-full [&_svg]:size-5'
 			}
 		},
 		compoundVariants: [{ variant: 'icon', class: 'px-0' }],
 		defaultVariants: { variant: 'primary', size: 'default' }
-	});
+	}, { twMerge });
 
 	export type ButtonVariant = VariantProps<typeof buttonVariants>['variant'];
 	export type ButtonSize = VariantProps<typeof buttonVariants>['size'];

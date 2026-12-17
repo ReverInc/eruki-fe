@@ -49,7 +49,7 @@
 		<div class="flex flex-wrap items-end gap-x-6 gap-y-3">
 			<div class="min-w-0">
 				<p class="eyebrow mb-item">{isNow ? 'Airing now' : 'Seasonal'}</p>
-				<h1 class="font-display text-display font-bold">{label}</h1>
+				<h1 class="font-display text-display">{label}</h1>
 			</div>
 			<div class="ml-auto flex items-center gap-1">
 				{#if prev}

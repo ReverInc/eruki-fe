@@ -102,10 +102,10 @@
 	<header class="flex items-end gap-x-6 gap-y-3">
 		<div class="min-w-0 flex-1">
 			<p class="eyebrow mb-item">{thisWeek ? 'This week' : 'Schedule'}</p>
-			<h1 class="font-display text-display font-bold">
+			<h1 class="font-display text-display">
 				<span class="sr-only">Airing schedule, </span><span class="num">{weekLabel}</span>
 			</h1>
-			<p class="mt-item min-h-[1lh] text-small text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
+			<p class="mt-item min-h-[1lh] text-label text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
 		</div>
 		<div class="mb-7 flex shrink-0 items-center gap-1">
 			{#if todayISO && !thisWeek}
@@ -132,11 +132,11 @@
 						aria-current={day === selected ? 'date' : undefined}
 						class="group grid place-items-center gap-0.5 rounded-md px-0.5 py-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink aria-[current=date]:bg-surface-3 aria-[current=date]:text-ink md:py-3"
 					>
-						<span class="text-[12px] font-semibold sm:text-label {day === todayISO ? 'text-accent' : ''}"
+						<span class="text-caption sm:text-label sm:font-semibold {day === todayISO ? 'text-accent' : ''}"
 							>{#if day === todayISO}<span class="sr-only">Today, </span>{/if}{weekday.format(date)}</span
 						>
-						<span class="num font-display text-[20px] leading-none font-bold sm:text-[22px] md:text-[26px] {day === todayISO ? 'text-accent' : ''}">{date.getDate()}</span>
-						<span class="num min-h-[1lh] text-[11px] whitespace-nowrap text-ink-3 sm:text-[12px]"
+						<span class="num font-display text-figure-sm sm:text-figure md:text-figure-lg {day === todayISO ? 'text-accent' : ''}">{date.getDate()}</span>
+						<span class="num min-h-[1lh] text-caption font-normal whitespace-nowrap text-ink-3"
 							>{count === undefined ? '' : count === 0 ? '–' : `${count} ep${count === 1 ? '' : 's'}`}</span
 						>
 					</a>
@@ -167,7 +167,7 @@
 		</div>
 	{:else}
 		<section aria-labelledby="day-title" class="grid gap-group">
-			<h2 id="day-title" class="font-display text-heading font-bold">{weekdayLong.format(fromISO(selected))}</h2>
+			<h2 id="day-title" class="font-display text-heading">{weekdayLong.format(fromISO(selected))}</h2>
 			{#if slots.length === 0}
 				<Notice title="Nothing airs this day" body="Pick another day above, or check the next week." />
 			{:else}
@@ -183,7 +183,7 @@
 						<li class="grid grid-cols-[56px_1fr] gap-3 md:grid-cols-[84px_1fr] md:gap-5">
 							<time
 								datetime={new Date(slot.at * 1000).toISOString()}
-								class="num pt-3 font-display text-[18px] font-bold md:pt-4 md:text-[22px] {aired ? 'text-ink-3' : 'text-ink'}"
+								class="num pt-3 font-display text-figure-sm md:pt-4 md:text-figure {aired ? 'text-ink-3' : 'text-ink'}"
 								>{time.format(slot.at * 1000)}</time
 							>
 							<ul class="grid gap-item md:grid-cols-2 xl:grid-cols-3">
@@ -204,7 +204,7 @@
 												class="h-16 w-11 shrink-0 rounded-[8px] {aired ? '' : 'opacity-90'}"
 											/>
 											<span class="min-w-0 flex-1">
-												<span class="clamp-2 text-body leading-snug font-semibold {aired ? 'text-ink-2' : 'text-ink'}"
+												<span class="clamp-2 text-card {aired ? 'text-ink-2' : 'text-ink'}"
 													>{name}</span
 												>
 												<span class="dot-sep mt-0.5 block text-label text-ink-3"

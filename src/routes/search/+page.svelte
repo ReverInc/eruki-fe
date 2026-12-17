@@ -87,7 +87,7 @@
 	<header class="grid gap-group">
 		<div>
 			<p class="eyebrow mb-item">Search</p>
-			<h1 class="font-display text-display font-bold break-words">
+			<h1 class="font-display text-display break-words">
 				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a show{/if}
 			</h1>
 		</div>
@@ -161,7 +161,7 @@
 	{:else}
 		<section aria-labelledby="results-title" class="grid gap-group">
 			<div class="flex items-end gap-4">
-				<h2 id="results-title" class="font-display text-heading font-bold">
+				<h2 id="results-title" class="font-display text-heading">
 					{data.mode === 'search' ? 'Results' : 'Popular right now'}
 				</h2>
 				{#if data.mode === 'browse'}<a class="see-all -mb-2 ml-auto" href="/seasonal">Browse by season</a>{/if}

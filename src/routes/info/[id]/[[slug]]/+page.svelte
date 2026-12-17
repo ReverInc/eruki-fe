@@ -134,7 +134,7 @@
 				{#if season}<span>{season}</span>{/if}
 				<span>{statusLabel(anime.status)}</span>
 			</p>
-			<h1 class="font-display text-display font-bold text-balance">{name}</h1>
+			<h1 class="font-display text-display text-balance">{name}</h1>
 			{#if other}<p
 					class="mt-3 text-small text-ink-2 md:text-body"
 					lang={other === anime.title.native ? 'ja' : undefined}
@@ -150,7 +150,7 @@
 						<dt class="sr-only">Score</dt>
 						<dd class="num flex items-baseline gap-item">
 							<StarIcon weight="fill" class="self-center text-ink" aria-hidden="true" />
-							<span class="font-display text-[28px] leading-none font-bold">{anime.meanScore}</span>
+							<span class="font-display text-figure-lg">{anime.meanScore}</span>
 							<span class="text-ink-3">/100</span>
 						</dd>
 					</div>
@@ -204,7 +204,7 @@
 				<div class="max-w-[68ch]">
 					<div
 						id="synopsis"
-						class={['space-y-3 leading-relaxed text-ink-2', !synopsisOpen && 'clamp-4']}
+						class={['space-y-3 text-body text-ink-2', !synopsisOpen && 'clamp-4']}
 						{@attach measure}
 					>
 						{#each paragraphs as p, i (i)}<p>{p}</p>{/each}
@@ -281,7 +281,7 @@
 		<aside class="grid content-start gap-section">
 			{#if trailerId}
 				<section aria-labelledby="trailer">
-					<h2 id="trailer" class="mb-group font-display text-heading font-bold">Trailer</h2>
+					<h2 id="trailer" class="mb-group font-display text-heading">Trailer</h2>
 					<TrailerEmbed videoId={trailerId} poster={anime.bannerImage ?? anime.coverImage} title={name} />
 				</section>
 			{/if}

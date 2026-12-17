@@ -33,7 +33,7 @@
 		/>
 		<span class="ep-badge absolute top-3 left-3">EP {episode}</span>
 	</span>
-	<p class="clamp-1 mt-3 text-[15px] font-semibold text-ink">{name}</p>
+	<p class="clamp-1 mt-3 text-card text-ink">{name}</p>
 	<p class="dot-sep num mt-1 text-label text-ink-3">
 		<span>Episode {episode}</span>{#if now !== null && airingAt * 1000 <= now}<span
 				>{formatAgo(airingAt, now)}</span

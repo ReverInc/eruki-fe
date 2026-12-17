@@ -30,24 +30,50 @@
 	--font-sans: 'Instrument Sans Variable', system-ui, 'Noto Sans JP Variable', sans-serif;
 	--font-jp: 'Noto Sans JP Variable', 'Hiragino Sans', sans-serif;
 
+	/* Type scale (DESIGN.md, Type). Tailwind's own sizes are cleared, so text-sm and
+	   text-lg don't compile; every size is a role that sets its line height, and the
+	   heading and figure roles also set their weight. */
+	--text-*: initial;
 	--text-display-xl: clamp(2.25rem, 1.1rem + 3.1vw, 4.25rem);
 	--text-display-xl--line-height: 0.96;
 	--text-display-xl--letter-spacing: -0.02em;
+	--text-display-xl--font-weight: 700;
 	--text-display: clamp(2rem, 1.2rem + 2.2vw, 3.5rem);
 	--text-display--line-height: 1;
 	--text-display--letter-spacing: -0.02em;
+	--text-display--font-weight: 700;
 	--text-title: clamp(1.5rem, 1.05rem + 1.1vw, 2.25rem);
 	--text-title--line-height: 1.05;
 	--text-title--letter-spacing: -0.015em;
+	--text-title--font-weight: 700;
 	--text-heading: 1.25rem;
 	--text-heading--line-height: 1.2;
 	--text-heading--letter-spacing: -0.01em;
+	--text-heading--font-weight: 700;
+	--text-figure-lg: 1.75rem;
+	--text-figure-lg--line-height: 1;
+	--text-figure-lg--letter-spacing: -0.02em;
+	--text-figure-lg--font-weight: 700;
+	--text-figure: 1.375rem;
+	--text-figure--line-height: 1;
+	--text-figure--letter-spacing: -0.02em;
+	--text-figure--font-weight: 700;
+	--text-figure-sm: 1.125rem;
+	--text-figure-sm--line-height: 1;
+	--text-figure-sm--letter-spacing: -0.02em;
+	--text-figure-sm--font-weight: 700;
 	--text-body: 1rem;
 	--text-body--line-height: 1.55;
+	--text-card: 0.9375rem;
+	--text-card--line-height: 1.3;
+	--text-card--font-weight: 600;
 	--text-small: 0.875rem;
 	--text-small--line-height: 1.4;
 	--text-label: 0.8125rem;
 	--text-label--line-height: 1.2;
+	--text-caption: 0.75rem;
+	--text-caption--line-height: 1.2;
+	--text-caption--font-weight: 600;
 
 	--radius-md: 10px;
 	--radius-lg: 16px;
@@ -168,7 +194,7 @@
 		height: 22px;
 		padding: 0 4px;
 		border-radius: 6px;
-		font: 600 11px/1 var(--font-sans);
+		font: 600 var(--text-caption) / 1 var(--font-sans);
 		color: var(--color-ink-2);
 		background: var(--color-surface-3);
 		box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35);
@@ -216,6 +242,7 @@
 		-webkit-line-clamp: 4;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
+		/* Art, not text: sized to the image's own box, so it stays off the type scale. */
 		font: 700 clamp(11px, 9.5cqi, 26px) / 1.02 var(--font-display);
 		letter-spacing: -0.02em;
 		color: color-mix(in oklab, var(--tint) 25%, #fff8f0);
@@ -259,7 +286,7 @@
 	.see-all {
 		border-radius: 999px;
 		padding: 12px;
-		font-size: 14px;
+		font-size: var(--text-small);
 		font-weight: 600;
 		color: var(--color-ink-2);
 		transition: color var(--duration-fast), background-color var(--duration-fast);
@@ -276,12 +303,15 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 999px;
-		font-size: 20px;
 		color: var(--color-ink-2);
 		transition:
 			background-color var(--duration-fast),
 			color var(--duration-fast),
 			transform var(--duration-fast) var(--ease-out);
+	}
+	.icon-btn > svg {
+		width: 20px;
+		height: 20px;
 	}
 	@media (hover: hover) {
 		.icon-btn:hover {
@@ -522,7 +552,7 @@
 	.ep-badge {
 		border-radius: 999px;
 		padding: 4px 8px;
-		font: 700 12px / 1 var(--font-sans);
+		font: 600 var(--text-caption) / 1 var(--font-sans);
 		letter-spacing: 0.02em;
 		color: var(--color-ink);
 		background: color-mix(in srgb, var(--color-canvas) 78%, transparent);
@@ -537,7 +567,7 @@
 		height: 30px;
 		padding: 0 12px;
 		border-radius: 999px;
-		font-size: 13px;
+		font-size: var(--text-label);
 		font-weight: 500;
 		color: var(--color-ink-2);
 		background: var(--color-surface-2);
@@ -599,8 +629,8 @@
 		}
 	}
 	.ep-row .n {
-		font: 700 22px / 1 var(--font-display);
-		letter-spacing: -0.02em;
+		font: 700 var(--text-figure) / 1 var(--font-display);
+		letter-spacing: var(--text-figure--letter-spacing);
 		color: var(--color-ink-3);
 	}
 	.ep-row.is-watched .n {
@@ -628,7 +658,7 @@
 		padding: 8px 12px;
 	}
 	.ep-row.is-compact .n {
-		font-size: 18px;
+		font-size: var(--text-figure-sm);
 	}
 
 	/* ---------- Watch ---------- */
@@ -735,7 +765,7 @@
 		border-radius: var(--radius-md);
 		background: var(--color-surface-2);
 		padding: 0 40px 0 16px;
-		font-size: 14px;
+		font-size: var(--text-small);
 		font-weight: 600;
 		color: var(--color-ink);
 		box-shadow: inset 0 0 0 1px var(--color-line);

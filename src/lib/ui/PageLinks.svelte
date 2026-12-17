@@ -16,7 +16,7 @@
 		{#if page > 1}
 			<a class={ghost} href={href(page - 1)} rel="prev"><CaretLeftIcon aria-hidden="true" />Previous</a>
 		{/if}
-		<span class="num px-2 text-small text-ink-3" aria-current="page">Page {page}</span>
+		<span class="num px-2 text-label text-ink-3" aria-current="page">Page {page}</span>
 		{#if hasNext}
 			<a class={ghost} href={href(page + 1)} rel="next">Next<CaretRightIcon aria-hidden="true" /></a>
 		{/if}

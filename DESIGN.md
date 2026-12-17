@@ -42,24 +42,53 @@ typography:
     lineHeight: 1.05
     letterSpacing: "-0.015em"
   heading:
-    fontFamily: "Instrument Sans Variable"
+    fontFamily: "Figtree Variable"
     fontSize: "1.25rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  figure-lg:
+    fontFamily: "Figtree Variable"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  figure:
+    fontFamily: "Figtree Variable"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  figure-sm:
+    fontFamily: "Figtree Variable"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Instrument Sans Variable"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
+  card:
+    fontFamily: "Instrument Sans Variable"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.3
   small:
     fontFamily: "Instrument Sans Variable"
     fontSize: "0.875rem"
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.4
   label:
     fontFamily: "Instrument Sans Variable"
     fontSize: "0.8125rem"
-    fontWeight: 500
+    fontWeight: 400
+    lineHeight: 1.2
+  caption:
+    fontFamily: "Instrument Sans Variable"
+    fontSize: "0.75rem"
+    fontWeight: 600
     lineHeight: 1.2
   native:
     fontFamily: "Noto Sans JP Variable"
@@ -153,22 +182,41 @@ The mood is a cinema between screenings: dim, warm where the artwork is, with cr
 
 Every tint lands at the same lightness with capped chroma, so a neon pink cover and a pale beige one sit at the same weight. A title with no `coverColor` falls back to a neutral grey (#45475a). Mix `--tint` into surfaces with `color-mix(in oklab, …)` at 12–14% for rows and washes, and up to 40% only in the hero gradient.
 
-## Typography
+## Type
 
 - **Figtree** for display: hero titles, page titles, section heads, episode numbers. Simple, open letterforms that stay friendly at hero size.
 - **Instrument Sans** for everything else: UI, body, metadata.
 - **Noto Sans JP** for native titles and Japanese episode names.
 - All three load from `@fontsource-variable/*`. No Google Fonts request in production.
 
-| Style | Size | Use |
-|---|---|---|
-| `display-xl` | 36–68px fluid | Home hero title |
-| `display` | 32–56px fluid | Title page heading |
-| `title` | 24–36px fluid | Section heads ("Continue watching") |
-| `heading` | 20px | Card group heads, dialog titles |
-| `body` | 16px / 1.55 | Descriptions, max 65ch |
-| `small` | 14px | Metadata, card subtitles |
-| `label` | 13px | Field labels, chips, counts |
+Every size is a role token (`text-heading`, `text-card`, `text-label`). The token sets the line height, and for headings, figures, cards and captions the weight too, so components never add `leading-*` or a weight to them. Tailwind's own sizes are cleared: `text-sm`, `text-lg` and `text-[15px]` don't compile. In CSS use `var(--text-*)`. `pnpm check:type` fails on anything off the scale.
+
+| Role | Size | Weight | Use |
+|---|---|---|---|
+| `display-xl` | 36–68px fluid / 0.96 | 700 | Home hero title |
+| `display` | 32–56px fluid / 1 | 700 | Title page heading |
+| `title` | 24–36px fluid / 1.05 | 700 | Section heads ("Continue watching") |
+| `heading` | 20px / 1.2 | 700 | Card group heads, dialog titles (Figtree) |
+| `figure-lg` | 28px / 1 | 700 | Score on the title page, schedule date at md |
+| `figure` | 22px / 1 | 700 | Air times, episode numbers in lists |
+| `figure-sm` | 18px / 1 | 700 | The same figures on phones and in compact rows |
+| `body` | 16px / 1.55 | 400 | Synopses and other reading text, max 65ch; text inputs |
+| `card` | 15px / 1.3 | 600 | Titles on cards, rows and search results; buttons |
+| `small` | 14px / 1.4 | 400 | Secondary lines, links, selects |
+| `label` | 13px / 1.2 | 400 | Metadata, counts, notes, chips |
+| `caption` | 12px / 1.2 | 600 | Episode badges, tab bar labels, kbd hints |
+
+Figures use Figtree (`font-display`) with `tabular-nums`.
+
+**Text tiers.** Hierarchy comes from size and weight first, colour second, so the three ink steps never carry it alone.
+
+| Tier | Ink | Size | Weight |
+|---|---|---|---|
+| Primary | `ink` | `card`, `body` and up | 600+ for titles, 400 for reading text |
+| Secondary | `ink-2` | `small` or `body` | 400 (600 for links and controls) |
+| Tertiary | `ink-3`, `ink-4` | `label` or `caption` | 400 (`caption` is 600) |
+
+Tertiary ink at `body`, `small` or `card` size fails `check:type`; placeholders are the exception. Icons are sized with `size-*` (16, 18, 20px), not with text sizes.
 
 Labels are sentence case. No uppercase, no letter-spacing, no monospace labels. Numbers that update (times, counts, progress) use `font-variant-numeric: tabular-nums`.
 

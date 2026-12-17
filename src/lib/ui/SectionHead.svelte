@@ -14,7 +14,7 @@
 	<div class="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-1">
 		<div>
 			{#if eyebrow}<p class="eyebrow mb-item">{eyebrow}</p>{/if}
-			<h2 {id} class="font-display text-title font-bold">{title}</h2>
+			<h2 {id} class="font-display text-title">{title}</h2>
 		</div>
 		{@render note?.()}
 	</div>

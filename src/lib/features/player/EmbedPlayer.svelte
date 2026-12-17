@@ -155,7 +155,7 @@
 >
 	{#if unavailable}
 		<div class="player-note">
-			<p class="font-display text-heading font-bold text-ink">{unavailable.title}</p>
+			<p class="font-display text-heading text-ink">{unavailable.title}</p>
 			<p class="text-small text-ink-2">{unavailable.body}</p>
 		</div>
 	{:else if loading}
@@ -165,7 +165,7 @@
 		</div>
 	{:else if servers.length === 0}
 		<div class="player-note">
-			<p class="font-display text-heading font-bold text-ink">
+			<p class="font-display text-heading text-ink">
 				{category === 'dub' ? 'No dub for this episode' : 'No servers have this episode'}
 			</p>
 			<p class="text-small text-ink-2">
