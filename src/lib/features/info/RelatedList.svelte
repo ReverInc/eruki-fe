@@ -10,7 +10,7 @@
 </script>
 
 <section aria-labelledby="related">
-	<h2 id="related" class="mb-group font-display text-heading font-bold">Related</h2>
+	<h2 id="related" class="mb-group font-display text-heading">Related</h2>
 	<ul class="grid gap-3">
 		{#each relations as r (r.id)}
 			<li>
@@ -22,7 +22,7 @@
 					<Art src={r.coverImage} title={r.title} {tint} quiet class="aspect-[2/3] w-14 shrink-0 rounded-[6px]" />
 					<span class="min-w-0">
 						<span class="eyebrow block text-label">{humanizeRelation(r.relationType) || 'Related'}</span>
-						<span class="clamp-2 mt-1 block leading-snug font-semibold">{r.title}</span>
+						<span class="clamp-2 mt-1 block text-card">{r.title}</span>
 						{#if humanizeFormat(r.format)}<span class="mt-0.5 block text-label text-ink-3"
 								>{humanizeFormat(r.format)}</span
 							>{/if}

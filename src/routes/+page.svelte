@@ -27,7 +27,7 @@
 	{#if data.latest.length > 0}
 		<Rail id="latest" title="Latest episodes" kind="episodes">
 			{#snippet note()}
-				<span class="hidden items-center gap-2 pb-2 text-small text-ink-3 sm:inline-flex"
+				<span class="hidden items-center gap-2 pb-2 text-label text-ink-3 sm:inline-flex"
 					><span class="size-2 rounded-full bg-live" aria-hidden="true"></span>Updated as they air</span
 				>
 			{/snippet}

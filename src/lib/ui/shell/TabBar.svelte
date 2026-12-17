@@ -33,8 +33,7 @@
 		gap: var(--spacing-tight);
 		min-height: 52px;
 		border-radius: 12px;
-		font-size: 11px;
-		font-weight: 600;
+		font: var(--text-caption--font-weight) var(--text-caption) / var(--text-caption--line-height) var(--font-sans);
 		color: var(--color-ink-3);
 	}
 	.pill {
@@ -43,13 +42,16 @@
 		width: 52px;
 		height: 28px;
 		border-radius: 999px;
-		font-size: 22px;
 		transition:
 			background var(--duration-fast),
 			transform var(--duration-fast) var(--ease-out);
 	}
 	a:active .pill {
 		transform: scale(0.92);
+	}
+	.pill :global(svg) {
+		width: 22px;
+		height: 22px;
 	}
 	a[aria-current='page'] {
 		color: var(--color-ink);

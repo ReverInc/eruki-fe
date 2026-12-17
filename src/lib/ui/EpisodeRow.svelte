@@ -48,7 +48,7 @@
 {#snippet body()}
 	<span class="n num" aria-hidden="true">{String(ep.number).padStart(pad, '0')}</span>
 	<span class="min-w-0">
-		<span class={['clamp-1 block leading-snug font-semibold', !ep.title && 'text-ink-2']}
+		<span class={['clamp-1 block text-card', !ep.title && 'text-ink-2']}
 			>{#if ep.title}<span class="sr-only">Episode {ep.number}: </span>{/if}{name}</span
 		>
 		<span class="dot-sep clamp-1 mt-0.5 block text-label text-ink-3">
@@ -68,9 +68,9 @@
 	{:else if state === 'current' && left}
 		<span class="num text-small font-semibold whitespace-nowrap text-accent">{left}</span>
 	{:else if state === 'watched'}
-		<CheckIcon class="text-lg text-ink-3" aria-label="Watched" />
+		<CheckIcon class="size-4.5 text-ink-3" aria-label="Watched" />
 	{:else}
-		<PlayIcon class="text-lg text-ink-3" aria-hidden="true" />
+		<PlayIcon class="size-4.5 text-ink-3" aria-hidden="true" />
 	{/if}
 {/snippet}
 

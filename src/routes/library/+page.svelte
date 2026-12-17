@@ -70,8 +70,8 @@
 	<header class="grid gap-group">
 		<div>
 			<p class="eyebrow mb-item">Library</p>
-			<h1 class="font-display text-display font-bold">Your library</h1>
-			<p class="mt-item text-small text-ink-3">Kept in this browser only. Export it to keep a copy.</p>
+			<h1 class="font-display text-display">Your library</h1>
+			<p class="mt-item text-label text-ink-3">Kept in this browser only. Export it to keep a copy.</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
@@ -116,7 +116,7 @@
 			<div class="grid gap-section">
 				{#if continuing.length > 0}
 					<section aria-labelledby="continue-title" class="grid gap-group">
-						<h2 id="continue-title" class="font-display text-heading font-bold">Continue watching</h2>
+						<h2 id="continue-title" class="font-display text-heading">Continue watching</h2>
 						<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
 							{#each continuing as entry (entry.animeId)}
 								<li><ContinueCard {entry} onremove={removeEntry} /></li>
@@ -127,7 +127,7 @@
 
 				{#if finished.length > 0}
 					<section aria-labelledby="finished-title" class="grid gap-group">
-						<h2 id="finished-title" class="font-display text-heading font-bold">Finished</h2>
+						<h2 id="finished-title" class="font-display text-heading">Finished</h2>
 						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 ring ring-line', finished.length > 1 && 'lg:grid-cols-2']}>
 							{#each finished as entry (entry.animeId)}
 								{@const name = displayTitle(entry)}
@@ -135,7 +135,7 @@
 									<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
 										<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-[8px]" />
 										<span class="min-w-0">
-											<span class="clamp-1 text-body font-semibold {entry.title ? 'text-ink' : 'text-ink-3 italic'}">{name}</span>
+											<span class="clamp-1 text-card {entry.title ? 'text-ink' : 'text-ink-2 italic'}">{name}</span>
 											<span class="dot-sep num mt-0.5 block text-label text-ink-3"
 												><span>Watched Ep {entry.episodeNumber}</span><span>{entry.category === 'dub' ? 'Dub' : 'Sub'}</span
 												><span>{formatAgo(Math.floor(Date.parse(entry.watchedAt) / 1000), nowMs)}</span></span

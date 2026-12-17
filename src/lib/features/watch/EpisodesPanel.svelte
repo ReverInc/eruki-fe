@@ -120,7 +120,7 @@
 >
 	<div class="flex flex-wrap items-center gap-3 px-4 pt-4 pb-3">
 		<div class="min-w-0">
-			<h2 id="eps" class="font-display text-heading font-bold">Episodes</h2>
+			<h2 id="eps" class="font-display text-heading">Episodes</h2>
 			{#if episodes.length}
 				<p class="num text-label text-ink-3">{total ? `${aired} of ${total} aired` : `${aired} aired`}</p>
 			{/if}
@@ -129,7 +129,7 @@
 			<form class="ml-auto" onsubmit={go} novalidate>
 				<label class="relative block">
 					<span class="sr-only">Go to episode</span>
-					<HashIcon class="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-ink-3" aria-hidden="true" />
+					<HashIcon class="absolute top-1/2 left-3 -translate-y-1/2 size-3.5 text-ink-3" aria-hidden="true" />
 					<input
 						bind:value={jump}
 						inputmode="numeric"
@@ -213,7 +213,7 @@
 
 	{#if next && mounted}
 		<p class="num flex items-center gap-item border-t border-line px-4 py-3 text-small text-ink-2">
-			<CalendarBlankIcon class="shrink-0 text-lg text-accent" aria-hidden="true" />
+			<CalendarBlankIcon class="size-4.5 shrink-0 text-accent" aria-hidden="true" />
 			<span>Ep {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}</span>
 		</p>
 	{/if}

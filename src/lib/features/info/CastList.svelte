@@ -9,8 +9,8 @@
 
 <details class="disclosure">
 	<summary>
-		<span class="font-display text-heading font-bold">Characters and cast</span>
-		<span class="num text-small font-medium text-ink-3">{characters.length}</span>
+		<span class="font-display text-heading">Characters and cast</span>
+		<span class="num text-label font-medium text-ink-3">{characters.length}</span>
 		<CaretDownIcon class="caret" aria-hidden="true" />
 	</summary>
 	<ul class="mt-group grid gap-3 sm:grid-cols-2">

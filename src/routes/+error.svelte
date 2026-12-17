@@ -55,8 +55,8 @@
 	<div class="grid max-w-[60ch] gap-6">
 		<div>
 			<p class="eyebrow num mb-item">Error {status}</p>
-			<h1 class="font-display text-display font-bold">{heading}</h1>
-			<p class="mt-3 leading-relaxed text-ink-2">{body}</p>
+			<h1 class="font-display text-display">{heading}</h1>
+			<p class="mt-3 text-body text-ink-2">{body}</p>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3">
@@ -70,7 +70,7 @@
 		</div>
 
 		<nav class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5" aria-label="Suggested pages">
-			<span class="text-small text-ink-3">Or start from</span>
+			<span class="text-label text-ink-3">Or start from</span>
 			{#each destinations as item (item.href)}
 				<a href={item.href} class="text-small font-semibold text-ink-2 hover:text-ink">{item.label}</a>
 			{/each}

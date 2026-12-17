@@ -138,7 +138,7 @@
 		aria-controls="header-search-list"
 		aria-expanded={showPanel}
 		aria-activedescendant={showPanel && active >= 0 ? `hs-opt-${active}` : undefined}
-		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink inset-ring inset-ring-line transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-body text-ink inset-ring inset-ring-line transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none [&::-webkit-search-cancel-button]:hidden"
 		{onfocus}
 		{oninput}
 		{onkeydown}
@@ -176,9 +176,9 @@
 						{@const alt = altTitle(a.title)}
 						<Art src={a.coverImage} title={mainTitle(a.title)} tint={a.coverColor} quiet class="aspect-[2/3] w-11 rounded-md" />
 						<span class="min-w-0">
-							<span class="clamp-1 text-[15px] leading-snug font-semibold">{@render marked(mainTitle(a.title))}</span>
-							{#if alt}<span class="clamp-1 text-small text-ink-3">{@render marked(alt)}</span>{/if}
-							<span class="dot-sep num mt-1 block text-label text-ink-2">
+							<span class="clamp-1 text-card">{@render marked(mainTitle(a.title))}</span>
+							{#if alt}<span class="clamp-1 text-small text-ink-2">{@render marked(alt)}</span>{/if}
+							<span class="dot-sep num mt-1 block text-label text-ink-3">
 								{#if a.season && a.seasonYear}<span>{cap(a.season)} {a.seasonYear}</span>{/if}
 								{#if a.format}<span>{a.format.replace('_', ' ')}</span>{/if}
 								{#if a.episodes}<span>{a.episodes} eps</span>{/if}

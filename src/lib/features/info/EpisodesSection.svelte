@@ -104,8 +104,8 @@
 <section aria-labelledby="episodes">
 	<div class="section-head flex-wrap">
 		<div class="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-1">
-			<h2 id="episodes" class="font-display text-title font-bold">Episodes</h2>
-			{#if summary}<p class="num pb-1 text-small text-ink-3">{summary}</p>{/if}
+			<h2 id="episodes" class="font-display text-title">Episodes</h2>
+			{#if summary}<p class="num pb-1 text-label text-ink-3">{summary}</p>{/if}
 		</div>
 		{#if episodes.length > 24}
 			<form class="ml-auto" onsubmit={go} novalidate>

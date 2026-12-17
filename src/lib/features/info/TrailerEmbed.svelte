@@ -45,7 +45,7 @@
 				<span
 					class="grid size-12 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-(--duration-fast) group-hover:scale-105"
 				>
-					<PlayIcon weight="fill" class="text-xl" aria-hidden="true" />
+					<PlayIcon weight="fill" class="size-5" aria-hidden="true" />
 				</span>
 				<span class="text-small font-semibold text-ink">Play trailer</span>
 			</span>

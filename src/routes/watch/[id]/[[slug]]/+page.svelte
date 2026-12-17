@@ -408,7 +408,7 @@
 					{/if}
 				</div>
 
-				<div class="mt-2 grid gap-1 text-small text-ink-3">
+				<div class="mt-2 grid gap-1 text-label text-ink-3">
 					{#if embedFailed}
 						<p class="text-ink-2" role="status">This server reported a playback error. Try another server, or report it.</p>
 					{/if}
@@ -459,7 +459,7 @@
 						<span>Episode {ep}{epTitle ? `: ${epTitle}` : ''}</span>
 						{#if epDate}<span class="num">Aired {epDate}</span>{/if}
 					</p>
-					<h1 id="title" class="font-display text-title font-bold text-balance">
+					<h1 id="title" class="font-display text-title text-balance">
 						<a href="/info/{animeId}/{slug}" class="decoration-accent decoration-2 underline-offset-4 hover:underline"
 							>{name}</a
 						>
@@ -478,7 +478,7 @@
 					</p>
 				</div>
 				<div class="col-span-2 md:col-span-1 md:col-start-2">
-					{#if synopsis}<p class="clamp-3 max-w-[68ch] leading-relaxed text-ink-2">{synopsis}</p>{/if}
+					{#if synopsis}<p class="clamp-3 max-w-[68ch] text-body text-ink-2">{synopsis}</p>{/if}
 					<a
 						href="/info/{animeId}/{slug}"
 						class="mt-3 inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink"

@@ -31,7 +31,7 @@
 				><span></span></span
 			>
 		</span>
-		<p class="clamp-1 mt-3 pr-8 text-[15px] font-semibold text-ink">{name}</p>
+		<p class="clamp-1 mt-3 pr-8 text-card text-ink">{name}</p>
 		<p class="dot-sep num mt-1 text-label text-ink-3">
 			<span>Ep {entry.episodeNumber}</span>{#if left}<span>{left}</span>{/if}
 		</p>

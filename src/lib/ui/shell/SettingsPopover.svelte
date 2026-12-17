@@ -29,7 +29,7 @@
 			collisionPadding={12}
 			class="settings z-popover w-[min(320px,calc(100vw-24px))] rounded-lg bg-surface-2 p-5 shadow-float outline-none"
 		>
-			<h2 class="font-display text-heading font-bold">Settings</h2>
+			<h2 class="font-display text-heading">Settings</h2>
 			<p class="mt-1 text-label text-ink-3">Saved in this browser.</p>
 
 			<div class="mt-5 flex items-center justify-between gap-4">

@@ -15,8 +15,8 @@
 				icon: 'rounded-full text-ink-2 hover:bg-fill hover:text-ink active:scale-[.92]'
 			},
 			size: {
-				default: 'h-12 rounded-md px-6 text-[15px] [&_svg]:size-[18px]',
-				sm: 'h-10 rounded-md px-4 text-sm pointer-coarse:h-11 [&_svg]:size-4',
+				default: 'h-12 rounded-md px-6 text-card [&_svg]:size-[18px]',
+				sm: 'h-10 rounded-md px-4 text-small pointer-coarse:h-11 [&_svg]:size-4',
 				icon: 'size-11 rounded-full [&_svg]:size-5'
 			}
 		},
