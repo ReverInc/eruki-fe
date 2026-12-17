@@ -111,7 +111,7 @@
 		right: 2px;
 		bottom: -2px;
 		height: 2px;
-		border-radius: 2px;
+		border-radius: 999px;
 		background: var(--color-accent);
 	}
 </style>

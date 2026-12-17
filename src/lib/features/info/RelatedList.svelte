@@ -19,7 +19,7 @@
 					class="card flex items-center gap-inset rounded-md bg-surface-1 p-inset inset-ring inset-ring-line transition-colors duration-(--duration-fast) hover:bg-surface-2"
 					style:--tint-raw={tint ?? undefined}
 				>
-					<Art src={r.coverImage} title={r.title} {tint} quiet class="aspect-[2/3] w-14 shrink-0 rounded-[6px]" />
+					<Art src={r.coverImage} title={r.title} {tint} quiet class="aspect-[2/3] w-14 shrink-0 rounded-sm" />
 					<span class="min-w-0">
 						<span class="eyebrow block text-label">{humanizeRelation(r.relationType) || 'Related'}</span>
 						<span class="clamp-2 mt-1 block text-card">{r.title}</span>

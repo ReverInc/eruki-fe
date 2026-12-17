@@ -14,6 +14,7 @@
 		"check:colors": "node scripts/check-colors.mjs",
 		"check:z-index": "node scripts/check-z-index.mjs",
 		"check:type": "node scripts/check-type.mjs",
+		"check:radius": "node scripts/check-radius.mjs",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
 		"test:e2e": "playwright test"

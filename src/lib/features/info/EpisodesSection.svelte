@@ -119,7 +119,7 @@
 						placeholder="Episode"
 						aria-describedby={jumpError ? 'jump-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-36 rounded-full bg-surface-1 pr-4 pl-9 text-small inset-ring inset-ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
+						class="h-11 w-36 rounded-md bg-surface-1 pr-4 pl-9 text-small inset-ring inset-ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
@@ -152,7 +152,7 @@
 	{#if pending}
 		<ol class="grid gap-1" aria-busy="true" aria-label="Loading episodes">
 			{#each { length: 6 }, i (i)}
-				<li class="h-16 animate-pulse rounded-xl bg-surface-1"></li>
+				<li class="h-16 animate-pulse rounded-md bg-surface-1"></li>
 			{/each}
 		</ol>
 	{:else if episodes.length === 0 && !failed}
