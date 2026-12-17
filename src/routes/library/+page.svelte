@@ -105,7 +105,7 @@
 
 	{#if !ready}
 		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
-			{#each { length: 4 } as _, i (i)}<div class="aspect-video animate-pulse rounded-lg bg-surface-1"></div>{/each}
+			{#each { length: 4 } as _, i (i)}<div class="aspect-video animate-pulse rounded-md bg-surface-1"></div>{/each}
 		</div>
 	{:else if tab === 'history'}
 		{#if entries.length === 0}
@@ -133,7 +133,7 @@
 								{@const name = displayTitle(entry)}
 								<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
 									<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
-										<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-[8px]" />
+										<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-sm" />
 										<span class="min-w-0">
 											<span class="clamp-1 text-card {entry.title ? 'text-ink' : 'text-ink-2 italic'}">{name}</span>
 											<span class="dot-sep num mt-0.5 block text-label text-ink-3"

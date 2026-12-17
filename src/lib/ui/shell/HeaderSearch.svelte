@@ -174,7 +174,7 @@
 					{#if option.kind === 'title'}
 						{@const a = option.anime}
 						{@const alt = altTitle(a.title)}
-						<Art src={a.coverImage} title={mainTitle(a.title)} tint={a.coverColor} quiet class="aspect-[2/3] w-11 rounded-md" />
+						<Art src={a.coverImage} title={mainTitle(a.title)} tint={a.coverColor} quiet class="aspect-[2/3] w-11 rounded-sm" />
 						<span class="min-w-0">
 							<span class="clamp-1 text-card">{@render marked(mainTitle(a.title))}</span>
 							{#if alt}<span class="clamp-1 text-small text-ink-2">{@render marked(alt)}</span>{/if}

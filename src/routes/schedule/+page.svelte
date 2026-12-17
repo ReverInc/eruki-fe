@@ -201,7 +201,7 @@
 												title={name}
 												tint={item.anime.coverColor}
 												quiet
-												class="h-16 w-11 shrink-0 rounded-[8px] {aired ? '' : 'opacity-90'}"
+												class="h-16 w-11 shrink-0 rounded-sm {aired ? '' : 'opacity-90'}"
 											/>
 											<span class="min-w-0 flex-1">
 												<span class="clamp-2 text-card {aired ? 'text-ink-2' : 'text-ink'}"

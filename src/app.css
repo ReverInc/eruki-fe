@@ -75,6 +75,10 @@
 	--text-caption--line-height: 1.2;
 	--text-caption--font-weight: 600;
 
+	/* Four shapes (DESIGN.md, Shape): sm for thumbnails and small marks, md for
+	   controls and cards, lg for the player and panels, full for pills. */
+	--radius-*: initial;
+	--radius-sm: 6px;
 	--radius-md: 10px;
 	--radius-lg: 16px;
 
@@ -161,7 +165,7 @@
 	:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 3px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 	}
 
 	button:not(:disabled),
@@ -193,7 +197,7 @@
 		min-width: 22px;
 		height: 22px;
 		padding: 0 4px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font: 600 var(--text-caption) / 1 var(--font-sans);
 		color: var(--color-ink-2);
 		background: var(--color-surface-3);
@@ -263,7 +267,7 @@
 	.progress {
 		height: 4px;
 		overflow: hidden;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: rgb(205 214 244 / 0.14);
 	}
 	.progress > span {
@@ -470,7 +474,7 @@
 		display: block;
 		height: 3px;
 		overflow: hidden;
-		border-radius: 3px;
+		border-radius: 999px;
 		background: rgb(205 214 244 / 0.22);
 	}
 	.pager .seg span::after {
@@ -517,7 +521,8 @@
 		position: absolute;
 		inset: -8px;
 		z-index: -1;
-		border-radius: 14px;
+		/* 8px outside md art, so md + 8 rounds to lg. */
+		border-radius: var(--radius-lg);
 		opacity: 0;
 		background: linear-gradient(
 			to bottom,
@@ -593,7 +598,7 @@
 		min-height: 44px;
 		font-weight: 600;
 		color: var(--color-ink-2);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		transition: color var(--duration-fast);
 	}
 	.disclosure > summary::-webkit-details-marker {
@@ -620,7 +625,7 @@
 		align-items: center;
 		min-height: 64px;
 		padding: 12px 16px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		transition: background-color var(--duration-fast);
 	}
 	@media (hover: hover) {
@@ -702,7 +707,7 @@
 		overflow: hidden;
 		border-radius: var(--radius-lg);
 		background: #08080d;
-		box-shadow: var(--shadow-float), 0 0 0 1px var(--color-line);
+		box-shadow: var(--shadow-float);
 		isolation: isolate;
 	}
 	.player.is-theater {

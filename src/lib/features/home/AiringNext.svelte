@@ -37,7 +37,7 @@
 </script>
 
 {#if upcoming.length > 0}
-	<section aria-labelledby="airing-next" class="rounded-[20px] bg-surface-1 p-5 ring ring-line md:p-6 lg:p-7">
+	<section aria-labelledby="airing-next" class="rounded-lg bg-surface-1 p-5 ring ring-line md:p-6 lg:p-7">
 		<div class="mb-5 flex flex-wrap items-end gap-x-6 gap-y-1">
 			<h2 id="airing-next" class="font-display text-heading">Airing next</h2>
 			{#if zone}<p class="order-last basis-full text-label text-ink-3 sm:order-none sm:basis-auto">Times in your zone ({zone})</p>{/if}
@@ -60,7 +60,7 @@
 							title={name}
 							tint={item.anime.coverColor}
 							quiet
-							class="h-16 w-11 shrink-0 rounded-[8px]"
+							class="h-16 w-11 shrink-0 rounded-sm"
 						/>
 						<span class="min-w-0">
 							<span class="block text-label font-semibold text-ink-2"><time datetime={new Date(at).toISOString()}>{day.format(at)}</time></span>

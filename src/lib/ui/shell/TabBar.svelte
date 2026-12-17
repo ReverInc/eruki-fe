@@ -32,7 +32,7 @@
 		align-content: center;
 		gap: var(--spacing-tight);
 		min-height: 52px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		font: var(--text-caption--font-weight) var(--text-caption) / var(--text-caption--line-height) var(--font-sans);
 		color: var(--color-ink-3);
 	}

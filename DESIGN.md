@@ -96,6 +96,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
+  sm: 6px
   md: 10px
   lg: 16px
   full: 9999px
@@ -245,7 +246,20 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 
 Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only for play, star and the active tab.
 
-**Shape rule.** `rounded-full` is for chips, segmented controls, switches and round icon buttons. Everything else is `rounded-md` (10px), or `rounded-lg` (16px) for the player and large panels.
+## Shape
+
+Four corner shapes. `pnpm check:radius` fails on any other: arbitrary `rounded-[…]`, plain `rounded`, Tailwind's other sizes (they are cleared in `app.css`), and raw `border-radius` values. CSS may also use `0`, `50%`, `999px` (full) and `inherit`.
+
+| Token | Size | Use |
+|---|---|---|
+| `rounded-sm` | 6px | Thumbnails in rows and lists, `kbd`, the focus outline on square elements |
+| `rounded-md` | 10px | Buttons, inputs, cards and poster art, rows, small boxes |
+| `rounded-lg` | 16px | The player, the trailer, panels, popovers, dialogs |
+| `rounded-full` | | Chips, segmented controls, switches, round icon buttons, thin bars |
+
+- **Inputs are `rounded-md`.** That covers the header search, the search page field and the episode jump fields. Pills stay for chips and choices, so a field never reads as a tag.
+- **Nested corners.** When a surface sits 8px or less inside another, the outer radius is the inner radius plus the gap, rounded to the nearest token: md rows in a panel padded 8px give lg, a full segment in a full track stays full. With more padding than that the corners don't read as one shape, so panels just use lg.
+- **Thin bars are full.** Progress bars, the pager and the nav underline are rounded to their height.
 
 ## Layout
 
@@ -288,7 +302,8 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 - `shadow-lift` (`0 14px 30px -12px rgb(8 8 16 / .7)`): cards and art on hover.
 - `shadow-float` (`0 28px 70px -16px rgb(8 8 16 / .85)` plus a 1px `line` ring): player, poster, dropdowns, dialogs.
 - `shadow-sheen` (a 1px white highlight at 10% along the top edge): the primary button and the selected segment.
-- Blur only on the sticky header and tab bar.
+- Blur on the sticky header and tab bar, and on small controls that sit over art (the remove buttons and the episode badge), where it keeps them readable.
+- Each shadow is used whole. `shadow-float` already carries its ring, so nothing adds a second one.
 
 Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off.
 
@@ -299,7 +314,7 @@ Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the h
 | State | Rule |
 |---|---|
 | Hover | Tailwind's `hover:`, which only applies on devices that can hover. In CSS, `:hover` goes inside `@media (hover: hover)`, or a tapped card stays lifted on a phone. Hover is never the only way to reach something: the Continue card's remove button is always visible on touch. |
-| Focus | The global 2px `accent` outline, 3px outside the element; elements with square corners get an 8px radius on it. Text fields and the select use a 2px `accent` ring inside their edge instead (`focus:ring-2 focus:ring-inset focus:ring-accent`), since an outline around a field reads as a second border. The player draws a 2px `accent` ring on its edge. |
+| Focus | The global 2px `accent` outline, 3px outside the element; elements with square corners get `rounded-sm` on it. Text fields and the select use a 2px `accent` ring inside their edge instead (`focus:ring-2 focus:ring-inset focus:ring-accent`), since an outline around a field reads as a second border. The player draws a 2px `accent` ring on its edge. |
 | Press | Buttons scale to 0.97, round icon buttons and tab bar items to 0.92, cards to 0.985: the bigger the thing, the less it moves. The primary button also darkens to `accent-press`. |
 | Disabled | 40% opacity, with no hover change. |
 
