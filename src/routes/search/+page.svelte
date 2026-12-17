@@ -94,7 +94,7 @@
 
 		<form role="search" class="flex max-w-[720px] gap-2" onsubmit={submit} action="/search">
 			<label
-				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-2 px-5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-2 px-5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:ring-2 focus-within:ring-accent-ink focus-within:ring-inset"
 			>
 				<MagnifyingGlassIcon aria-hidden="true" class="size-5 shrink-0 text-ink-3" />
 				<span class="sr-only">Search anime</span>
@@ -109,7 +109,7 @@
 					class="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
 				/>
 				{#if query}
-					<button type="button" class="-mr-2 grid size-9 place-items-center rounded-full text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Clear search" onclick={clear}
+					<button type="button" class="-mr-2 grid size-9 place-items-center pointer-coarse:size-11 rounded-full text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Clear search" onclick={clear}
 						><XIcon aria-hidden="true" /></button
 					>
 				{/if}

@@ -93,9 +93,13 @@
 		color: var(--color-ink-2);
 		transition: color var(--duration-fast);
 	}
-	.nav-link:hover,
 	.nav-link[aria-current='page'] {
 		color: var(--color-ink);
+	}
+	@media (hover: hover) {
+		.nav-link:hover {
+			color: var(--color-ink);
+		}
 	}
 	.nav-link[aria-current='page'] {
 		font-weight: 600;

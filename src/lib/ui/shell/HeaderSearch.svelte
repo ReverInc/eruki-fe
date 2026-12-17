@@ -138,7 +138,7 @@
 		aria-controls="header-search-list"
 		aria-expanded={showPanel}
 		aria-activedescendant={showPanel && active >= 0 ? `hs-opt-${active}` : undefined}
-		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:ring-2 focus:ring-accent-ink focus:ring-inset focus:outline-none [&::-webkit-search-cancel-button]:hidden"
 		{onfocus}
 		{oninput}
 		{onkeydown}
