@@ -127,7 +127,7 @@
 		class="wrap grid grid-cols-[104px_minmax(0,1fr)] gap-x-5 gap-y-6 pt-33 md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-10 md:pt-38 xl:grid-cols-[264px_minmax(0,1fr)] xl:gap-x-14 xl:pt-32"
 	>
 		<div class="self-start md:row-span-2">
-			<Art src={cover} title={name} {tint} eager class="aspect-[2/3] w-full rounded-lg shadow-float" />
+			<Art src={cover} title={name} {tint} eager class="aspect-poster w-full rounded-lg shadow-float" />
 		</div>
 		<div class="self-end md:self-auto md:pt-10 xl:pt-16">
 			<p class="eyebrow dot-sep mb-item">
