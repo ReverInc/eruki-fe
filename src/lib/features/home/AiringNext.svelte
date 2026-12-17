@@ -60,7 +60,7 @@
 							title={name}
 							tint={item.anime.coverColor}
 							quiet
-							class="h-16 w-11 shrink-0 rounded-sm"
+							class="aspect-poster w-11 shrink-0 rounded-sm"
 						/>
 						<span class="min-w-0">
 							<span class="block text-label font-semibold text-ink-2"><time datetime={new Date(at).toISOString()}>{day.format(at)}</time></span>

@@ -160,11 +160,17 @@
 			{/snippet}
 		</Notice>
 	{:else if nowMs === null || !selected}
-		<div class="grid gap-3" aria-hidden="true">
+		<!-- Placeholder slots on the real slot grid, each card as tall as one with its poster. -->
+		<ol class="grid gap-group" aria-busy="true" aria-label="Loading schedule">
 			{#each { length: 5 } as _, i (i)}
-				<div class="h-22 animate-pulse rounded-md bg-surface-1"></div>
+				<li class="grid animate-pulse grid-cols-[56px_1fr] gap-3 md:grid-cols-[84px_1fr] md:gap-5">
+					<span></span>
+					<div class="flex rounded-md bg-surface-1 p-inset ring ring-line">
+						<span class="aspect-poster w-11 rounded-sm bg-surface-2"></span>
+					</div>
+				</li>
 			{/each}
-		</div>
+		</ol>
 	{:else}
 		<section aria-labelledby="day-title" class="grid gap-group">
 			<h2 id="day-title" class="font-display text-heading">{weekdayLong.format(fromISO(selected))}</h2>
@@ -201,7 +207,7 @@
 												title={name}
 												tint={item.anime.coverColor}
 												quiet
-												class="h-16 w-11 shrink-0 rounded-sm {aired ? '' : 'opacity-90'}"
+												class="aspect-poster w-11 shrink-0 rounded-sm {aired ? '' : 'opacity-90'}"
 											/>
 											<span class="min-w-0 flex-1">
 												<span class="clamp-2 text-card {aired ? 'text-ink-2' : 'text-ink'}"

@@ -104,9 +104,32 @@
 	</header>
 
 	{#if !ready}
-		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
-			{#each { length: 4 } as _, i (i)}<div class="aspect-video animate-pulse rounded-md bg-surface-1"></div>{/each}
-		</div>
+		<!-- Each placeholder takes its card's grid, art shape and text lines, so nothing moves when the list arrives. -->
+		{#if tab === 'history'}
+			<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5" aria-busy="true" aria-label="Loading history">
+				{#each { length: 4 } as _, i (i)}
+					<li class="animate-pulse">
+						<div class="aspect-video rounded-md bg-surface-1"></div>
+						<p class="mt-3 text-card"><span class="inline-block w-3/4 rounded-sm bg-surface-1">&nbsp;</span></p>
+						<p class="mt-1 text-label"><span class="inline-block w-1/3 rounded-sm bg-surface-1">&nbsp;</span></p>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<ul
+				class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
+				aria-busy="true"
+				aria-label="Loading saved titles"
+			>
+				{#each { length: 6 } as _, i (i)}
+					<li class="animate-pulse">
+						<div class="aspect-poster rounded-md bg-surface-1"></div>
+						<p class="mt-3 text-card"><span class="inline-block w-3/4 rounded-sm bg-surface-1">&nbsp;</span></p>
+						<p class="mt-1 text-label"><span class="inline-block w-1/3 rounded-sm bg-surface-1">&nbsp;</span></p>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{:else if tab === 'history'}
 		{#if entries.length === 0}
 			<Notice title="Nothing watched yet" body="Episodes you play show up here, with where you stopped.">
@@ -133,7 +156,7 @@
 								{@const name = displayTitle(entry)}
 								<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
 									<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
-										<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-sm" />
+										<Art src={entry.coverImage} title={name} quiet class="aspect-poster w-11 shrink-0 rounded-sm" />
 										<span class="min-w-0">
 											<span class="clamp-1 text-card {entry.title ? 'text-ink' : 'text-ink-2 italic'}">{name}</span>
 											<span class="dot-sep num mt-0.5 block text-label text-ink-3"

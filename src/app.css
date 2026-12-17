@@ -111,6 +111,9 @@
 	--container-form: 720px;
 	--container-toast: 24rem;
 
+	/* Art shapes (DESIGN.md, Media). Utilities: aspect-poster, aspect-video. */
+	--aspect-poster: 2 / 3;
+
 	/* Layers (DESIGN.md, Layers). raised ranks inside its own stacking context;
 	   the rest rank across the page. Utilities: z-raised, z-header, z-top. */
 	--z-index-raised: 10;
@@ -766,7 +769,7 @@
 	}
 	.player {
 		position: relative;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: var(--aspect-video);
 		width: 100%;
 		overflow: hidden;
 		border-radius: var(--radius-lg);

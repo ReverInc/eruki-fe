@@ -452,7 +452,7 @@
 				aria-labelledby="title"
 			>
 				<a href="/info/{animeId}/{slug}" class="card self-start md:row-span-2" tabindex="-1" aria-hidden="true">
-					<Art src={anime.covers?.large ?? anime.coverImage} title={name} {tint} class="art aspect-[2/3] w-full" />
+					<Art src={anime.covers?.large ?? anime.coverImage} title={name} {tint} class="art aspect-poster w-full" />
 				</a>
 				<div class="min-w-0">
 					<p class="eyebrow dot-sep clamp-2 mb-item">

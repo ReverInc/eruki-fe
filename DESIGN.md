@@ -328,6 +328,22 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 - A one-off that belongs to one component is named as a custom property where it's used, with a comment on why: the hero art settles over `--settle` (1.2s), and the navigation bar creeps over `--creep` (8s).
 - `prefers-reduced-motion` cuts every transition and animation to an instant change. Loading indicators stay visible without moving: spinners fade in and out instead of turning, and the hero never rotates.
 
+## Media
+
+**Art always has a shape token, and a loading list looks like the list it becomes.**
+
+| Utility | Ratio | Use |
+|---|---|---|
+| `aspect-poster` | 2:3 (`--aspect-poster`) | Covers: poster cards, the title and watch page covers, and every list thumbnail (`aspect-poster w-11` in rows, `w-14` in Related). |
+| `aspect-video` | 16:9 | Banners and stills: episode and Continue cards, the trailer, the player. |
+
+- Size art by width and a shape token, never a fixed height and width, so a cover is never cropped out of shape. Art that fills a box sits `absolute inset-0`; cast photos are square (`size-14`).
+- `Art` lazy-loads and decodes off the main thread unless it's the page's first image (`eager`), and a missing or broken image shows the title's tint and name, never a broken-image icon.
+- A skeleton is the real list with its content left out: the same grid, art shape, radius, padding and text lines (a text line is a `&nbsp;` in the real type role, so it takes that role's height). Nothing moves when the content arrives.
+- The list that holds a skeleton sets `aria-busy="true"` and an `aria-label` that says what is loading.
+- An empty or failed page list uses `Notice`, with what happened and what to do next. Inside a panel, such as the episode lists, one line of `text-ink-2` is enough.
+- `pnpm check:media` fails on an arbitrary ratio in brackets, a fixed height-and-width pair on `Art`, a raw `aspect-ratio` number in CSS, and a skeleton in a file with no `aria-busy`.
+
 ## Interaction states
 
 **Every control shows hover, focus, press and disabled, and nothing sticks after a tap.**
