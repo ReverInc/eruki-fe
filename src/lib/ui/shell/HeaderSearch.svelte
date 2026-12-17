@@ -230,7 +230,8 @@
 
 <style>
 	.panel {
-		z-index: 60;
+		/* Ranks inside the header's stacking context, which already sits over the page. */
+		z-index: var(--z-index-raised);
 		opacity: 0;
 		transform: translateY(-6px) scale(0.985);
 		transform-origin: top right;

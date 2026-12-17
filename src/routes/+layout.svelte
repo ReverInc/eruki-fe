@@ -28,7 +28,7 @@
 {#if navigating.to}
 	<!-- SvelteKit keeps the old page painted until the next load resolves, so
 	     without this a click on a slow route looks like a no-op. -->
-	<div class="nav-progress fixed inset-x-0 top-0 z-100 h-0.5 bg-accent" aria-hidden="true"></div>
+	<div class="nav-progress fixed inset-x-0 top-0 z-top h-0.5 bg-accent" aria-hidden="true"></div>
 {/if}
 
 <SiteHeader {wide} />
@@ -46,7 +46,7 @@
 		position: fixed;
 		top: 12px;
 		left: 16px;
-		z-index: 100;
+		z-index: var(--z-index-top);
 		padding: 12px 16px;
 		border-radius: var(--radius-md);
 		background: var(--color-ink);

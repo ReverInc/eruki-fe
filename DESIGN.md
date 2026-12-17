@@ -78,6 +78,13 @@ spacing:
   page: 96px
   gutter: "clamp(16px, 3.4vw, 64px)"
   content-max: 1552px
+layers:
+  raised: 10
+  header: 50
+  popover: 60
+  overlay: 70
+  toast: 80
+  top: 100
 ---
 
 # Eruki design system
@@ -220,6 +227,26 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 Motion: 160ms for hover and press, 240ms for washes and toggles, 400ms for the hero crossfade, easing `cubic-bezier(.22,1,.36,1)`. Animate only `transform` and `opacity`. `prefers-reduced-motion` turns motion off.
 
 Every control has hover, visible focus (2px `accent-ink` ring), pressed and disabled states. Disabled is 40% opacity with no hover change.
+
+## Layers
+
+**Stacking is named by role.** Page layers rank across the whole app; `raised` only ranks inside its own component. Use the tokens as utilities (`z-header`) or as `var(--z-index-header)` in CSS.
+
+| Token | Value | Use it for |
+|---|---|---|
+| `raised` | 10 | Lifting a child over its siblings inside one component: hero copy, the player's close button, the sticky player on phones |
+| `header` | 50 | The site header and the tab bar |
+| `popover` | 60 | Dropdowns and popovers, portalled to `body` |
+| `overlay` | 70 | Theater mode and dialogs, over the header and any popover |
+| `toast` | 80 | Toasts, which stay readable over an overlay |
+| `top` | 100 | The skip link and the navigation progress bar |
+
+Rules:
+
+- No other numbers. `0` and `-1` are fine; `-z-1` puts a backdrop behind its parent's content.
+- A z-index only ranks inside its nearest stacking context. `position: fixed` or `sticky`, `isolate`, `transform`, `filter`, opacity below 1 and any z-index on a positioned element start a new one, so nothing inside the header can rise above a popover. Anything that must sit over the page is portalled to `body`, or lifts its whole context, like the watch stage in theater mode.
+
+`pnpm check:z-index` fails on numeric z utilities like `z-50` or `z-[60]` and on raw numbers in CSS `z-index`.
 
 ## Do's and don'ts
 

@@ -117,7 +117,7 @@
 
 <div class="relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
 	<div class="ambience"></div>
-	<div class="absolute inset-x-0 top-0 -z-10 h-[260px] overflow-hidden md:h-[340px] xl:h-[380px]">
+	<div class="absolute inset-x-0 top-0 -z-1 h-[260px] overflow-hidden md:h-[340px] xl:h-[380px]">
 		<Art src={anime.bannerImage} title={name} {tint} quiet eager class="absolute inset-0 opacity-90" />
 		<div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 to-canvas/10"></div>
 		<div class="absolute inset-0 bg-gradient-to-r from-canvas/70 via-transparent to-transparent"></div>

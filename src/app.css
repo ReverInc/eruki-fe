@@ -60,6 +60,15 @@
 
 	--container-content: 1552px;
 
+	/* Layers (DESIGN.md, Layers). raised ranks inside its own stacking context;
+	   the rest rank across the page. Utilities: z-raised, z-header, z-top. */
+	--z-index-raised: 10;
+	--z-index-header: 50;
+	--z-index-popover: 60;
+	--z-index-overlay: 70;
+	--z-index-toast: 80;
+	--z-index-top: 100;
+
 	/* Spacing by relationship (DESIGN.md, Spacing). Each step is clearly larger than the
 	   one below, so related things always sit closer than unrelated ones. */
 	--spacing-tight: 4px;
@@ -628,7 +637,7 @@
 		.player-sticky {
 			position: sticky;
 			top: 64px;
-			z-index: 30;
+			z-index: var(--z-index-raised);
 			margin-inline: calc(-1 * var(--gutter));
 		}
 		.player-sticky .player:not(.is-theater) {
@@ -648,16 +657,16 @@
 	.player.is-theater {
 		position: fixed;
 		inset: 0;
-		z-index: 90;
+		z-index: var(--z-index-overlay);
 		margin: auto;
 		width: min(96vw, 1600px, calc(92dvh * 16 / 9));
 		height: min(54vw, 900px, 92dvh);
 		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.82), var(--shadow-float);
 	}
 	/* .watch-stage is isolated for .ambience, so the theater player's z-index
-	   only ranks inside it. Lift the whole stage over the fixed header (z-50). */
+	   only ranks inside it. Lift the whole stage over the header and popovers. */
 	.watch-stage:has(.player.is-theater) {
-		z-index: 60;
+		z-index: var(--z-index-overlay);
 	}
 	.player.is-fullscreen {
 		border-radius: 0;
