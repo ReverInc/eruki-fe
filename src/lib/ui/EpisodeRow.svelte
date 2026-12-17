@@ -58,7 +58,7 @@
 			{#if tag}<span class="text-ink-2">{tag}</span>{/if}
 		</span>
 		{#if state === 'current' && share > 0}
-			<span class="progress mt-2 block max-w-[220px]"><span style:--p={share}></span></span>
+			<span class="progress mt-2 block max-w-55"><span style:--p={share}></span></span>
 		{/if}
 	</span>
 	{#if state === 'upcoming'}

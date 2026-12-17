@@ -18,7 +18,7 @@
 	{#each toasts as toast (toast.id)}
 		<div
 			class={[
-				'toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-md bg-surface-2 py-3 pr-2 pl-4 text-small shadow-float before:absolute before:inset-y-0 before:left-0 before:w-[3px]',
+				'toast pointer-events-auto relative flex w-full max-w-toast items-start gap-3 overflow-hidden rounded-md bg-surface-2 py-3 pr-2 pl-4 text-small shadow-float before:absolute before:inset-y-0 before:left-0 before:w-[3px]',
 				edge[toast.type]
 			]}
 		>

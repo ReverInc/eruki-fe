@@ -201,7 +201,7 @@
 			</div>
 
 			{#if paragraphs.length}
-				<div class="max-w-[68ch]">
+				<div class="max-w-prose">
 					<div
 						id="synopsis"
 						class={['space-y-3 text-body text-ink-2', !synopsisOpen && 'clamp-4']}
@@ -221,7 +221,7 @@
 				</div>
 			{/if}
 
-			<details class="disclosure max-w-[68ch]">
+			<details class="disclosure max-w-prose">
 				<summary>More details<CaretDownIcon class="caret" aria-hidden="true" /></summary>
 				<dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-2 text-small">
 					{#if anime.title.native}<dt class="text-ink-3">Japanese</dt>
@@ -258,10 +258,10 @@
 </div>
 
 <div
-	class="wrap mt-section grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-section pb-page xl:grid-cols-[minmax(0,1fr)_360px]"
+	class="wrap mt-section grid grid-cols-1 gap-x-14 gap-y-section pb-page xl:grid-cols-[minmax(0,1fr)_360px]"
 	style:--tint-raw={tint ?? undefined}
 >
-	<div class={['grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-section', !hasAside && 'xl:col-span-2']}>
+	<div class={['grid min-w-0 grid-cols-1 content-start gap-section', !hasAside && 'xl:col-span-2']}>
 		<EpisodesSection
 			episodes={eps.current.items}
 			total={anime.episodes}

@@ -264,6 +264,10 @@ Four corner shapes. `pnpm check:radius` fails on any other: arbitrary `rounded-[
 ## Layout
 
 - Content is centred, max 1552px. Gutters grow with the window, from 16px on phones to 64px at 1920 (`.wrap`); the watch page's wider frame goes from 16px to 40px (`.wrap-wide`).
+- Widths come from container tokens, each with one job: `content` 1552px (page), `wide` 1880px (watch frame), `detail` 1240px (watch details), `hero` 1080px (hero copy), `form` 720px (search field), `toast` 384px. Running text is `max-w-prose` (65ch). Tailwind's t-shirt widths (`max-w-sm`, `max-w-2xl`) are cleared, and `max-w-[…]` is not used.
+- Breakpoints are Tailwind's: `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536. Use the variants (`md:`, `max-lg:`) in markup and `@variant md { }` in app.css. Never write a pixel width in `@media`, and keep breakpoint rules out of component `<style>` blocks, which can't see the theme.
+- Anything that bleeds to the screen edge, like a rail, uses `margin-inline: calc(-1 * var(--gutter))` and pads by `var(--gutter)`. It reads `--gutter` from the `.wrap` it sits in and never sets its own, so it lines up in both frames.
+- A grid that holds rails or long text sets its column with `grid-cols-1` (`minmax(0, 1fr)`), so a wide child can't stretch it past the screen.
 - Home order: hero, Continue watching (only with history), Latest episodes, Airing next, Popular this season. Continue watching starts above the fold at 1440×900.
 - Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button, synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Related; cast is collapsed; recommendations last.
 - Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing, or can't pause? Try another server" link opens the same panel, and the server picked there is remembered for later episodes. Details and recommendations sit below the fold.
@@ -380,10 +384,12 @@ Rules:
 
 | Width | Changes |
 |---|---|
-| Under 768px (phone) | Bottom tab bar replaces the header nav; search opens full screen; the player sticks under the header on the watch page; rails scroll sideways with snap |
-| 768–1279px (tablet, small laptop) | Header nav returns; the watch page stacks the episode list under the player |
-| 1280–1535px (laptop, 1440×900 target) | Watch page goes two-column; rails show 4–5 posters |
-| 1536px and up (desktop, 1920×1032 target) | Title page episodes go two-column; rails show 6–7 posters |
+| Under 768px, phone (`max-md`) | Bottom tab bar replaces the header nav; search opens full screen; on the watch page the player sticks under the header until the episode list has scrolled past; rails and Continue watching scroll sideways with snap; sections are 40px apart |
+| 640px and up (`sm`) | Toolbars and notices sit in one row; search, library and cast grids add a column |
+| 768px and up, tablet (`md`) | Header nav returns with a search button; Continue watching becomes a 2-column grid |
+| 1024px and up, small laptop (`lg`) | The header search field replaces the button; the watch page goes two-column, list beside the player |
+| 1280px and up, laptop (`xl`, 1440×900 target) | Continue watching shows 4 across; the title page puts the trailer and Related beside the episodes; rails show 4–5 posters |
+| 1536px and up, desktop (`2xl`, 1920×1032 target) | Title page episodes go two-column; rails show 6–7 posters |
 
 Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px. Check every screen at 1920, 1440, 1024, 768 and 375px wide, with and without history.
 

@@ -127,7 +127,7 @@
 			>
 				<Art src={a.bannerImage ?? a.coverImage} title={name} tint={a.coverColor} quiet eager={i === 0} />
 				<div class="wrap relative z-raised flex h-full flex-col justify-end pt-20 pb-16 md:pb-14">
-					<div class="hero-copy max-w-[min(1080px,100%)]">
+					<div class="hero-copy max-w-hero">
 						<p class="eyebrow mb-3">{eyebrow(a)}</p>
 						<h2 class={['hero-title', name.length > 34 && 'is-long']}><a href={infoHref(a)}>{name}</a></h2>
 						<p class="dot-sep num mt-3 text-small text-ink-2 md:text-body">
@@ -140,7 +140,7 @@
 							<span class="hidden sm:inline">{a.episodes ? `${a.episodes} episodes` : 'Ongoing'}</span>
 						</p>
 						{#if a.description}
-							<p class="clamp-2 mt-3 max-w-[58ch] text-ink-2">{stripHtml(a.description)}</p>
+							<p class="clamp-2 mt-3 max-w-prose text-ink-2">{stripHtml(a.description)}</p>
 						{/if}
 						<div class="mt-5 flex items-center gap-4">
 							<a class={buttonVariants()} href={act.href}

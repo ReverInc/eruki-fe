@@ -137,7 +137,7 @@
 						placeholder="Go to"
 						aria-describedby={jumpError ? 'go-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-24 rounded-md bg-surface-2 pr-3 pl-8 text-small placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
+						class="h-11 w-24 rounded-md bg-surface-2 pr-3 pl-8 text-small pointer-coarse:text-body placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
