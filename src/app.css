@@ -260,9 +260,11 @@
 		color: var(--color-ink-2);
 		transition: color var(--duration-fast), background-color var(--duration-fast);
 	}
-	.see-all:hover {
-		color: var(--color-ink);
-		background: rgb(205 214 244 / 0.07);
+	@media (hover: hover) {
+		.see-all:hover {
+			color: var(--color-ink);
+			background: rgb(205 214 244 / 0.07);
+		}
 	}
 	.icon-btn {
 		display: inline-grid;
@@ -277,15 +279,17 @@
 			color var(--duration-fast),
 			transform var(--duration-fast) var(--ease-out);
 	}
-	.icon-btn:hover {
-		color: var(--color-ink);
-		background: rgb(205 214 244 / 0.09);
+	@media (hover: hover) {
+		.icon-btn:hover {
+			color: var(--color-ink);
+			background: rgb(205 214 244 / 0.09);
+		}
 	}
 	.icon-btn:active {
 		transform: scale(0.92);
 	}
 	.icon-btn:disabled {
-		opacity: 0.35;
+		opacity: 0.4;
 		pointer-events: none;
 	}
 
@@ -411,9 +415,11 @@
 		line-height: var(--text-display--line-height);
 		letter-spacing: var(--text-display--letter-spacing);
 	}
-	.hero-title a:hover {
-		text-decoration: underline 3px var(--color-accent);
-		text-underline-offset: 6px;
+	@media (hover: hover) {
+		.hero-title a:hover {
+			text-decoration: underline 3px var(--color-accent);
+			text-underline-offset: 6px;
+		}
 	}
 	.pager {
 		display: flex;
@@ -459,8 +465,10 @@
 			transform: scaleX(0);
 		}
 	}
-	.pager .seg:hover:not(.is-active) span {
-		background: rgb(205 214 244 / 0.4);
+	@media (hover: hover) {
+		.pager .seg:hover:not(.is-active) span {
+			background: rgb(205 214 244 / 0.4);
+		}
 	}
 
 	/* ---------- Cards: the title's own colour as a wash, no glow ---------- */
@@ -489,15 +497,20 @@
 		box-shadow: var(--shadow-lift);
 		transition: transform var(--duration-base) var(--ease-out);
 	}
-	.card:hover::before,
 	.card:focus-within::before {
 		opacity: 1;
 	}
-	.card:hover .art {
-		transform: translateY(-4px);
-	}
-	.card:hover .eruki-img > img {
-		transform: scale(1.04);
+	/* Gated so a tapped card doesn't stay lifted on touch screens. */
+	@media (hover: hover) {
+		.card:hover::before {
+			opacity: 1;
+		}
+		.card:hover .art {
+			transform: translateY(-4px);
+		}
+		.card:hover .eruki-img > img {
+			transform: scale(1.04);
+		}
 	}
 	.card:active .art {
 		transform: translateY(-1px) scale(0.985);
@@ -552,8 +565,10 @@
 	.disclosure > summary::-webkit-details-marker {
 		display: none;
 	}
-	.disclosure > summary:hover {
-		color: var(--color-accent-ink);
+	@media (hover: hover) {
+		.disclosure > summary:hover {
+			color: var(--color-accent-ink);
+		}
 	}
 	.disclosure > summary .caret {
 		color: var(--color-ink-3);
@@ -574,8 +589,10 @@
 		border-radius: 12px;
 		transition: background-color var(--duration-fast);
 	}
-	a.ep-row:hover {
-		background: var(--color-surface-2);
+	@media (hover: hover) {
+		a.ep-row:hover {
+			background: var(--color-surface-2);
+		}
 	}
 	.ep-row .n {
 		font: 700 22px / 1 var(--font-display);
@@ -721,7 +738,7 @@
 	}
 	.select:focus-visible {
 		outline: none;
-		box-shadow: inset 0 0 0 1.5px var(--color-accent);
+		box-shadow: inset 0 0 0 2px var(--color-accent-ink);
 	}
 }
 

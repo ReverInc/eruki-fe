@@ -119,7 +119,7 @@
 						placeholder="Episode"
 						aria-describedby={jumpError ? 'jump-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-36 rounded-full bg-surface-1 pr-4 pl-9 text-small shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-3 focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)] focus:outline-none"
+						class="h-11 w-36 rounded-full bg-surface-1 pr-4 pl-9 text-small shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-3 focus:ring-2 focus:ring-accent-ink focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
@@ -166,7 +166,7 @@
 				{#each ranges as r, i (r.label)}
 					<button
 						type="button"
-						class={['chip num shrink-0 !h-9 transition-colors', i === activeIndex ? '!bg-surface-3 !text-ink' : 'hover:text-ink']}
+						class={['chip num shrink-0 !h-9 transition-colors pointer-coarse:!h-11', i === activeIndex ? '!bg-surface-3 !text-ink' : 'hover:text-ink']}
 						aria-pressed={i === activeIndex}
 						onclick={() => (rangeIndex = i)}>{r.label}</button
 					>

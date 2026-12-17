@@ -144,7 +144,7 @@
 <div
 	bind:this={containerEl}
 	class={[
-		'player select-none outline-none focus-visible:shadow-[0_0_0_2px_var(--color-accent)]',
+		'player select-none outline-none focus-visible:ring-2 focus-visible:ring-accent-ink',
 		theaterMode && 'is-theater',
 		isFullscreen && 'is-fullscreen'
 	]}

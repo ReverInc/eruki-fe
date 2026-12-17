@@ -391,7 +391,7 @@
 						</label>
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink disabled:opacity-50"
+							class="inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink disabled:opacity-40"
 							disabled={reporting}
 							onclick={report}><WarningIcon aria-hidden="true" />Report this server</button
 						>
