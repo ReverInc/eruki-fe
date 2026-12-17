@@ -1,38 +1,62 @@
 # Eruki frontend
 
-Eruki is an anime streaming site. This repository is the SvelteKit frontend. The API lives in [eruki-be](https://github.com/ReverInc/eruki-be).
+Eruki is an anime streaming site at [eruki.walver.dev](https://eruki.walver.dev). This repository is its SvelteKit frontend, deployed as a Cloudflare Worker. The API lives in [eruki-be](https://github.com/ReverInc/eruki-be).
 
-## Run it locally
+Eruki hosts no video. Episodes play in third-party players embedded in an iframe.
 
-Requires pnpm 10 and Node 22.17 or later. Cloudflare builds use the version in `.node-version` (Node 26).
+Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Run it locally in two commands
+
+You need Node 22.17 or later and pnpm 10. Cloudflare builds use the version in `.node-version` (Node 26), so match it if you can.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-`pnpm dev` talks to the live API at `https://eruki-api.walver.dev`, set in `cloudflare.config.ts`. To use a local [eruki-be](https://github.com/ReverInc/eruki-be) instead, set `PUBLIC_API_BASE` in the shell:
+The dev server runs on http://localhost:5173 and talks to the live API at `https://eruki-api.walver.dev`. You need no API key and no `.env` file.
+
+To use a local [eruki-be](https://github.com/ReverInc/eruki-be) instead, set `PUBLIC_API_BASE` in the shell. A `.env` file does not work for this, because `cloudflare.config.ts` sets the value and takes precedence over `.env`.
 
 ```sh
 PUBLIC_API_BASE=http://localhost:3000 pnpm dev
 ```
 
-A `.env` file does not change it, because the value from `cloudflare.config.ts` takes precedence over `.env`.
+## Every change passes the same checks
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Dev server on http://localhost:5173 |
+| `pnpm check` | Type check with `svelte-check` |
+| `pnpm test` | Unit tests with Vitest |
+| `pnpm run "/^check:(?!watch)/"` | All nine design checks, one per system in [DESIGN.md](DESIGN.md) |
+| `pnpm test:e2e` | Playwright smoke tests in Chromium, against the same API as `pnpm dev` |
 | `pnpm build` | Production build for Cloudflare Workers |
 | `pnpm preview` | Runs the built Worker locally in `workerd` |
-| `pnpm check` | Type check |
-| `pnpm test` | Unit tests |
-| `pnpm test:e2e` | Playwright smoke tests in Chromium, against the same API as `pnpm dev` |
 
-## Deploy on Cloudflare Workers
+Each design check, such as `pnpm check:spacing`, fails when code uses a value outside that system's tokens. The scripts live in `scripts/`.
 
-The site deploys as the Worker `eruki-web`, configured in `cloudflare.config.ts`. `PUBLIC_API_BASE` is set there, so the Worker needs no dashboard variables.
+## Where the code lives
 
-Deploys run through [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connected to this repository:
+| Path | What it holds |
+|---|---|
+| `src/routes/` | Pages, one folder per URL |
+| `src/lib/api/` | API client, endpoints and Zod schemas for API responses |
+| `src/lib/domain/` | Plain logic with no UI, such as airing times, episodes and slugs |
+| `src/lib/features/` | Components and state for one feature, such as the player or watch history |
+| `src/lib/ui/` and `src/lib/components/ui/` | Shared components |
+| `src/app.css` | Design tokens |
+| `e2e/` | Playwright smoke tests |
+
+Watch history and saved titles stay in the browser. There are no accounts.
+
+## Design rules live in DESIGN.md
+
+Read [DESIGN.md](DESIGN.md) before you change the UI. It sets the colours, type, spacing and other tokens, and the design checks enforce them.
+
+## Deploys run on Cloudflare Workers Builds
+
+This section is for the maintainer. Workers Builds is connected to this repository and deploys the Worker `eruki-web`, configured in `cloudflare.config.ts`.
 
 | Setting | Value |
 |---|---|
@@ -42,27 +66,23 @@ Deploys run through [Workers Builds](https://developers.cloudflare.com/workers/c
 | Preview builds | On, for every other branch |
 | Preview command | `npx cf previews deploy` |
 
-Each push to a branch other than `master` gets a preview URL. The API answers browsers only from origins listed in its `CORS_ORIGIN`, so add a preview's origin there before testing it in a browser.
+A preview needs its origin added to the API's `CORS_ORIGIN` before it works in a browser.
 
-## Design
+## Versions follow SemVer with an alpha prerelease
 
-Read [DESIGN.md](DESIGN.md) before changing the UI. Tokens live in `src/app.css`.
+The version runs `1.0.0-alpha.1`, `1.0.0-alpha.2` and so on until `1.0.0`. The footer shows it with the short commit of the build, which Workers Builds passes in as `WORKERS_CI_COMMIT_SHA`.
 
-## Versioning
-
-The version follows [SemVer](https://semver.org) with an alpha prerelease: `1.0.0-alpha.1`, `1.0.0-alpha.2`, and so on until `1.0.0`. The footer shows it with the short commit of the build, which Workers Builds passes in as `WORKERS_CI_COMMIT_SHA`. Local builds show the version alone.
-
-To cut a release, bump the version on a branch:
+To cut a release, bump the version on a branch, then tag the merge commit on `master`:
 
 ```sh
 pnpm version prerelease --preid alpha --no-git-tag-version
-```
-
-After the branch merges, tag the merge commit on `master` and push the tag:
-
-```sh
+# after the branch merges
 git tag v1.0.0-alpha.2
 git push origin v1.0.0-alpha.2
 ```
 
 The API in eruki-be keeps its own version.
+
+## License
+
+[MIT](LICENSE)
