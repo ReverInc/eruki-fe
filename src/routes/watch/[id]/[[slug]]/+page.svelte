@@ -277,7 +277,7 @@
 	<div class="ambience opacity-70"></div>
 	<div class="wrap-wide lg:pt-3">
 		<div class="theater">
-			<div class="min-w-0">
+			<div class="player-col min-w-0">
 				<div class="player-sticky">
 					<EmbedPlayer
 						bind:this={player}
@@ -446,9 +446,9 @@
 			</aside>
 		</div>
 
-		<div class="below mx-auto grid gap-section pt-12 pb-page md:pt-16">
+		<div class="below mx-auto grid grid-cols-1 gap-section pt-12 pb-page md:pt-16">
 			<section
-				class="grid max-w-[1240px] grid-cols-[88px_minmax(0,1fr)] gap-x-5 gap-y-5 md:grid-cols-[140px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8"
+				class="grid max-w-detail grid-cols-[88px_minmax(0,1fr)] gap-x-5 gap-y-5 md:grid-cols-[140px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8"
 				aria-labelledby="title"
 			>
 				<a href="/info/{animeId}/{slug}" class="card self-start md:row-span-2" tabindex="-1" aria-hidden="true">
@@ -478,7 +478,7 @@
 					</p>
 				</div>
 				<div class="col-span-2 md:col-span-1 md:col-start-2">
-					{#if synopsis}<p class="clamp-3 max-w-[68ch] text-body text-ink-2">{synopsis}</p>{/if}
+					{#if synopsis}<p class="clamp-3 max-w-prose text-body text-ink-2">{synopsis}</p>{/if}
 					<a
 						href="/info/{animeId}/{slug}"
 						class="mt-3 inline-flex min-h-11 items-center gap-item text-small font-semibold text-ink-2 hover:text-ink"
@@ -521,12 +521,3 @@
 		</div>
 	</div>
 </div>
-
-<style>
-	/* Lines the content below up with the player and list above it. */
-	@media (min-width: 1024px) {
-		.below {
-			max-width: calc((100dvh - 172px) * 16 / 9 + 360px);
-		}
-	}
-</style>

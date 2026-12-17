@@ -37,36 +37,3 @@
 		</ul>
 	</section>
 {/if}
-
-<style>
-	/* A swipe rail on phones, a grid from tablet up. */
-	.cw-grid {
-		display: grid;
-		gap: 20px;
-	}
-	@media (max-width: 767.98px) {
-		.cw-grid {
-			grid-auto-flow: column;
-			grid-auto-columns: 82%;
-			margin-inline: -16px;
-			padding: 4px 16px 8px;
-			overflow-x: auto;
-			scroll-snap-type: x mandatory;
-			scroll-padding-inline: 16px;
-			scrollbar-width: none;
-		}
-		.cw-grid > li {
-			scroll-snap-align: start;
-		}
-	}
-	@media (min-width: 768px) {
-		.cw-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 1280px) {
-		.cw-grid {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-	}
-</style>

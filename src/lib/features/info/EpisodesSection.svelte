@@ -119,7 +119,7 @@
 						placeholder="Episode"
 						aria-describedby={jumpError ? 'jump-error' : undefined}
 						aria-invalid={jumpError ? 'true' : undefined}
-						class="h-11 w-36 rounded-md bg-surface-1 pr-4 pl-9 text-small inset-ring inset-ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
+						class="h-11 w-36 rounded-md bg-surface-1 pr-4 pl-9 text-small pointer-coarse:text-body inset-ring inset-ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent focus:ring-inset focus:outline-none"
 					/>
 				</label>
 			</form>
@@ -173,10 +173,10 @@
 				{/each}
 			</div>
 		{/if}
-		<ol class="ep-list grid gap-1">
+		<ol class="ep-list grid gap-1 2xl:block 2xl:columns-2 2xl:gap-x-group">
 			{#each visible as e (e.number)}
 				{@const s = stateOf(e)}
-				<li>
+				<li class="2xl:mb-tight 2xl:break-inside-avoid">
 					<EpisodeRow
 						ep={e}
 						href={watchHref(e.number)}
@@ -191,18 +191,3 @@
 		</ol>
 	{/if}
 </section>
-
-<style>
-	/* Two columns on wide screens, read top to bottom. */
-	@media (min-width: 1536px) {
-		.ep-list {
-			display: block;
-			columns: 2;
-			column-gap: 16px;
-		}
-		.ep-list > li {
-			break-inside: avoid;
-			margin-bottom: 4px;
-		}
-	}
-</style>

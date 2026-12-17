@@ -100,7 +100,16 @@
 	--default-transition-timing-function: var(--ease-out);
 	--animate-spin: spin 800ms linear infinite;
 
+	/* Widths (DESIGN.md, Layout). Utilities: max-w-content, max-w-detail and so on;
+	   max-w-prose (65ch) is built in.
+	   Tailwind's t-shirt sizes are cleared so every width has a job. */
+	--container-*: initial;
 	--container-content: 1552px;
+	--container-wide: 1880px;
+	--container-detail: 1240px;
+	--container-hero: 1080px;
+	--container-form: 720px;
+	--container-toast: 24rem;
 
 	/* Layers (DESIGN.md, Layers). raised ranks inside its own stacking context;
 	   the rest rank across the page. Utilities: z-raised, z-header, z-top. */
@@ -130,7 +139,7 @@
 	}
 
 	/* Phones get denser section spacing. */
-	@media (width < 48rem) {
+	@variant max-md {
 		:root {
 			--spacing-section: 40px;
 		}
@@ -183,7 +192,8 @@
 }
 
 @layer components {
-	/* Page container: 1552px of content, gutters from 16px to 64px. */
+	/* Page containers set --gutter; anything that bleeds to the edge reads it
+	   from here instead of declaring its own. */
 	.wrap {
 		--gutter: clamp(16px, 3.4vw, 64px);
 		width: 100%;
@@ -194,7 +204,7 @@
 	.wrap-wide {
 		--gutter: clamp(16px, 2vw, 40px);
 		width: 100%;
-		max-width: 1880px;
+		max-width: var(--container-wide);
 		margin-inline: auto;
 		padding-inline: var(--gutter);
 	}
@@ -340,7 +350,6 @@
 	}
 
 	.rail {
-		--gutter: clamp(16px, 3.4vw, 64px);
 		display: grid;
 		grid-auto-flow: column;
 		gap: var(--spacing-group);
@@ -359,10 +368,40 @@
 	.rail > * {
 		scroll-snap-align: start;
 	}
-	@media (min-width: 768px) {
+	@variant md {
 		/* Fade the last card only while more is off screen. */
 		.rail.has-more {
 			mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
+		}
+	}
+	/* A swipe rail on phones, a grid from tablet up. */
+	.cw-grid {
+		display: grid;
+		gap: 20px;
+	}
+	@variant max-md {
+		.cw-grid {
+			grid-auto-flow: column;
+			grid-auto-columns: 82%;
+			margin-inline: calc(-1 * var(--gutter));
+			padding: 4px var(--gutter) 8px;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scroll-padding-inline: var(--gutter);
+			scrollbar-width: none;
+		}
+		.cw-grid > li {
+			scroll-snap-align: start;
+		}
+	}
+	@variant md {
+		.cw-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@variant xl {
+		.cw-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 	.rail-posters {
@@ -684,7 +723,7 @@
 		gap: 20px;
 		grid-template-columns: minmax(0, 1fr);
 	}
-	@media (min-width: 1024px) {
+	@variant lg {
 		.theater {
 			grid-template-columns: minmax(0, calc((100dvh - 172px) * 16 / 9)) 340px;
 			justify-content: center;
@@ -698,8 +737,23 @@
 			inset: 0 0 auto;
 			max-height: 100%;
 		}
+		/* Lines the details and rails below up with the player and list above. */
+		.theater + .below {
+			max-width: calc((100dvh - 172px) * 16 / 9 + 360px);
+		}
 	}
-	@media (max-width: 1023.98px) {
+	@variant max-lg {
+		/* The player column dissolves so the pinned player is bounded by the
+		   whole theater and stays up while the episode list scrolls past. */
+		.theater {
+			gap: 0;
+		}
+		.theater .player-col {
+			display: contents;
+		}
+		.theater .ep-col {
+			margin-top: 20px;
+		}
 		.player-sticky {
 			position: sticky;
 			top: 64px;
@@ -779,6 +833,10 @@
 		font-weight: 600;
 		color: var(--color-ink);
 		box-shadow: inset 0 0 0 1px var(--color-line);
+		/* iOS zooms the page into any field under 16px. */
+		@variant pointer-coarse {
+			font-size: var(--text-body);
+		}
 	}
 	.select:focus-visible {
 		outline: none;

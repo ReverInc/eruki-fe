@@ -92,7 +92,7 @@
 			</h1>
 		</div>
 
-		<form role="search" class="flex max-w-[720px] gap-2" onsubmit={submit} action="/search">
+		<form role="search" class="flex max-w-form gap-2" onsubmit={submit} action="/search">
 			<label
 				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-md bg-surface-2 px-5 inset-ring inset-ring-line transition-shadow focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset"
 			>
