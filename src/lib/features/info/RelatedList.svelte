@@ -10,13 +10,13 @@
 </script>
 
 <section aria-labelledby="related">
-	<h2 id="related" class="mb-4 font-display text-heading font-bold">Related</h2>
+	<h2 id="related" class="mb-group font-display text-heading font-bold">Related</h2>
 	<ul class="grid gap-3">
 		{#each relations as r (r.id)}
 			<li>
 				<a
 					href="/info/{r.id}/{slugify(r.title)}"
-					class="card flex items-center gap-4 rounded-md bg-surface-1 p-3 pr-4 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
+					class="card flex items-center gap-inset rounded-md bg-surface-1 p-inset shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors duration-(--duration-fast) hover:bg-surface-2"
 					style:--tint-raw={tint ?? undefined}
 				>
 					<Art src={r.coverImage} title={r.title} {tint} quiet class="aspect-[2/3] w-14 shrink-0 rounded-[6px]" />

@@ -21,13 +21,13 @@
 
 <Hero items={data.hero} />
 
-<div class="wrap relative z-10 -mt-2 grid grid-cols-[minmax(0,1fr)] gap-[clamp(40px,4.4vw,72px)] pb-24">
+<div class="wrap relative z-10 -mt-2 grid grid-cols-[minmax(0,1fr)] gap-section pb-page">
 	<ContinueRail known={[...data.hero, ...data.seasonal, ...data.latest.map((l) => l.anime)]} />
 
 	{#if data.latest.length > 0}
 		<Rail id="latest" title="Latest episodes" kind="episodes">
 			{#snippet note()}
-				<span class="hidden items-center gap-2 pb-1.5 text-small text-ink-3 sm:inline-flex"
+				<span class="hidden items-center gap-2 pb-2 text-small text-ink-3 sm:inline-flex"
 					><span class="size-2 rounded-full bg-live" aria-hidden="true"></span>Updated as they air</span
 				>
 			{/snippet}

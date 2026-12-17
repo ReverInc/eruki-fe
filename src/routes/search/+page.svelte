@@ -83,10 +83,10 @@
 		: 'Search the TV anime catalogue by title.'}
 />
 
-<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
-	<header class="grid gap-5">
+<div class="wrap grid gap-block pt-8 pb-page md:pt-12">
+	<header class="grid gap-group">
 		<div>
-			<p class="eyebrow mb-1">Search</p>
+			<p class="eyebrow mb-item">Search</p>
 			<h1 class="font-display text-display font-bold break-words">
 				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a show{/if}
 			</h1>
@@ -159,7 +159,7 @@
 				: 'Try the English or Japanese title, or fewer words. Only TV series are listed.'}
 		/>
 	{:else}
-		<section aria-labelledby="results-title" class="grid gap-5">
+		<section aria-labelledby="results-title" class="grid gap-group">
 			<div class="flex items-end gap-4">
 				<h2 id="results-title" class="font-display text-heading font-bold">
 					{data.mode === 'search' ? 'Results' : 'Popular right now'}

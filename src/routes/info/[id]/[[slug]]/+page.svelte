@@ -124,13 +124,13 @@
 	</div>
 
 	<header
-		class="wrap grid grid-cols-[104px_minmax(0,1fr)] gap-x-5 gap-y-6 pt-[132px] md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-10 md:pt-[150px] xl:grid-cols-[264px_minmax(0,1fr)] xl:gap-x-14 xl:pt-[128px]"
+		class="wrap grid grid-cols-[104px_minmax(0,1fr)] gap-x-5 gap-y-6 pt-33 md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-10 md:pt-38 xl:grid-cols-[264px_minmax(0,1fr)] xl:gap-x-14 xl:pt-32"
 	>
 		<div class="self-start md:row-span-2">
 			<Art src={cover} title={name} {tint} eager class="aspect-[2/3] w-full rounded-lg shadow-float" />
 		</div>
 		<div class="self-end md:self-auto md:pt-10 xl:pt-16">
-			<p class="eyebrow dot-sep mb-3">
+			<p class="eyebrow dot-sep mb-item">
 				{#if season}<span>{season}</span>{/if}
 				<span>{statusLabel(anime.status)}</span>
 			</p>
@@ -148,7 +148,7 @@
 				{#if anime.meanScore}
 					<div>
 						<dt class="sr-only">Score</dt>
-						<dd class="num flex items-baseline gap-1.5">
+						<dd class="num flex items-baseline gap-item">
 							<StarIcon weight="fill" class="self-center text-accent-ink" aria-hidden="true" />
 							<span class="font-display text-[28px] leading-none font-bold">{anime.meanScore}</span>
 							<span class="text-ink-3">/100</span>
@@ -223,7 +223,7 @@
 
 			<details class="disclosure max-w-[68ch]">
 				<summary>More details<CaretDownIcon class="caret" aria-hidden="true" /></summary>
-				<dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-2.5 text-small">
+				<dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-2 text-small">
 					{#if anime.title.native}<dt class="text-ink-3">Japanese</dt>
 						<dd lang="ja">{anime.title.native}</dd>{/if}
 					{#if anime.title.romaji !== name && anime.title.romaji !== other}<dt class="text-ink-3">Romaji</dt>
@@ -258,10 +258,10 @@
 </div>
 
 <div
-	class="wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-14 pb-24 md:mt-20 xl:grid-cols-[minmax(0,1fr)_360px]"
+	class="wrap mt-section grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-section pb-page xl:grid-cols-[minmax(0,1fr)_360px]"
 	style:--tint-raw={tint ?? undefined}
 >
-	<div class={['grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-14', !hasAside && 'xl:col-span-2']}>
+	<div class={['grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-section', !hasAside && 'xl:col-span-2']}>
 		<EpisodesSection
 			episodes={eps.current.items}
 			total={anime.episodes}
@@ -278,10 +278,10 @@
 	</div>
 
 	{#if hasAside}
-		<aside class="grid content-start gap-10">
+		<aside class="grid content-start gap-section">
 			{#if trailerId}
 				<section aria-labelledby="trailer">
-					<h2 id="trailer" class="mb-4 font-display text-heading font-bold">Trailer</h2>
+					<h2 id="trailer" class="mb-group font-display text-heading font-bold">Trailer</h2>
 					<TrailerEmbed videoId={trailerId} poster={anime.bannerImage ?? anime.coverImage} title={name} />
 				</section>
 			{/if}

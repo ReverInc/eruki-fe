@@ -68,10 +68,16 @@ rounded:
   full: 9999px
 spacing:
   unit: 4px
-  gutter-mobile: 16px
-  gutter-desktop: 24px
+  tight: 4px
+  item: 8px
+  inset: 12px
+  group: 16px
+  block: 24px
+  section: 56px
+  section-mobile: 40px
+  page: 96px
+  gutter: "clamp(16px, 3.4vw, 64px)"
   content-max: 1552px
-  section-gap: 56px
 ---
 
 # Eruki design system
@@ -171,12 +177,37 @@ Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only f
 
 ## Layout
 
-- Content is centred, max 1552px, with 24px gutters on desktop and 16px on phones.
+- Content is centred, max 1552px. Gutters grow with the window, from 16px on phones to 64px at 1920 (`.wrap`); the watch page's wider frame goes from 16px to 40px (`.wrap-wide`).
 - Home order: hero, Continue watching (only with history), Latest episodes, Airing next, Popular this season. Continue watching starts above the fold at 1440×900.
 - Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button, synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Related; cast is collapsed; recommendations last.
 - Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing, or can't pause? Try another server" link opens the same panel, and the server picked there is remembered for later episodes. Details and recommendations sit below the fold.
 - Skip intro and the next-episode prompt appear on the player only when the API gives intro or outro times; don't fake them.
-- Sections are separated by space (`section-gap`, 56px), not borders or boxes.
+- Sections are separated by space (`section`, 56px, 40px on phones), not borders or boxes.
+
+## Spacing
+
+**Space says what belongs together.** Spacing is named by the relationship it expresses, and each step is clearly larger than the one below, so related things always sit closer than unrelated ones. Use the tokens as utilities: `gap-item`, `p-inset`, `mb-group`, `gap-section`.
+
+| Token | Value | Use it between |
+|---|---|---|
+| `tight` | 4px | Text lines that read as one: title and its meta line |
+| `item` | 8px | Siblings in one group: an icon and its label, chips, buttons in a row, an eyebrow and its title, shows in one schedule slot |
+| `inset` | 12px | The edge of a small surface and its content: cards, list rows, the media row (art plus text) |
+| `group` | 16px | Groups inside a block; a heading and its content; the edge of a panel and its content |
+| `block` | 24px | Blocks inside a section; a page header and the page's content; panel padding from `sm` up |
+| `section` | 56px, 40px on phones | Sections, on every page |
+| `page` | 96px | The last section and the footer |
+
+Rules:
+
+- Spacing between things uses a token. The plain 4px scale (`p-1`, `h-10`) is only for sizes inside one component, like a button's padding.
+- Inside a surface, the padding is at least the largest gap in it. Controls never sit closer to a panel's edge than to each other.
+- Inside a surface, gaps shrink as you go deeper: section, block, group, item, tight. A surface's own edge groups what it holds, so cards in a list may sit closer to each other than their contents do.
+- A heading sits closer to its own content than to whatever is above it.
+- Off the 4px grid only for 1px borders, line-height, and optical nudges of 2px (`mt-0.5`, `p-0.5`). Layout math built from `calc()`, `env()` or `var()` is fine as an arbitrary value.
+- Section spacing steps at breakpoints; don't use `clamp()` for gaps.
+
+`pnpm check:spacing` fails on arbitrary spacing like `p-[13px]` and half steps like `gap-1.5`.
 
 ## Depth
 
@@ -222,6 +253,6 @@ Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways 
 
 Paste this when asking an agent to build or change a screen:
 
-> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`), never arbitrary values or hex. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Hide empty sections and never show account UI. Check it at 1920, 1440, 1024, 768 and 375px wide, with and without history, with no horizontal scroll.
+> Build this in SvelteKit with Svelte 5 runes, Tailwind v4 and shadcn-svelte, following DESIGN.md. Use token utilities only (`bg-surface-2`, `text-ink-3`, `bg-accent text-on-accent`, `gap-section`, `p-inset`), never arbitrary values or hex. Space things by relationship: tight, item, inset, group, block, section. Dark Mocha stage, one blue accent for the main action, progress and focus. Set `--tint-raw` from the title's `coverColor` on any element that belongs to a title. Display type is Figtree, UI is Instrument Sans, Japanese is Noto Sans JP. Sentence-case labels, no uppercase, no glow, buttons `rounded-md`, pills only for chips, segments and switches. 44px touch targets, visible focus rings, `prefers-reduced-motion` respected. Hide empty sections and never show account UI. Check it at 1920, 1440, 1024, 768 and 375px wide, with and without history, with no horizontal scroll.
 
 When a screen isn't covered here, copy the closest pattern from an existing page in `src/routes/` and say what you added.

@@ -170,7 +170,7 @@
 			</p>
 			<button
 				type="button"
-				class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-small font-semibold text-ink hover:text-accent-ink"
+				class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-item text-small font-semibold text-ink hover:text-accent-ink"
 				disabled={retrying}
 				onclick={onretry}
 			>
@@ -212,7 +212,7 @@
 	{/if}
 
 	{#if next && mounted}
-		<p class="num flex items-center gap-2.5 border-t border-line px-4 py-3.5 text-small text-ink-2">
+		<p class="num flex items-center gap-item border-t border-line px-4 py-3 text-small text-ink-2">
 			<CalendarBlankIcon class="shrink-0 text-lg text-accent-ink" aria-hidden="true" />
 			<span>Ep {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}</span>
 		</p>

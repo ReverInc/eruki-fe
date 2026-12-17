@@ -138,7 +138,7 @@
 		aria-controls="header-search-list"
 		aria-expanded={showPanel}
 		aria-activedescendant={showPanel && active >= 0 ? `hs-opt-${active}` : undefined}
-		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-[42px] text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+		class="h-[42px] w-full rounded-md bg-surface-3/60 pr-11 pl-11 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-3 focus:bg-surface-2 focus:shadow-[inset_0_0_0_1.5px_var(--color-accent-ink)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
 		{onfocus}
 		{oninput}
 		{onkeydown}
@@ -165,7 +165,7 @@
 					role="option"
 					aria-selected={i === active}
 					class={[
-						'grid cursor-pointer items-center gap-3.5 rounded-[10px] px-2.5 py-2 hover:bg-surface-3 aria-selected:bg-surface-3',
+						'grid cursor-pointer items-center gap-inset rounded-md px-3 py-2 hover:bg-surface-3 aria-selected:bg-surface-3',
 						option.kind === 'title' ? 'grid-cols-[44px_1fr_auto]' : 'grid-cols-[20px_1fr]'
 					]}
 					onpointerenter={() => (active = i)}
@@ -220,7 +220,7 @@
 				>
 					All results for “{term}”
 				</a>
-				<span class="flex items-center gap-1.5" aria-hidden="true">
+				<span class="flex items-center gap-item" aria-hidden="true">
 					<kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close
 				</span>
 			</div>

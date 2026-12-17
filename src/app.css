@@ -59,6 +59,16 @@
 	--duration-slow: 400ms;
 
 	--container-content: 1552px;
+
+	/* Spacing by relationship (DESIGN.md, Spacing). Each step is clearly larger than the
+	   one below, so related things always sit closer than unrelated ones. */
+	--spacing-tight: 4px;
+	--spacing-item: 8px;
+	--spacing-inset: 12px;
+	--spacing-group: 16px;
+	--spacing-block: 24px;
+	--spacing-section: 56px;
+	--spacing-page: 96px;
 }
 
 @layer base {
@@ -66,6 +76,13 @@
 	   so loud covers can't take over a page. No coverColor falls back to a neutral grey. */
 	* {
 		--tint: oklch(from var(--tint-raw, #45475a) 0.62 min(c, 0.11) h);
+	}
+
+	/* Phones get denser section spacing. */
+	@media (width < 48rem) {
+		:root {
+			--spacing-section: 40px;
+		}
 	}
 
 	html {
@@ -136,7 +153,7 @@
 		place-items: center;
 		min-width: 22px;
 		height: 22px;
-		padding: 0 6px;
+		padding: 0 4px;
 		border-radius: 6px;
 		font: 600 11px/1 var(--font-sans);
 		color: var(--color-ink-2);
@@ -223,12 +240,12 @@
 	.section-head {
 		display: flex;
 		align-items: end;
-		gap: 16px;
-		margin-bottom: 20px;
+		gap: var(--spacing-group);
+		margin-bottom: var(--spacing-group);
 	}
 	.see-all {
 		border-radius: 999px;
-		padding: 10px 12px;
+		padding: 12px;
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--color-ink-2);
@@ -267,9 +284,10 @@
 		--gutter: clamp(16px, 3.4vw, 64px);
 		display: grid;
 		grid-auto-flow: column;
-		gap: clamp(12px, 1.1vw, 20px);
+		gap: var(--spacing-group);
 		margin-inline: calc(-1 * var(--gutter));
-		padding: 6px var(--gutter) 18px;
+		/* Room for the 4px hover lift above and the card shadow below. */
+		padding: 8px var(--gutter) 16px;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		scroll-snap-type: x mandatory;
@@ -477,7 +495,7 @@
 	}
 	.ep-badge {
 		border-radius: 999px;
-		padding: 6px 9px;
+		padding: 4px 8px;
 		font: 700 12px / 1 var(--font-sans);
 		letter-spacing: 0.02em;
 		color: var(--color-ink);
@@ -489,7 +507,7 @@
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: var(--spacing-item);
 		height: 30px;
 		padding: 0 12px;
 		border-radius: 999px;
@@ -540,10 +558,10 @@
 	.ep-row {
 		display: grid;
 		grid-template-columns: 52px minmax(0, 1fr) auto;
-		gap: 16px;
+		gap: var(--spacing-group);
 		align-items: center;
 		min-height: 64px;
-		padding: 10px 16px;
+		padding: 12px 16px;
 		border-radius: 12px;
 		transition: background-color var(--duration-fast);
 	}
@@ -652,7 +670,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 6px;
+		gap: var(--spacing-tight);
 		padding: 24px;
 		text-align: center;
 		background:
@@ -662,7 +680,7 @@
 	.player-spinner {
 		width: 28px;
 		height: 28px;
-		margin-bottom: 6px;
+		margin-bottom: 8px;
 		border-radius: 50%;
 		border: 2.5px solid var(--color-surface-3);
 		border-top-color: var(--color-accent);

@@ -44,11 +44,11 @@
 	description="Every TV anime airing in {label}, with scores, episode counts and genres."
 />
 
-<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
-	<header class="grid gap-5">
+<div class="wrap grid gap-block pt-8 pb-page md:pt-12">
+	<header class="grid gap-group">
 		<div class="flex flex-wrap items-end gap-x-6 gap-y-3">
 			<div class="min-w-0">
-				<p class="eyebrow mb-1">{isNow ? 'Airing now' : 'Seasonal'}</p>
+				<p class="eyebrow mb-item">{isNow ? 'Airing now' : 'Seasonal'}</p>
 				<h1 class="font-display text-display font-bold">{label}</h1>
 			</div>
 			<div class="ml-auto flex items-center gap-1">
@@ -67,14 +67,14 @@
 
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
-				class="inline-flex rounded-full bg-surface-2 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
+				class="inline-flex rounded-full bg-surface-2 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
 				aria-label="Season"
 			>
 				{#each SEASONS as s (s)}
 					<a
 						href={href(s, data.year)}
 						aria-current={s === data.season ? 'page' : undefined}
-						class="inline-flex h-[38px] items-center rounded-full px-3.5 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink aria-[current=page]:bg-surface-3 aria-[current=page]:text-ink pointer-coarse:h-11 sm:px-4"
+						class="inline-flex h-10 items-center rounded-full px-3 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink aria-[current=page]:bg-surface-3 aria-[current=page]:text-ink pointer-coarse:h-11 sm:px-4"
 						>{s[0]}{s.slice(1).toLowerCase()}</a
 					>
 				{/each}

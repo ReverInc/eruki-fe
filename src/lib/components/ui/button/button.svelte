@@ -5,7 +5,7 @@
 
 	// Marquee buttons (DESIGN.md, Components). Shape is rounded-md; only icon buttons are round.
 	export const buttonVariants = tv({
-		base: 'inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap font-semibold select-none transition-[background-color,color,box-shadow,transform] duration-(--duration-fast) ease-(--ease-out) active:scale-[.97] disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+		base: 'inline-flex shrink-0 items-center justify-center gap-item whitespace-nowrap font-semibold select-none transition-[background-color,color,box-shadow,transform] duration-(--duration-fast) ease-(--ease-out) active:scale-[.97] disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0',
 		variants: {
 			variant: {
 				primary:

@@ -66,16 +66,16 @@
 <!-- Somebody's own viewing: never indexed. -->
 <Seo title="Library" description="Your watch history and saved titles, kept in this browser." noindex />
 
-<div class="wrap grid gap-8 pt-8 pb-24 md:pt-12">
-	<header class="grid gap-5">
+<div class="wrap grid gap-block pt-8 pb-page md:pt-12">
+	<header class="grid gap-group">
 		<div>
-			<p class="eyebrow mb-1">Library</p>
+			<p class="eyebrow mb-item">Library</p>
 			<h1 class="font-display text-display font-bold">Your library</h1>
-			<p class="mt-2 text-small text-ink-3">Kept in this browser only. Export it to keep a copy.</p>
+			<p class="mt-item text-small text-ink-3">Kept in this browser only. Export it to keep a copy.</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
-				class="inline-flex rounded-full bg-surface-2 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
+				class="inline-flex rounded-full bg-surface-2 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
 				aria-label="Library"
 			>
 				{#each tabs as t (t.id)}
@@ -83,7 +83,7 @@
 						href={t.href}
 						data-sveltekit-reset="false"
 						aria-current={t.id === tab ? 'page' : undefined}
-						class="inline-flex h-[38px] items-center gap-2 rounded-full px-4 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink aria-[current=page]:bg-surface-3 aria-[current=page]:text-ink pointer-coarse:h-11"
+						class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink aria-[current=page]:bg-surface-3 aria-[current=page]:text-ink pointer-coarse:h-11"
 						>{t.label}{#if ready}<span class="num text-ink-3">{t.count}</span>{/if}</a
 					>
 				{/each}
@@ -113,45 +113,47 @@
 				{#snippet action()}<a class="see-all bg-surface-2" href="/seasonal">Browse this season</a>{/snippet}
 			</Notice>
 		{:else}
-			{#if continuing.length > 0}
-				<section aria-labelledby="continue-title" class="grid gap-4">
-					<h2 id="continue-title" class="font-display text-heading font-bold">Continue watching</h2>
-					<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-						{#each continuing as entry (entry.animeId)}
-							<li><ContinueCard {entry} onremove={removeEntry} /></li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
+			<div class="grid gap-section">
+				{#if continuing.length > 0}
+					<section aria-labelledby="continue-title" class="grid gap-group">
+						<h2 id="continue-title" class="font-display text-heading font-bold">Continue watching</h2>
+						<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+							{#each continuing as entry (entry.animeId)}
+								<li><ContinueCard {entry} onremove={removeEntry} /></li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
 
-			{#if finished.length > 0}
-			<section aria-labelledby="finished-title" class="grid gap-4">
-				<h2 id="finished-title" class="font-display text-heading font-bold">Finished</h2>
-				<ul class={['grid overflow-hidden rounded-lg bg-surface-1 shadow-[0_0_0_1px_var(--color-line)]', finished.length > 1 && 'lg:grid-cols-2']}>
-					{#each finished as entry (entry.animeId)}
-						{@const name = displayTitle(entry)}
-						<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
-							<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
-								<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-[8px]" />
-								<span class="min-w-0">
-									<span class="clamp-1 text-body font-semibold {entry.title ? 'text-ink' : 'text-ink-3 italic'}">{name}</span>
-									<span class="dot-sep num mt-0.5 block text-label text-ink-3"
-										><span>Watched Ep {entry.episodeNumber}</span><span>{entry.category === 'dub' ? 'Dub' : 'Sub'}</span
-										><span>{formatAgo(Math.floor(Date.parse(entry.watchedAt) / 1000), nowMs)}</span></span
+				{#if finished.length > 0}
+					<section aria-labelledby="finished-title" class="grid gap-group">
+						<h2 id="finished-title" class="font-display text-heading font-bold">Finished</h2>
+						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 shadow-[0_0_0_1px_var(--color-line)]', finished.length > 1 && 'lg:grid-cols-2']}>
+							{#each finished as entry (entry.animeId)}
+								{@const name = displayTitle(entry)}
+								<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
+									<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
+										<Art src={entry.coverImage} title={name} quiet class="h-16 w-11 shrink-0 rounded-[8px]" />
+										<span class="min-w-0">
+											<span class="clamp-1 text-body font-semibold {entry.title ? 'text-ink' : 'text-ink-3 italic'}">{name}</span>
+											<span class="dot-sep num mt-0.5 block text-label text-ink-3"
+												><span>Watched Ep {entry.episodeNumber}</span><span>{entry.category === 'dub' ? 'Dub' : 'Sub'}</span
+												><span>{formatAgo(Math.floor(Date.parse(entry.watchedAt) / 1000), nowMs)}</span></span
+											>
+										</span>
+									</a>
+									<button
+										type="button"
+										class="icon-btn absolute right-2"
+										aria-label="Remove {name} from history"
+										onclick={() => removeEntry(entry.animeId)}><XIcon size={16} aria-hidden="true" /></button
 									>
-								</span>
-							</a>
-							<button
-								type="button"
-								class="icon-btn absolute right-2"
-								aria-label="Remove {name} from history"
-								onclick={() => removeEntry(entry.animeId)}><XIcon size={16} aria-hidden="true" /></button
-							>
-						</li>
-					{/each}
-				</ul>
-			</section>
-			{/if}
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
+			</div>
 		{/if}
 	{:else if saved.items.length === 0}
 		<Notice title="Nothing saved yet" body="Press Save on a title's page to keep it here for later.">

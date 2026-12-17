@@ -31,14 +31,14 @@
 	}
 	aria-label={label}
 	class={cn(
-		'inline-flex rounded-full bg-surface-2 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]',
+		'inline-flex rounded-full bg-surface-2 p-0.5 shadow-[inset_0_0_0_1px_var(--color-line)]',
 		className
 	)}
 >
 	{#each options as option (option.value)}
 		<ToggleGroup.Item
 			value={option.value}
-			class="h-[38px] rounded-full px-3.5 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink data-[state=on]:bg-surface-3 data-[state=on]:text-ink data-[state=on]:shadow-[inset_0_1px_0_rgb(255_255_255/.06)] pointer-coarse:h-11"
+			class="h-10 rounded-full px-4 text-label font-semibold text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink data-[state=on]:bg-surface-3 data-[state=on]:text-ink data-[state=on]:shadow-[inset_0_1px_0_rgb(255_255_255/.06)] pointer-coarse:h-11"
 		>
 			{option.label}
 		</ToggleGroup.Item>
