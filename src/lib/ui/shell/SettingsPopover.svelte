@@ -5,16 +5,15 @@
 	import { Segmented } from '#lib/components/ui/segmented/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
+	import { setHideSpoilers, spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 
 	// Browser-wide defaults. Episode layout and playback options live next to the episodes and the player.
 	let open = $state(false);
 	let audio: 'sub' | 'dub' = $state('sub');
-	let spoilers = $state(true);
 
 	$effect(() => {
 		if (!open) return;
 		audio = getPref('pref:category', 'sub') === 'dub' ? 'dub' : 'sub';
-		spoilers = getPref('pref:spoilers', 'on') === 'on';
 	});
 </script>
 
@@ -48,12 +47,9 @@
 			<label class="mt-4 flex min-h-11 items-center justify-between gap-4">
 				<span class="text-small font-medium">
 					Hide spoilers
-					<span class="block text-label font-normal text-ink-3">Blurs episode titles ahead of where you are</span>
+					<span class="block text-label font-normal text-ink-3">Blurs titles, stills and summaries of episodes after your next one</span>
 				</span>
-				<Switch
-					bind:checked={spoilers}
-					onCheckedChange={(on) => setPref('pref:spoilers', on ? 'on' : 'off')}
-				/>
+				<Switch checked={spoilers.hide} onCheckedChange={setHideSpoilers} />
 			</label>
 		</Popover.Content>
 	</Popover.Portal>

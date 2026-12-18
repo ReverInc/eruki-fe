@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	formatClock,
+	nextUp,
 	progressFraction,
 	resumePoint,
 	timeLeft,
@@ -91,4 +92,10 @@ describe('watchedShare', () => {
 		expect(watchedShare({ progressSec: 2000, durationSec: 1440 })).toBe(1);
 		expect(watchedShare({ progressSec: 5, durationSec: null })).toBe(0);
 	});
+});
+
+describe('nextUp', () => {
+	it('null without history', () => expect(nextUp(null)).toBeNull());
+	it('the episode part way through', () => expect(nextUp({ episodeNumber: 4, completed: false })).toBe(4));
+	it('the one after a finished episode', () => expect(nextUp({ episodeNumber: 4, completed: true })).toBe(5));
 });

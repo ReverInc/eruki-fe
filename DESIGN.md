@@ -307,6 +307,7 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 - `shadow-float` (`0 28px 70px -16px rgb(8 8 16 / .85)` plus a 1px `line` ring): player, poster, dropdowns, dialogs.
 - `shadow-sheen` (a 1px white highlight at 10% along the top edge): the primary button and the selected segment.
 - Blur on the sticky header and tab bar, and on small controls that sit over art (the remove buttons and the episode badge), where it keeps them readable.
+- With Hide spoilers on and history for the title, episodes after the viewer's next one blur their title, still and summary (`.is-spoiler`). Hover or keyboard focus shows them. With no history nothing blurs.
 - Each shadow is used whole. `shadow-float` already carries its ring, so nothing adds a second one.
 
 ## Motion
@@ -339,6 +340,7 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 
 - Size art by width and a shape token, never a fixed height and width, so a cover is never cropped out of shape. Art that fills a box sits `absolute inset-0`; cast photos are square (`size-14`).
 - Title page episode rows get a still (`aspect-video w-40`, `w-28` on phones with the number on it) and a two-line summary. If any episode in the list has a still, every row gets one, so rows line up. The watch panel's compact rows stay text-only.
+- From 25 episodes up, the title page has a List and Grid switch. It opens on the grid of episode numbers (`.ep-grid`, 56px cells) past 50 episodes or when most have no title, and keeps the viewer's pick in this browser. Cells carry the row's states, and a dot marks filler or recap.
 - `Art` lazy-loads and decodes off the main thread unless it's the page's first image (`eager`), and a missing or broken image shows the title's tint and name, never a broken-image icon.
 - A skeleton is the real list with its content left out: the same grid, art shape, radius, padding and text lines (a text line is a `&nbsp;` in the real type role, so it takes that role's height). Nothing moves when the content arrives.
 - The list that holds a skeleton sets `aria-busy="true"` and an `aria-label` that says what is loading.

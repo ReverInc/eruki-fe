@@ -28,7 +28,8 @@ describe('autoView', () => {
 	const titled = (n: number) => Array.from({ length: n }, (_, i) => ({ number: i + 1, title: `Ep ${i + 1}` }));
 	const untitled = (n: number) => Array.from({ length: n }, (_, i) => ({ number: i + 1, title: '' }));
 	it('rows for short titled lists', () => expect(autoView(titled(24))).toBe('rows'));
-	it('grid for long lists even when titled', () => expect(autoView(titled(500))).toBe('grid'));
+	it('rows up to 50 titled episodes', () => expect(autoView(titled(50))).toBe('rows'));
+	it('grid past 50 even when titled', () => expect(autoView(titled(51))).toBe('grid'));
 	it('grid when mostly untitled', () => expect(autoView(untitled(40))).toBe('grid'));
 	it('rows for empty list', () => expect(autoView([])).toBe('rows'));
 

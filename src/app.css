@@ -724,6 +724,90 @@
 	.ep-row.is-compact .n {
 		font-size: var(--text-figure-sm);
 	}
+	/* Hide spoilers: what could give the story away blurs until the row is hovered or focused.
+	   The still scales up a little so its blurred edge stays inside the frame. */
+	.ep-row .spoil {
+		transition:
+			filter var(--duration-base) var(--ease-out),
+			scale var(--duration-base) var(--ease-out);
+	}
+	.ep-row.is-spoiler .spoil {
+		filter: blur(6px);
+		user-select: none;
+	}
+	.ep-row.is-spoiler .eruki-img.spoil {
+		filter: blur(12px);
+		scale: 1.15;
+	}
+	@media (hover: hover) {
+		a.ep-row.is-spoiler:hover .spoil {
+			filter: none;
+			scale: 1;
+		}
+	}
+	a.ep-row.is-spoiler:focus-visible .spoil {
+		filter: none;
+		scale: 1;
+	}
+
+	/* Long series: a grid of episode numbers, in the row's states. */
+	.ep-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+		gap: var(--spacing-item);
+	}
+	.ep-cell {
+		position: relative;
+		display: grid;
+		place-items: center;
+		height: 48px;
+		border-radius: var(--radius-md);
+		font: 700 var(--text-figure-sm) / 1 var(--font-display);
+		color: var(--color-ink-2);
+		background: var(--color-surface-1);
+		box-shadow: inset 0 0 0 1px var(--color-line);
+		transition:
+			background-color var(--duration-fast),
+			color var(--duration-fast);
+	}
+	@media (hover: hover) {
+		a.ep-cell:hover {
+			color: var(--color-ink);
+			background: var(--color-surface-2);
+		}
+	}
+	.ep-cell.is-watched {
+		color: var(--color-ink-4);
+		background: transparent;
+	}
+	.ep-cell.is-current {
+		color: var(--color-accent);
+		background: color-mix(in oklab, var(--tint) 12%, var(--color-surface-1));
+		box-shadow: inset 0 0 0 1px var(--color-accent);
+	}
+	.ep-cell.is-upcoming {
+		color: var(--color-ink-3);
+		box-shadow: none;
+		background: repeating-linear-gradient(
+			135deg,
+			transparent 0 10px,
+			color-mix(in srgb, var(--color-ink) 2.5%, transparent) 10px 20px
+		);
+	}
+	/* Filler and recap: a dot in the corner, explained under the grid. */
+	.ep-cell.is-filler::after,
+	.ep-dot {
+		content: '';
+		width: 6px;
+		height: 6px;
+		border-radius: 999px;
+		background: var(--color-ink-3);
+	}
+	.ep-cell.is-filler::after {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+	}
 
 	/* ---------- Watch ---------- */
 	/* Below lg the player stacks above the list; at lg the player's width is
