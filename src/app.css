@@ -708,6 +708,13 @@
 			color-mix(in srgb, var(--color-ink) 2.5%, transparent) 10px 20px
 		);
 	}
+	/* Still between the number and the text; on phones the number moves onto the still. */
+	.ep-row.has-still {
+		grid-template-columns: 52px auto minmax(0, 1fr) auto;
+		@variant max-sm {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+		}
+	}
 	.ep-row.is-compact {
 		grid-template-columns: 40px minmax(0, 1fr) auto;
 		gap: 12px;

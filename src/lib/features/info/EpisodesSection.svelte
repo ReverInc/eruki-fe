@@ -44,6 +44,7 @@
 	});
 
 	const aired = $derived(episodes.filter((e) => !isUpcoming(e, next)).length);
+	const stills = $derived(episodes.some((e) => e.image));
 	const pad = $derived(Math.max(2, String(episodes.at(-1)?.number ?? 0).length));
 	const ranges = $derived(episodeRanges(episodes.length));
 	const current = $derived(entry && !entry.completed ? entry.episodeNumber : null);
@@ -152,7 +153,15 @@
 	{#if pending}
 		<ol class="grid gap-1" aria-busy="true" aria-label="Loading episodes">
 			{#each { length: 6 }, i (i)}
-				<li class="h-16 animate-pulse rounded-md bg-surface-1"></li>
+				<li class="ep-row has-still animate-pulse">
+					<span class="n num max-sm:hidden">&nbsp;</span>
+					<span class="aspect-video w-28 rounded-sm bg-surface-1 sm:w-40"></span>
+					<span class="min-w-0">
+						<span class="block w-2/3 rounded-sm bg-surface-1 text-card">&nbsp;</span>
+						<span class="mt-0.5 block w-1/3 rounded-sm bg-surface-1 text-label">&nbsp;</span>
+					</span>
+					<span class="size-4.5"></span>
+				</li>
 			{/each}
 		</ol>
 	{:else if episodes.length === 0 && !failed}
@@ -182,6 +191,7 @@
 						href={watchHref(e.number)}
 						state={s}
 						{pad}
+						still={stills}
 						share={s === 'current' && entry ? watchedShare(entry) : 0}
 						left={s === 'current' && entry ? timeLeft(entry) : null}
 						airs={s === 'upcoming' ? airsFor(e) : null}

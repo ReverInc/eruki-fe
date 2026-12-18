@@ -335,9 +335,10 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 | Utility | Ratio | Use |
 |---|---|---|
 | `aspect-poster` | 2:3 (`--aspect-poster`) | Covers: poster cards, the title and watch page covers, and every list thumbnail (`aspect-poster w-11` in rows, `w-14` in Related). |
-| `aspect-video` | 16:9 | Banners and stills: episode and Continue cards, the trailer, the player. |
+| `aspect-video` | 16:9 | Banners and stills: episode and Continue cards, title page episode rows, the trailer, the player. |
 
 - Size art by width and a shape token, never a fixed height and width, so a cover is never cropped out of shape. Art that fills a box sits `absolute inset-0`; cast photos are square (`size-14`).
+- Title page episode rows get a still (`aspect-video w-40`, `w-28` on phones with the number on it) and a two-line summary, hidden on phones. If any episode in the list has a still, every row gets one, so rows line up. The watch panel's compact rows stay text-only.
 - `Art` lazy-loads and decodes off the main thread unless it's the page's first image (`eager`), and a missing or broken image shows the title's tint and name, never a broken-image icon.
 - A skeleton is the real list with its content left out: the same grid, art shape, radius, padding and text lines (a text line is a `&nbsp;` in the real type role, so it takes that role's height). Nothing moves when the content arrives.
 - The list that holds a skeleton sets `aria-busy="true"` and an `aria-label` that says what is loading.
