@@ -71,7 +71,7 @@
 			{#if tag}<span class="text-ink-2">{tag}</span>{/if}
 		</span>
 		{#if withStill && ep.overview}
-			<span class="clamp-2 mt-1 block text-small text-ink-2 max-sm:hidden">{ep.overview}</span>
+			<span class="clamp-2 mt-1 text-small text-ink-2">{ep.overview}</span>
 		{/if}
 		{#if state === 'current' && share > 0}
 			<span class="progress mt-2 block max-w-55"><span style:--p={share}></span></span>
