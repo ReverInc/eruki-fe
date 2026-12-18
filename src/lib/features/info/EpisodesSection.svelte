@@ -79,6 +79,15 @@
 		const r = ranges[activeIndex];
 		return ranges.length > 1 && r ? episodes.filter((e) => e.number >= r.start && e.number <= r.end) : episodes;
 	});
+	// Keep the active range in sight: on phones the row scrolls and it sits past the edge.
+	let rangeRow = $state<HTMLElement>();
+	$effect(() => {
+		const chip = rangeRow?.children[activeIndex];
+		if (!rangeRow || !(chip instanceof HTMLElement)) return;
+		const row = rangeRow.getBoundingClientRect();
+		const box = chip.getBoundingClientRect();
+		rangeRow.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+	});
 	const hasFiller = $derived(view === 'grid' && visible.some((e) => e.filler === true || e.recap === true));
 
 	const summary = $derived.by(() => {
@@ -219,7 +228,7 @@
 		</p>
 	{:else if episodes.length}
 		{#if ranges.length > 1}
-			<div class="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Episode range">
+			<div bind:this={rangeRow} class="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Episode range">
 				{#each ranges as r, i (r.label)}
 					<button
 						type="button"
