@@ -37,9 +37,12 @@
 		auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 	});
 
+	// A cover stretched across the hero is blurry, so only titles with a banner
+	// get a slide. Covers stand in only when no title has one.
+	const pool = $derived(items.some((a) => a.bannerImage) ? items.filter((a) => a.bannerImage) : items);
 	const watched = $derived(new Map(history.map((h) => [h.animeId, h])));
 	const slides = $derived(
-		[...items.filter((a) => !watched.has(a.id)), ...items.filter((a) => watched.has(a.id))].slice(0, MAX)
+		[...pool.filter((a) => !watched.has(a.id)), ...pool.filter((a) => watched.has(a.id))].slice(0, MAX)
 	);
 
 	const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
