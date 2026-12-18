@@ -94,6 +94,20 @@ export function getAnimeDetail(ctx: Ctx, id: number) {
 	return apiGet(ctx, `/api/anime/${id}`, AnimeDetailSchema);
 }
 
-export function getEpisodes(ctx: Ctx, id: number, init?: RequestInit) {
-	return apiGet(ctx, `/api/anime/${id}/episodes`, EpisodesResponseSchema, { init });
+// TEMPORARY, never to merge: adds ani.zip stills so the rows can be checked by eye before eruki-be 25 deploys.
+export async function getEpisodes(ctx: Ctx, id: number, init?: RequestInit) {
+	const res = await apiGet(ctx, `/api/anime/${id}/episodes`, EpisodesResponseSchema, { init });
+	try {
+		const z = (await (await fetch(`https://api.ani.zip/mappings?anilist_id=${id}`)).json()) as {
+			episodes?: Record<string, { image?: string; overview?: string }>;
+		};
+		for (const e of res.items) {
+			const r = z.episodes?.[String(e.number)];
+			e.image ??= r?.image?.startsWith('https://') ? r.image : null;
+			e.overview ??= r?.overview?.trim() || null;
+		}
+	} catch {
+		// leave the rows as they came
+	}
+	return res;
 }
