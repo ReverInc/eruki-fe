@@ -13,7 +13,7 @@
 	import CastList from '#lib/features/info/CastList.svelte';
 	import TrailerEmbed from '#lib/features/info/TrailerEmbed.svelte';
 	import SaveButton from '#lib/features/library/SaveButton.svelte';
-	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { readLocalHistory, upsertLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
 	import { formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
@@ -60,6 +60,10 @@
 	let entry = $state<HistoryEntry | null>(null);
 	let mounted = $state(false);
 	onMount(() => {
+		// Throwaway for a visual check: ?seed=N records episode N as part watched.
+		const seed = Number(new URL(location.href).searchParams.get('seed'));
+		if (seed > 0)
+			upsertLocalHistory({ animeId: anime.id, episodeNumber: seed, progressSec: 300, durationSec: 1440, completed: false, category: 'sub', watchedAt: new Date().toISOString(), title: anime.title?.romaji ?? null, coverImage: null });
 		entry = readLocalHistory().find((e) => e.animeId === anime.id) ?? null;
 		mounted = true;
 	});
