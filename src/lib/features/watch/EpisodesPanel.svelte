@@ -5,7 +5,8 @@
 	import EpisodeRow from '#lib/ui/EpisodeRow.svelte';
 	import { episodeRanges, isUpcoming, rangeForEpisode } from '#lib/domain/episodes.ts';
 	import { formatDay, formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
-	import { timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
 
 	/**
@@ -49,6 +50,8 @@
 	const pad = $derived(Math.max(2, String(episodes.at(-1)?.number ?? 0).length));
 	const ranges = $derived(episodeRanges(episodes.length));
 	const watchedUpTo = $derived(entry ? (entry.completed ? entry.episodeNumber : entry.episodeNumber - 1) : 0);
+	// Titles past the next episode blur with Hide spoilers; the one on screen never does.
+	const up = $derived(entry ? Math.max(nextUp(entry) ?? 0, current) : null);
 
 	// Follows the playing episode until the viewer picks another range.
 	let picked = $state<{ index: number; for: number } | null>(null);
@@ -200,6 +203,7 @@
 						state={s}
 						{pad}
 						compact
+						spoiler={spoilers.hide && up !== null && e.number > up}
 						share={s === 'current' && resuming ? watchedShare(resuming) : 0}
 						left={s === 'current' && resuming ? timeLeft(resuming) : null}
 						airs={s === 'upcoming' ? airsFor(e) : null}

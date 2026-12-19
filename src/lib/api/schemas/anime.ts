@@ -111,6 +111,10 @@ export const EpisodeSchema = z.looseObject({
 	filler: z.boolean().nullable(),
 	recap: z.boolean().nullable(),
 	score: z.number().nullable(),
+	/** An https still from the episode. Absent from older APIs. */
+	image: z.string().nullable().optional(),
+	/** A plain-text episode summary. Absent from older APIs. */
+	overview: z.string().nullable().optional(),
 	/** False for an announced episode that has not aired. Absent from older APIs. */
 	hasAired: z.boolean().optional(),
 	/** Unix seconds of the broadcast, when the schedule knows it. */

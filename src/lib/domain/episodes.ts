@@ -23,9 +23,14 @@ export function rangeForEpisode(ranges: EpisodeRange[], ep: number): EpisodeRang
 
 export type EpView = 'rows' | 'grid';
 
+/**
+ * Rows show a still and a summary, which helps a season of a few dozen
+ * episodes. Past 50, or when most episodes have no title, viewers pick by
+ * number, so a grid of numbers is the faster view.
+ */
 export function autoView(episodes: Array<{ number: number; title: string | null }>): EpView {
 	if (episodes.length === 0) return 'rows';
-	if (episodes.length > 120) return 'grid';
+	if (episodes.length > 50) return 'grid';
 	const titledCount = episodes.filter((e) => (e.title ?? '').trim() !== '').length;
 	if (titledCount < episodes.length / 2) return 'grid';
 	return 'rows';

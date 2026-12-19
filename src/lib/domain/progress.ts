@@ -114,3 +114,9 @@ export function watchedShare(e: { progressSec: number; durationSec: number | nul
 	if (e.durationSec === null || e.durationSec <= 0) return 0;
 	return Math.min(1, Math.max(0, e.progressSec / e.durationSec));
 }
+
+/** The episode the viewer watches next: the one they're part way through, else the one after their last. */
+export function nextUp(entry: { episodeNumber: number; completed: boolean } | null): number | null {
+	if (!entry) return null;
+	return entry.completed ? entry.episodeNumber + 1 : entry.episodeNumber;
+}
