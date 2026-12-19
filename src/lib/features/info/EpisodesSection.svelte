@@ -267,10 +267,10 @@
 				</p>
 			{/if}
 		{:else}
-			<ol class="ep-list grid gap-1 2xl:block 2xl:columns-2 2xl:gap-x-group">
+			<ol class={['ep-list grid gap-1', !stills && '2xl:block 2xl:columns-2 2xl:gap-x-group']}>
 				{#each visible as e (e.number)}
 					{@const s = stateOf(e)}
-					<li class="2xl:mb-tight 2xl:break-inside-avoid">
+					<li class={[!stills && '2xl:mb-tight 2xl:break-inside-avoid']}>
 						<EpisodeRow
 							ep={e}
 							href={watchHref(e.number)}
