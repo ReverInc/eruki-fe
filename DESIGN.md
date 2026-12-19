@@ -408,7 +408,7 @@ Rules:
 | 768px and up, tablet (`md`) | Header nav returns with a search button; Continue watching becomes a 2-column grid |
 | 1024px and up, small laptop (`lg`) | The header search field replaces the button; the watch page goes two-column, list beside the player |
 | 1280px and up, laptop (`xl`, 1440×900 target) | Continue watching shows 4 across; the title page puts the trailer and Related beside the episodes; rails show 4–5 posters |
-| 1536px and up, desktop (`2xl`, 1920×1032 target) | Title page episodes go two-column; rails show 6–7 posters |
+| 1536px and up, desktop (`2xl`, 1920×1032 target) | Title page episodes go two-column when they have no stills; rows with stills stay one column so the title and summary have room. Rails show 6–7 posters |
 
 Touch targets are at least 44px on coarse pointers. Nothing may scroll sideways at 360px. Check every screen at 1920, 1440, 1024, 768 and 375px wide, with and without history.
 
