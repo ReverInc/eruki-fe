@@ -4,7 +4,7 @@
 	import { ArrowClockwiseIcon, CalendarBlankIcon, CaretDownIcon, HashIcon } from 'phosphor-svelte';
 	import EpisodeRow from '#lib/ui/EpisodeRow.svelte';
 	import { episodeRanges, isUpcoming, rangeForEpisode } from '#lib/domain/episodes.ts';
-	import { formatDay, formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
@@ -218,7 +218,7 @@
 	{#if next && mounted}
 		<p class="num flex items-center gap-item border-t border-line px-4 py-3 text-small text-ink-2">
 			<CalendarBlankIcon class="size-4.5 shrink-0 text-accent" aria-hidden="true" />
-			<span>Ep {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}</span>
+			<span>Ep {next.episode} airs {formatDayTimeZone(next.airingAt)}</span>
 		</p>
 	{/if}
 </section>

@@ -16,7 +16,7 @@
 	import { readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
-	import { formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { slugify } from '#lib/domain/slug.ts';
 	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
 	import { metaDescription } from '#lib/domain/text.ts';
@@ -194,8 +194,7 @@
 					<span class="num text-small text-ink-2">{resumeNote} in episode {entry.episodeNumber}</span>
 				{:else if !action && anime.nextAiringEpisode && mounted}
 					<span class="num text-small text-ink-2"
-						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTime(anime.nextAiringEpisode.airingAt)}
-						{zoneLabel()}</span
+						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTimeZone(anime.nextAiringEpisode.airingAt)}</span
 					>
 				{/if}
 			</div>

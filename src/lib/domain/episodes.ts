@@ -74,33 +74,26 @@ export function airedOnly<T extends { number: number; hasAired?: boolean }>(
  * meaningful for an air date, and the old payload's `airdate` was already
  * `YYYY-MM-DD`.
  */
-const AIRED_MONTHS = [
-	'Jan',
-	'Feb',
-	'Mar',
-	'Apr',
-	'May',
-	'Jun',
-	'Jul',
-	'Aug',
-	'Sep',
-	'Oct',
-	'Nov',
-	'Dec'
-];
+const AIRED_FMT = new Intl.DateTimeFormat('en-GB', {
+	day: 'numeric',
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC'
+});
 
 /**
- * The calendar date Jikan reported, formatted for reading. The ISO prefix is
- * sliced and reassembled by hand rather than parsed into a `Date`, because
- * `new Date('2006-10-04')` is UTC midnight and renders as the 3rd for anyone
- * west of Greenwich - an off-by-one air date on every row.
+ * The calendar date Jikan reported, "4 Oct 2006", in the same day-first style
+ * as the upcoming rows' formatDay. The ISO prefix is read by hand and
+ * formatted in UTC rather than parsed with `new Date('2006-10-04')`, which is
+ * UTC midnight and would render as the 3rd in the viewer's zone for anyone
+ * west of Greenwich - an off-by-one air date on every row. No-break spaces
+ * keep the date on one line.
  */
 export function airedDate(aired: string | null | undefined): string | null {
 	if (!aired) return null;
 	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(aired);
 	if (!match) return null;
-	const [, year, month, day] = match;
-	const label = AIRED_MONTHS[Number(month) - 1];
-	if (!label) return null;
-	return `${label} ${Number(day)}, ${year}`;
+	const [year, month, day] = match.slice(1).map(Number);
+	if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+	return AIRED_FMT.format(Date.UTC(year, month - 1, day)).replace(/\s+/g, '\u00a0');
 }

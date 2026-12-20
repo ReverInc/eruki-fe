@@ -4,7 +4,7 @@
 	import EpisodeRow from '#lib/ui/EpisodeRow.svelte';
 	import { Segmented } from '#lib/components/ui/segmented/index.ts';
 	import { autoView, episodeRanges, isUpcoming, rangeForEpisode, type EpView } from '#lib/domain/episodes.ts';
-	import { formatDay, formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
 	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
@@ -93,7 +93,7 @@
 	const summary = $derived.by(() => {
 		const parts: string[] = [];
 		if (episodes.length) parts.push(total ? `${aired} of ${total} aired` : `${aired} aired`);
-		if (next && mounted) parts.push(`Ep ${next.episode} airs ${formatDayTime(next.airingAt)} ${zoneLabel()}`);
+		if (next && mounted) parts.push(`Ep ${next.episode} airs ${formatDayTimeZone(next.airingAt)}`);
 		return parts.join(' · ');
 	});
 
@@ -223,7 +223,7 @@
 		</ol>
 	{:else if episodes.length === 0 && !failed}
 		<p class="rounded-md bg-surface-1 p-4 text-ink-2 inset-ring inset-ring-line">
-			{#if next && mounted}Episode {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}.
+			{#if next && mounted}Episode {next.episode} airs {formatDayTimeZone(next.airingAt)}.
 			{:else}No episodes have aired yet.{/if}
 		</p>
 	{:else if episodes.length}

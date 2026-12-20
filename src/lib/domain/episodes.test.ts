@@ -70,22 +70,29 @@ describe('prevNext', () => {
 });
 
 describe('airedDate', () => {
+	const nb = (text: string) => text.replaceAll(' ', '\u00a0');
+
 	it('keeps only the calendar date from a full ISO timestamp', () => {
-		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('Oct 4, 2006');
+		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe(nb('4 Oct 2006'));
 	});
 
 	it('formats a bare date', () => {
-		expect(airedDate('2026-07-05')).toBe('Jul 5, 2026');
+		expect(airedDate('2026-07-05')).toBe(nb('5 Jul 2026'));
 	});
 
 	it('reads the date off the string rather than through a Date, so no timezone shifts it', () => {
-		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe('Oct 4, 2006');
-		expect(airedDate('2006-01-01T00:00:00+00:00')).toBe('Jan 1, 2006');
-		expect(airedDate('2006-12-31T23:59:00+09:00')).toBe('Dec 31, 2006');
+		expect(airedDate('2006-10-04T00:00:00+00:00')).toBe(nb('4 Oct 2006'));
+		expect(airedDate('2006-01-01T00:00:00+00:00')).toBe(nb('1 Jan 2006'));
+		expect(airedDate('2006-12-31T23:59:00+09:00')).toBe(nb('31 Dec 2006'));
 	});
 
-	it('returns null for an impossible month', () => {
+	it('returns null for an impossible month or day', () => {
 		expect(airedDate('2026-13-05')).toBeNull();
+		expect(airedDate('2026-02-00')).toBeNull();
+	});
+
+	it('keeps day, month and year on one line', () => {
+		expect(airedDate('2026-12-20')).not.toContain(' ');
 	});
 
 	it('returns null for a placeholder row with no air date', () => {
