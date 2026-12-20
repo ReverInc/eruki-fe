@@ -8,12 +8,12 @@ export interface EpisodeRange {
 
 export function episodeRanges(count: number, size = 100): EpisodeRange[] {
 	if (count <= 0) return [];
-	if (count <= size) return [{ start: 1, end: count, label: `1-${count}` }];
+	if (count <= size) return [{ start: 1, end: count, label: `1–${count}` }];
 
 	const ranges: EpisodeRange[] = [];
 	for (let start = 1; start <= count; start += size) {
 		const end = Math.min(start + size - 1, count);
-		const label = start === end ? `${start}` : `${start}-${end}`;
+		const label = start === end ? `${start}` : `${start}–${end}`;
 		ranges.push({ start, end, label });
 	}
 	return ranges;

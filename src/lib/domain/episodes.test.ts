@@ -7,20 +7,20 @@ describe('episodeRanges', () => {
 		expect(episodeRanges(-5)).toEqual([]);
 	});
 	it('single range when count <= size', () =>
-		expect(episodeRanges(37)).toEqual([{ start: 1, end: 37, label: '1-37' }]));
+		expect(episodeRanges(37)).toEqual([{ start: 1, end: 37, label: '1–37' }]));
 	it('buckets of 100 with remainder', () => {
 		const r = episodeRanges(201);
 		expect(r).toHaveLength(3);
-		expect(r[0]).toEqual({ start: 1, end: 100, label: '1-100' });
+		expect(r[0]).toEqual({ start: 1, end: 100, label: '1–100' });
 		expect(r[2]).toEqual({ start: 201, end: 201, label: '201' });
 	});
 	it('custom size', () =>
-		expect(episodeRanges(30, 12).map((r) => r.label)).toEqual(['1-12', '13-24', '25-30']));
+		expect(episodeRanges(30, 12).map((r) => r.label)).toEqual(['1–12', '13–24', '25–30']));
 });
 
 describe('rangeForEpisode', () => {
 	const ranges = episodeRanges(250);
-	it('finds containing bucket', () => expect(rangeForEpisode(ranges, 150)?.label).toBe('101-200'));
+	it('finds containing bucket', () => expect(rangeForEpisode(ranges, 150)?.label).toBe('101–200'));
 	it('null when outside', () => expect(rangeForEpisode(ranges, 999)).toBeNull());
 });
 
