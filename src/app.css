@@ -177,6 +177,16 @@
 		scrollbar-color: var(--color-surface-3) transparent;
 	}
 
+	/* Headings break into lines of even length; paragraphs never end on one short word. */
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+
 	input,
 	textarea {
 		caret-color: var(--color-accent);
