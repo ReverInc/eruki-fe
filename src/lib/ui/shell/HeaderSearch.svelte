@@ -205,8 +205,8 @@
 					{search.loading
 						? 'Searching…'
 						: search.failed
-							? 'Search isn’t responding right now. Press Enter to try the full results page.'
-							: `No titles match “${term}”. Try the romaji or Japanese title.`}
+							? "Search isn't responding right now. Press Enter to try the full results page."
+							: `No titles match “${term}”. Try the English, romaji or Japanese title.`}
 				</p>
 			{/if}
 			<div class="mt-1 flex items-center justify-between gap-4 border-t border-line px-3 pt-3 pb-2 text-label text-ink-3">

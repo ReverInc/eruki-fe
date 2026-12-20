@@ -157,7 +157,7 @@
 			.catch(() => {
 				if (cancelled) return;
 				servers = [];
-				addToast("Couldn't load the servers");
+				addToast("Couldn't load servers. Reload the page to try again.", 'error');
 			})
 			.finally(() => {
 				if (!cancelled) loading = false;
@@ -239,7 +239,7 @@
 			);
 			addToast('Report sent, thanks', 'success');
 		} catch {
-			addToast("Couldn't send the report", 'error');
+			addToast("Couldn't send the report. Try again in a moment.", 'error');
 		} finally {
 			reporting = false;
 		}
@@ -267,7 +267,7 @@
 </script>
 
 <Seo
-	title="Watch {name} Episode {ep}"
+	title="Watch {name} episode {ep}"
 	{description}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"

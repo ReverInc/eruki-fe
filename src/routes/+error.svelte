@@ -16,19 +16,19 @@
 	const isUpstream = $derived(status === 502 || status === 503 || status === 504);
 
 	const heading = $derived.by(() => {
-		if (isNotFound) return 'We could not find that';
-		if (isUpstream) return 'The catalogue is not answering';
-		return 'Something went wrong';
+		if (isNotFound) return "We couldn't find that page";
+		if (isUpstream) return "The catalogue isn't responding";
+		return "This page didn't load";
 	});
 
 	const body = $derived.by(() => {
 		if (isNotFound) {
-			return 'The page may have moved, or the title is not a TV series. Eruki only carries TV anime, so movies, OVAs and specials are not here.';
+			return "It may have moved, or the title isn't a TV series. Eruki only lists TV anime, so movies, OVAs and specials aren't here.";
 		}
 		if (isUpstream) {
-			return 'Eruki reads its catalogue from AniList and Jikan, and one of them is unreachable right now. This usually clears on its own.';
+			return "Eruki gets its catalogue from AniList and Jikan, and one of them can't be reached right now. Try again in a minute.";
 		}
-		return page.error?.message ?? 'An unexpected error stopped this page from loading.';
+		return 'Something broke on our side. Reload the page, or start from one of the pages below.';
 	});
 
 	const destinations = [
@@ -49,7 +49,7 @@
 	}
 </script>
 
-<Seo title={`${status}`} description={body} noindex />
+<Seo title={heading} description={body} noindex />
 
 <div class="wrap pt-16 pb-page md:pt-24">
 	<div class="grid max-w-prose gap-6">
@@ -64,7 +64,7 @@
 			{#if isUpstream}
 				<button type="button" class={buttonVariants({ variant: 'ghost' })} disabled={retrying} onclick={retry}>
 					<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
-					{retrying ? 'Checking' : 'Try again'}
+					{retrying ? 'Retrying…' : 'Try again'}
 				</button>
 			{/if}
 		</div>

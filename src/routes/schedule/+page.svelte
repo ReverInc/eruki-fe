@@ -105,7 +105,7 @@
 			<h1 class="font-display text-display">
 				<span class="sr-only">Airing schedule, </span><span class="num">{weekLabel}</span>
 			</h1>
-			<p class="mt-item min-h-[1lh] text-label text-ink-3">{zone ? `Times in your zone (${zone})` : ''}</p>
+			<p class="mt-item min-h-[1lh] text-label text-ink-3">{zone ? `Times in your time zone (${zone})` : ''}</p>
 		</div>
 		<div class="mb-7 flex shrink-0 items-center gap-1">
 			{#if todayISO && !thisWeek}
@@ -146,7 +146,7 @@
 	</nav>
 
 	{#if data.failed}
-		<Notice title="The schedule didn't load" body="The anime list isn't responding. This is usually brief." alert>
+		<Notice title="The schedule didn't load" body="The catalogue isn't responding. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"
@@ -154,7 +154,7 @@
 					disabled={retrying}
 					onclick={retry}
 					><ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />{retrying
-						? 'Checking'
+						? 'Retrying…'
 						: 'Try again'}</button
 				>
 			{/snippet}
@@ -175,7 +175,7 @@
 		<section aria-labelledby="day-title" class="grid gap-group">
 			<h2 id="day-title" class="font-display text-heading">{weekdayLong.format(fromISO(selected))}</h2>
 			{#if slots.length === 0}
-				<Notice title="Nothing airs this day" body="Pick another day above, or check the next week." />
+				<Notice title="Nothing airs this day" body="Pick another day, or go to next week." />
 			{:else}
 				<ol class="grid gap-group">
 					{#each slots as slot, i (slot.at)}

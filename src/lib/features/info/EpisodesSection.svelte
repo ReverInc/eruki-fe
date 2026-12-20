@@ -129,7 +129,8 @@
 		const n = Number(jump);
 		const target = episodes.find((e) => e.number === n);
 		if (!target) {
-			jumpError = `There's no episode ${jump.trim() || 'with that number'}.`;
+			const numbers = episodes.map((e) => e.number);
+			jumpError = `Enter an episode from ${Math.min(...numbers)} to ${Math.max(...numbers)}.`;
 			return;
 		}
 		jumpError = '';
@@ -185,7 +186,7 @@
 				<p class="font-semibold">{failed ? "Episodes didn't load" : 'Episode titles are still on their way'}</p>
 				<p class="mt-0.5 text-small text-ink-2">
 					{failed
-						? 'The episode source is not responding. This is usually brief.'
+						? "The episode source isn't responding. This is usually brief."
 						: 'Numbers are shown for now. Titles usually arrive within a minute.'}
 				</p>
 			</div>
@@ -196,7 +197,7 @@
 				onclick={onretry}
 			>
 				<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
-				{retrying ? 'Checking' : 'Try again'}
+				{retrying ? 'Retrying…' : 'Try again'}
 			</button>
 		</div>
 	{/if}

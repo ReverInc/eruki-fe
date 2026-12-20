@@ -47,11 +47,11 @@
 
 	function clearTab(): void {
 		if (tab === 'history') {
-			if (!confirm('Clear your watch history from this browser? This cannot be undone.')) return;
+			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can't undo this, so export first if you want a copy.")) return;
 			clearLocalHistory();
 			entries = [];
 		} else {
-			if (!confirm('Remove every saved title from this browser? This cannot be undone.')) return;
+			if (!confirm("Clear your saved titles?\n\nThis removes every title in Saved from this browser. You can't undo this, so export first if you want a copy.")) return;
 			clearSaved();
 		}
 	}
@@ -95,7 +95,7 @@
 					>
 					{#if !empty}
 						<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={clearTab}
-							><TrashIcon aria-hidden="true" />Clear {tab}</button
+							><TrashIcon aria-hidden="true" />{tab === 'history' ? 'Clear history' : 'Clear saved titles'}</button
 						>
 					{/if}
 				</div>
@@ -192,7 +192,7 @@
 					<button
 						type="button"
 						class="icon-btn absolute top-2 right-2 bg-canvas/70 backdrop-blur-sm"
-						aria-label="Remove {s.name} from saved"
+						aria-label="Remove {s.name} from Saved"
 						onclick={() => unsave(s.animeId)}><XIcon size={16} aria-hidden="true" /></button
 					>
 				</li>

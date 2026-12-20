@@ -104,7 +104,8 @@
 		const n = Number(jump);
 		const target = episodes.find((e) => e.number === n);
 		if (!target) {
-			jumpError = `There's no episode ${jump.trim() || 'with that number'}.`;
+			const numbers = episodes.map((e) => e.number);
+			jumpError = `Enter an episode from ${Math.min(...numbers)} to ${Math.max(...numbers)}.`;
 			return;
 		}
 		if (isUpcoming(target, next)) {
@@ -169,7 +170,7 @@
 	{#if failed || provisional}
 		<div class="mx-2 mb-2 flex items-center gap-3 rounded-md bg-surface-2 p-3">
 			<p class="min-w-0 text-small text-ink-2">
-				{failed ? "The episode list didn't load." : 'Episode titles are still on their way.'}
+				{failed ? "Episodes didn't load." : 'Episode titles are still on their way.'}
 			</p>
 			<button
 				type="button"
@@ -178,7 +179,7 @@
 				onclick={onretry}
 			>
 				<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
-				{retrying ? 'Checking' : 'Try again'}
+				{retrying ? 'Retrying…' : 'Try again'}
 			</button>
 		</div>
 	{/if}
