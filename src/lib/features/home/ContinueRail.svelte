@@ -1,8 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { readLocalHistory, removeLocalHistory } from '#lib/features/history/local-history.ts';
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
+	import { readLocalHistory, removeLocalHistory, restoreLocalHistory } from '#lib/features/history/local-history.ts';
 	import ContinueCard from '#lib/ui/cards/ContinueCard.svelte';
 	import SectionHead from '#lib/ui/SectionHead.svelte';
+	import { focusFirst, holdsFocus, neighbourId, removeButton } from '#lib/ui/list-focus.ts';
+	import { easeInOut, motionMs } from '#lib/ui/motion.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
+	import { displayTitle } from '#lib/domain/progress.ts';
 	import type { HistoryEntry } from '#lib/domain/progress.ts';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 
@@ -15,13 +21,33 @@
 	const MAX = 8;
 	let entries = $state<HistoryEntry[]>([]);
 
+	let list = $state<HTMLElement>();
+	// Removed cards fade where they stand while the rest glide into the gap.
+	const glide = { duration: motionMs('slow'), easing: easeInOut };
+	const leave = { duration: motionMs('fast') };
+
+	const read = () => readLocalHistory().filter((e) => !e.completed);
+
 	onMount(() => {
-		entries = readLocalHistory().filter((e) => !e.completed);
+		entries = read();
 	});
 
 	function remove(animeId: number): void {
-		removeLocalHistory(animeId);
+		const next = neighbourId(entries, animeId);
+		const focused = holdsFocus(list, animeId);
+		const removed = removeLocalHistory(animeId);
 		entries = entries.filter((e) => e.animeId !== animeId);
+		// With the last card gone the section hides, so focus goes to the page's main landmark.
+		if (focused) focusFirst(document, [...(next === undefined ? [] : [removeButton(next)]), '#main']);
+		if (!removed) return;
+		addToast(`${displayTitle(removed.entry)} removed from Continue watching`, 'info', {
+			label: 'Undo',
+			run: () => {
+				restoreLocalHistory(removed.entry, removed.index);
+				entries = read();
+				focusFirst(document, [removeButton(animeId)]);
+			}
+		});
 	}
 </script>
 
@@ -30,9 +56,11 @@
 		<SectionHead id="continue" title="Continue watching">
 			{#snippet aside()}<a class="see-all" href="/library">Library</a>{/snippet}
 		</SectionHead>
-		<ul class="cw-grid">
+		<ul class="cw-grid" bind:this={list}>
 			{#each entries.slice(0, MAX) as entry (entry.animeId)}
-				<li><ContinueCard {entry} tint={tints.get(entry.animeId)} onremove={remove} /></li>
+				<li data-anime-id={entry.animeId} animate:flip={glide} out:fade={leave}>
+					<ContinueCard {entry} tint={tints.get(entry.animeId)} onremove={remove} />
+				</li>
 			{/each}
 		</ul>
 	</section>
