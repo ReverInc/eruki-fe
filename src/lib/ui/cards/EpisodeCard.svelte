@@ -31,7 +31,7 @@
 			quiet
 			class="art aspect-video"
 		/>
-		<span class="ep-badge absolute top-3 left-3">EP {episode}</span>
+		<span class="ep-badge absolute top-3 left-3">Ep {episode}</span>
 	</span>
 	<p class="clamp-1 mt-3 text-card text-ink">{name}</p>
 	<p class="dot-sep num mt-1 text-label text-ink-3">
