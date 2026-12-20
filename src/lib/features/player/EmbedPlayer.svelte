@@ -27,6 +27,7 @@
 		startAt = 0,
 		embedFailed = $bindable(false),
 		isFullscreen = $bindable(false),
+		theaterMode = $bindable(false),
 		onended
 	}: {
 		servers: EmbedServer[];
@@ -42,12 +43,12 @@
 		startAt?: number;
 		embedFailed?: boolean;
 		isFullscreen?: boolean;
+		theaterMode?: boolean;
 		/** The provider said the episode finished. Fires once per episode and server. */
 		onended?: () => void;
 	} = $props();
 
 	let containerEl: HTMLDivElement | undefined = $state();
-	let theaterMode = $state(false);
 	let endedFired = false;
 
 	const selected = $derived(servers[selectedIndex] ?? servers[0] ?? null);

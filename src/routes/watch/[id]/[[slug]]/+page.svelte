@@ -196,6 +196,7 @@
 	let player: EmbedPlayer | undefined = $state();
 	let embedFailed = $state(false);
 	let isFullscreen = $state(false);
+	let theaterMode = $state(false);
 
 	let autoNext = $state(true);
 	onMount(() => {
@@ -283,6 +284,7 @@
 						bind:this={player}
 						bind:embedFailed
 						bind:isFullscreen
+						bind:theaterMode
 						{servers}
 						selectedIndex={serverIndex}
 						{loading}
@@ -337,6 +339,8 @@
 							type="button"
 							class="icon-btn hidden lg:inline-grid"
 							aria-label="Theater mode"
+							aria-pressed={theaterMode}
+							aria-keyshortcuts="T"
 							title="Theater mode (T)"
 							onclick={(e) => player?.toggleTheater(e.currentTarget)}><FilmStripIcon aria-hidden="true" /></button
 						>
@@ -344,7 +348,8 @@
 							type="button"
 							class="icon-btn hidden sm:inline-grid"
 							aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
-							title="Full screen (F)"
+							aria-keyshortcuts="F"
+							title={isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
 							onclick={() => player?.toggleFullscreen()}
 							>{#if isFullscreen}<ArrowsInIcon aria-hidden="true" />{:else}<ArrowsOutIcon
 									aria-hidden="true"
