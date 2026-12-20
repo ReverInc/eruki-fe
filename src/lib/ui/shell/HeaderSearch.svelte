@@ -74,6 +74,8 @@
 	}
 
 	function onkeydown(event: KeyboardEvent): void {
+		// Enter or Escape while an IME composes confirms or cancels the composition.
+		if (event.isComposing || event.keyCode === 229) return;
 		const n = options.length;
 		if (event.key === 'ArrowDown' && n) {
 			active = (active + 1) % n;
