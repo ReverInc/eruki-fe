@@ -205,7 +205,7 @@
 					{search.loading
 						? 'Searching…'
 						: search.failed
-							? "Search isn't responding right now. Press Enter to try the full results page."
+							? 'Search isn’t responding right now. Press Enter to try the full results page.'
 							: `No titles match “${term}”. Try the English, romaji or Japanese title.`}
 				</p>
 			{/if}

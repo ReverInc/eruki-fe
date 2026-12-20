@@ -47,11 +47,11 @@
 
 	function clearTab(): void {
 		if (tab === 'history') {
-			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can't undo this, so export first if you want a copy.")) return;
+			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can’t undo this, so export first if you want a copy.")) return;
 			clearLocalHistory();
 			entries = [];
 		} else {
-			if (!confirm("Clear your saved titles?\n\nThis removes every title in Saved from this browser. You can't undo this, so export first if you want a copy.")) return;
+			if (!confirm("Clear your saved titles?\n\nThis removes every title in Saved from this browser. You can’t undo this, so export first if you want a copy.")) return;
 			clearSaved();
 		}
 	}
@@ -179,7 +179,7 @@
 			</div>
 		{/if}
 	{:else if saved.items.length === 0}
-		<Notice title="Nothing saved yet" body="Press Save on a title's page to keep it here for later.">
+		<Notice title="Nothing saved yet" body="Press Save on a title’s page to keep it here for later.">
 			{#snippet action()}<a class="see-all bg-surface-2" href="/seasonal">Browse this season</a>{/snippet}
 		</Notice>
 	{:else}

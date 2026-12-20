@@ -265,10 +265,10 @@ test('a missing title gets a real error page, not the framework default', async 
 	const response = await page.goto('/info/999999999/nope');
 	expect(response?.status()).toBe(404);
 
-	await expect(page.getByRole('heading', { name: "We couldn't find that page" })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We couldn’t find that page' })).toBeVisible();
 	// 404 is a routine state under TV-only enforcement, so the copy has to name
 	// that possibility rather than only "page missing".
-	await expect(page.getByText("isn't a TV series")).toBeVisible();
+	await expect(page.getByText('isn’t a TV series')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 	// The shell stays: an error page that loses the nav is a dead end.
 	await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();

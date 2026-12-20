@@ -109,7 +109,7 @@
 			return;
 		}
 		if (isUpcoming(target, next)) {
-			jumpError = `Episode ${n} hasn't aired yet.`;
+			jumpError = `Episode ${n} hasn’t aired yet.`;
 			return;
 		}
 		jumpError = '';
@@ -170,7 +170,7 @@
 	{#if failed || provisional}
 		<div class="mx-2 mb-2 flex items-center gap-3 rounded-md bg-surface-2 p-3">
 			<p class="min-w-0 text-small text-ink-2">
-				{failed ? "Episodes didn't load." : 'Episode titles are still on their way.'}
+				{failed ? 'Episodes didn’t load.' : 'Episode titles are still on their way.'}
 			</p>
 			<button
 				type="button"

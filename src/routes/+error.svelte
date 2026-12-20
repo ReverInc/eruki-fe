@@ -16,17 +16,17 @@
 	const isUpstream = $derived(status === 502 || status === 503 || status === 504);
 
 	const heading = $derived.by(() => {
-		if (isNotFound) return "We couldn't find that page";
-		if (isUpstream) return "The catalogue isn't responding";
-		return "This page didn't load";
+		if (isNotFound) return 'We couldn’t find that page';
+		if (isUpstream) return 'The catalogue isn’t responding';
+		return 'This page didn’t load';
 	});
 
 	const body = $derived.by(() => {
 		if (isNotFound) {
-			return "It may have moved, or the title isn't a TV series. Eruki only lists TV anime, so movies, OVAs and specials aren't here.";
+			return 'It may have moved, or the title isn’t a TV series. Eruki only lists TV anime, so movies, OVAs and specials aren’t here.';
 		}
 		if (isUpstream) {
-			return "Eruki gets its catalogue from AniList and Jikan, and one of them can't be reached right now. Try again in a minute.";
+			return 'Eruki gets its catalogue from AniList and Jikan, and one of them can’t be reached right now. Try again in a minute.';
 		}
 		return 'Something broke on our side. Reload the page, or start from one of the pages below.';
 	});

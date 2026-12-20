@@ -100,7 +100,7 @@
 	</header>
 
 	{#if data.failed}
-		<Notice title="This season didn't load" body="The catalogue isn't responding. This is usually brief." alert>
+		<Notice title="This season didn’t load" body="The catalogue isn’t responding. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"

@@ -183,10 +183,10 @@
 	{#if failed || provisional}
 		<div class="mb-4 flex flex-col items-start gap-3 rounded-md bg-surface-1 p-4 inset-ring inset-ring-line sm:flex-row sm:items-center">
 			<div class="min-w-0">
-				<p class="font-semibold">{failed ? "Episodes didn't load" : 'Episode titles are still on their way'}</p>
+				<p class="font-semibold">{failed ? 'Episodes didn’t load' : 'Episode titles are still on their way'}</p>
 				<p class="mt-0.5 text-small text-ink-2">
 					{failed
-						? "The episode source isn't responding. This is usually brief."
+						? 'The episode source isn’t responding. This is usually brief.'
 						: 'Numbers are shown for now. Titles usually arrive within a minute.'}
 				</p>
 			</div>

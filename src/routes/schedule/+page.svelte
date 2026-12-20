@@ -96,7 +96,7 @@
 	}
 </script>
 
-<Seo title="Airing schedule" description="This week's TV anime broadcasts, day by day, in your own time zone." />
+<Seo title="Airing schedule" description="This week’s TV anime broadcasts, day by day, in your own time zone." />
 
 <div class="wrap grid gap-block pt-8 pb-page md:pt-12">
 	<header class="flex items-end gap-x-6 gap-y-3">
@@ -146,7 +146,7 @@
 	</nav>
 
 	{#if data.failed}
-		<Notice title="The schedule didn't load" body="The catalogue isn't responding. This is usually brief." alert>
+		<Notice title="The schedule didn’t load" body="The catalogue isn’t responding. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"

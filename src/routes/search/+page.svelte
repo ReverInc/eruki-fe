@@ -138,7 +138,7 @@
 	</header>
 
 	{#if data.failed}
-		<Notice title="Search isn't responding" body="The catalogue didn't answer. This is usually brief." alert>
+		<Notice title="Search isn’t responding" body="The catalogue didn’t answer. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"
