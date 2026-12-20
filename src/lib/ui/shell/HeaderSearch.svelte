@@ -87,8 +87,11 @@
 			if (active >= 0 && options[active]) choose(options[active]);
 			else seeAll();
 		} else if (event.key === 'Escape') {
+			// The first Escape closes the panel and keeps focus (and the text,
+			// which a search field clears on Escape); a second one leaves the field.
+			if (showPanel) event.preventDefault();
+			else input?.blur();
 			close();
-			input?.blur();
 		}
 	}
 
