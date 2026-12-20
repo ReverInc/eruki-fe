@@ -326,7 +326,7 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 
 - Spinners turn at `animate-spin` (800ms a turn); skeletons use `animate-pulse`.
 - Animate `transform`, `opacity` and colours (`color`, `background-color`, `box-shadow`). Never `width`, `height`, `top`, `left`, margins or padding: scale or translate instead.
-- A one-off that belongs to one component is named as a custom property where it's used, with a comment on why: the hero art settles over `--settle` (1.2s), and the navigation bar creeps over `--creep` (8s).
+- A one-off that belongs to one component is named as a custom property where it's used, with a comment on why: the hero art settles over `--settle` (1.2s), and the navigation bar creeps over `--creep` (8s). That bar appears only once a navigation has been pending for 300ms, so fast ones never flash it.
 - `prefers-reduced-motion` cuts every transition and animation to an instant change. Loading indicators stay visible without moving: spinners fade in and out instead of turning, and the hero never rotates.
 
 ## Media
