@@ -338,7 +338,7 @@
 							class="icon-btn hidden lg:inline-grid"
 							aria-label="Theater mode"
 							title="Theater mode (T)"
-							onclick={() => player?.toggleTheater()}><FilmStripIcon aria-hidden="true" /></button
+							onclick={(e) => player?.toggleTheater(e.currentTarget)}><FilmStripIcon aria-hidden="true" /></button
 						>
 						<button
 							type="button"
