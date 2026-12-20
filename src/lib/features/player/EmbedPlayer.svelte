@@ -3,6 +3,7 @@
 	import { XIcon } from 'phosphor-svelte';
 	import { isTrustedOrigin, parsePlayerMessage } from './messages';
 	import { ProgressWriter } from './progress-writer';
+	import { playerShortcut } from './shortcuts';
 	import { recordProgress } from '#lib/features/history/history-service.ts';
 	import type { EmbedServer } from '#lib/api/schemas/embeds.ts';
 
@@ -120,8 +121,9 @@
 		) {
 			return;
 		}
-		if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-		else if (e.key === 't' || e.key === 'T') toggleTheater();
+		const shortcut = playerShortcut(e);
+		if (shortcut === 'fullscreen') toggleFullscreen();
+		else if (shortcut === 'theater') toggleTheater();
 		else if (e.key === 'Escape' && theaterMode) toggleTheater();
 	}
 
