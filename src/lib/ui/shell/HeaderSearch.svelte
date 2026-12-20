@@ -4,6 +4,7 @@
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import Art from '#lib/ui/Art.svelte';
 	import { episodeCount } from '#lib/domain/episodes.ts';
+	import { humanizeFormat } from '#lib/domain/status.ts';
 	import { altTitle, infoHref, mainTitle } from '#lib/domain/title.ts';
 	import {
 		clearRecent,
@@ -181,7 +182,7 @@
 							{#if alt}<span class="clamp-1 text-small text-ink-2">{@render marked(alt)}</span>{/if}
 							<span class="dot-sep num mt-1 block text-label text-ink-3">
 								{#if a.season && a.seasonYear}<span>{cap(a.season)} {a.seasonYear}</span>{/if}
-								{#if a.format}<span>{a.format.replace('_', ' ')}</span>{/if}
+								{#if humanizeFormat(a.format)}<span>{humanizeFormat(a.format)}</span>{/if}
 								{#if a.episodes}<span>{episodeCount(a.episodes)}</span>{/if}
 							</span>
 						</span>

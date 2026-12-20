@@ -30,7 +30,7 @@ describe('humanizeFormat', () => {
 	it.each([
 		['TV', 'TV'],
 		['MOVIE', 'Movie'],
-		['TV_SHORT', 'TV Short'],
+		['TV_SHORT', 'TV short'],
 		['SPECIAL', 'Special'],
 		['OVA', 'OVA'],
 		['ONA', 'ONA'],

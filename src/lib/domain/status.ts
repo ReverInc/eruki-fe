@@ -30,7 +30,7 @@ const FORMAT_LABELS: Record<string, string> = {
 	OVA: 'OVA',
 	ONA: 'ONA',
 	SPECIAL: 'Special',
-	TV_SHORT: 'TV Short',
+	TV_SHORT: 'TV short',
 	MUSIC: 'Music'
 };
 
