@@ -19,7 +19,7 @@
 	import { formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { slugify } from '#lib/domain/slug.ts';
 	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
-	import { metaDescription } from '#lib/domain/text.ts';
+	import { formatCount, metaDescription } from '#lib/domain/text.ts';
 	import { mainTitle } from '#lib/domain/title.ts';
 	import { timeLeft, type HistoryEntry } from '#lib/domain/progress.ts';
 	import type { PageData } from './$types';
@@ -164,7 +164,7 @@
 				<div>
 					<dt class="text-label font-medium text-ink-3">Episodes</dt>
 					<dd class="num font-semibold">
-						{#if lastAired !== null && anime.status === 'RELEASING'}{lastAired}{anime.episodes ? ` of ${anime.episodes}` : ''} aired{:else if anime.episodes}{anime.episodes}{:else}Not announced{/if}{#if anime.duration}&nbsp;· {anime.duration} min{/if}
+						{#if lastAired !== null && anime.status === 'RELEASING'}{formatCount(lastAired)}{anime.episodes ? ` of ${formatCount(anime.episodes)}` : ''} aired{:else if anime.episodes}{formatCount(anime.episodes)}{:else}Not announced{/if}{#if anime.duration}&nbsp;· {anime.duration} min{/if}
 					</dd>
 				</div>
 			</dl>

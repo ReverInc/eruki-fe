@@ -6,6 +6,7 @@
 	import { episodeRanges, isUpcoming, rangeForEpisode } from '#lib/domain/episodes.ts';
 	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { formatCount } from '#lib/domain/text.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
 
@@ -125,7 +126,7 @@
 		<div class="min-w-0">
 			<h2 id="eps" class="font-display text-heading">Episodes</h2>
 			{#if episodes.length}
-				<p class="num text-label text-ink-3">{total ? `${aired} of ${total} aired` : `${aired} aired`}</p>
+				<p class="num text-label text-ink-3">{total ? `${formatCount(aired)} of ${formatCount(total)} aired` : `${formatCount(aired)} aired`}</p>
 			{/if}
 		</div>
 		{#if episodes.length > 24}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { metaDescription, stripHtml } from './text';
+import { formatCount, metaDescription, stripHtml } from './text';
 
 describe('stripHtml', () => {
 	it('strips tags', () => expect(stripHtml('<b>Bold</b> move')).toBe('Bold move'));
@@ -35,5 +35,16 @@ describe('metaDescription', () => {
 	it('is empty for missing text rather than the string "null"', () => {
 		expect(metaDescription(null)).toBe('');
 		expect(metaDescription(undefined)).toBe('');
+	});
+});
+
+describe('formatCount', () => {
+	it('groups thousands', () => {
+		expect(formatCount(1150)).toBe('1,150');
+		expect(formatCount(12480)).toBe('12,480');
+	});
+	it('leaves small numbers alone', () => {
+		expect(formatCount(0)).toBe('0');
+		expect(formatCount(999)).toBe('999');
 	});
 });

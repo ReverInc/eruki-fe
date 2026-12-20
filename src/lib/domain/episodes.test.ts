@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { airedDate, airedOnly, autoView, episodeRanges, isUpcoming, prevNext, rangeForEpisode } from './episodes';
+import { airedDate, airedOnly, autoView, episodeCount, episodeRanges, isUpcoming, prevNext, rangeForEpisode } from './episodes';
 
 describe('episodeRanges', () => {
 	it('empty for zero or negative', () => {
@@ -123,4 +123,13 @@ describe('airedOnly', () => {
 		const eps = [{ number: 1 }, { number: 2 }, { number: 3, hasAired: false }];
 		expect(airedOnly(eps, null).map((e) => e.number)).toEqual([1, 2]);
 	});
+});
+
+describe('episodeCount', () => {
+	it('says 1 ep in the singular', () => expect(episodeCount(1)).toBe('1 ep'));
+	it('pluralises everything else', () => {
+		expect(episodeCount(0)).toBe('0 eps');
+		expect(episodeCount(12)).toBe('12 eps');
+	});
+	it('groups thousands', () => expect(episodeCount(1150)).toBe('1,150 eps'));
 });

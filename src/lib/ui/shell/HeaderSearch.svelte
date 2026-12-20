@@ -3,6 +3,7 @@
 	import { MagnifyingGlassIcon, StarIcon, ClockCounterClockwiseIcon } from 'phosphor-svelte';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import Art from '#lib/ui/Art.svelte';
+	import { episodeCount } from '#lib/domain/episodes.ts';
 	import { altTitle, infoHref, mainTitle } from '#lib/domain/title.ts';
 	import {
 		clearRecent,
@@ -181,7 +182,7 @@
 							<span class="dot-sep num mt-1 block text-label text-ink-3">
 								{#if a.season && a.seasonYear}<span>{cap(a.season)} {a.seasonYear}</span>{/if}
 								{#if a.format}<span>{a.format.replace('_', ' ')}</span>{/if}
-								{#if a.episodes}<span>{a.episodes} eps</span>{/if}
+								{#if a.episodes}<span>{episodeCount(a.episodes)}</span>{/if}
 							</span>
 						</span>
 						{#if a.meanScore != null}

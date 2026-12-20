@@ -1,3 +1,5 @@
+import { formatCount } from './text.ts';
+
 export interface EpisodeRange {
 	start: number;
 	end: number;
@@ -19,6 +21,11 @@ export function episodeRanges(count: number, size = 100): EpisodeRange[] {
 
 export function rangeForEpisode(ranges: EpisodeRange[], ep: number): EpisodeRange | null {
 	return ranges.find((r) => ep >= r.start && ep <= r.end) ?? null;
+}
+
+/** "1 ep", "12 eps", "1,150 eps". */
+export function episodeCount(n: number): string {
+	return `${formatCount(n)} ${n === 1 ? 'ep' : 'eps'}`;
 }
 
 export type EpView = 'rows' | 'grid';

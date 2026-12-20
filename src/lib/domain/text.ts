@@ -37,3 +37,10 @@ export function metaDescription(text: string | null | undefined, max = 160): str
 	const lastSpace = slice.lastIndexOf(' ');
 	return `${(lastSpace > budget / 2 ? slice.slice(0, lastSpace) : slice).trimEnd()}…`;
 }
+
+const COUNT_FMT = new Intl.NumberFormat('en-GB');
+
+/** A quantity with grouped thousands: 1150 -> "1,150". Not for IDs like episode numbers. */
+export function formatCount(n: number): string {
+	return COUNT_FMT.format(n);
+}

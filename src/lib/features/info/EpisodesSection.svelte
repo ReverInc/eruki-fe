@@ -6,6 +6,7 @@
 	import { autoView, episodeRanges, isUpcoming, rangeForEpisode, type EpView } from '#lib/domain/episodes.ts';
 	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { formatCount } from '#lib/domain/text.ts';
 	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
@@ -92,7 +93,7 @@
 
 	const summary = $derived.by(() => {
 		const parts: string[] = [];
-		if (episodes.length) parts.push(total ? `${aired} of ${total} aired` : `${aired} aired`);
+		if (episodes.length) parts.push(total ? `${formatCount(aired)} of ${formatCount(total)} aired` : `${formatCount(aired)} aired`);
 		if (next && mounted) parts.push(`Ep ${next.episode} airs ${formatDayTimeZone(next.airingAt)}`);
 		return parts.join(' · ');
 	});
