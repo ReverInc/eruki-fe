@@ -407,6 +407,24 @@
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
+	/* Continue watching's server placeholder (ContinueRail.svelte): shown only when
+	   app.html found unfinished history, with one card per entry, so the grid
+	   takes the real section's rows at every width. */
+	.continue-pending {
+		display: none;
+	}
+	:root[data-continue] .continue-pending {
+		display: block;
+	}
+	:root[data-continue='1'] .continue-pending li:nth-child(n + 2),
+	:root[data-continue='2'] .continue-pending li:nth-child(n + 3),
+	:root[data-continue='3'] .continue-pending li:nth-child(n + 4),
+	:root[data-continue='4'] .continue-pending li:nth-child(n + 5),
+	:root[data-continue='5'] .continue-pending li:nth-child(n + 6),
+	:root[data-continue='6'] .continue-pending li:nth-child(n + 7),
+	:root[data-continue='7'] .continue-pending li:nth-child(n + 8) {
+		display: none;
+	}
 	.rail-posters {
 		grid-auto-columns: clamp(148px, 11.4vw, 232px);
 	}
