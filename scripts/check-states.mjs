@@ -1,7 +1,7 @@
 // Fails on two interaction-state slips (DESIGN.md, Interaction states):
 // - a CSS :hover rule outside @media (hover: hover), which sticks after a tap on touch screens;
 // - a button or link sized under 44px by size-* or h-* with no pointer-coarse: size for touch;
-// - a disabled opacity other than 40%.
+// - a disabled opacity other than 40%, for disabled or aria-disabled="true".
 // Targets sized by padding alone aren't measured; check those by eye.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -94,7 +94,7 @@ function otherDisabled(file, text) {
 		if (m[1] !== '40') found.push(`${file}:${lineAt(text, m.index)}  ${m[0]}`);
 	}
 	const source = css(file, text).replace(/\/\*[\s\S]*?\*\//g, blank);
-	for (const m of source.matchAll(/:disabled[^{]*\{[^}]*?opacity\s*:\s*([^;}]+)/g)) {
+	for (const m of source.matchAll(/(?::disabled|\[aria-disabled[^\]]*\])[^{]*\{[^}]*?opacity\s*:\s*([^;}]+)/g)) {
 		if (m[1].trim() !== '0.4') found.push(`${file}:${lineAt(source, m.index)}  opacity: ${m[1].trim()}`);
 	}
 	return found;
