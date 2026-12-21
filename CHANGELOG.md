@@ -2,6 +2,26 @@
 
 This file lists what changed for people who use eruki.walver.dev. Versions follow [SemVer](https://semver.org) prereleases, `1.0.0-alpha.N`. A version ships when a batch of user-visible changes deploys. Changes to docs, tests, CI or repository settings don't get a version of their own.
 
+## 1.0.0-alpha.3
+
+### Title and watch pages
+
+- The home hero shows only titles that have a banner, so the first slide is no longer a stretched cover. The watch page cover is sharper on high-density screens (#26).
+- Episode rows on the title page show a still and a two-line summary when the catalogue has them. From 25 episodes up you can switch between a list and a grid of episode numbers, and past 50 episodes the grid opens first. "Hide spoilers" now works: episodes after your next one blur until you hover or focus them (#27).
+- Episode rows with stills stay in one column on wide screens (#28).
+- When the server list fails to load, the player says so and asks you to reload, instead of saying no server has the episode (#34).
+
+### Copy
+
+- Interface copy is shorter and more direct. Errors say what failed and what to do next, the error page no longer shows raw error text, and "show" is now "title" throughout. DESIGN.md has a Copy section (#29).
+- Numbers group thousands ("1,180 aired"), dates are day first, episode ranges use an en dash, and one episode reads "1 ep". Headings and paragraphs wrap more evenly (#30).
+
+### Interaction
+
+- Removing a title from History or Saved shows an Undo toast, and focus moves to the next item instead of the top of the page. Toasts pause while you hover or focus them, or while the tab is hidden (#31).
+- Theater mode keeps keyboard focus inside the player and returns it to the Theater button when you leave. Player shortcuts ignore modifier keys and IME input, and Escape in search keeps what you typed (#32).
+- The home page no longer jumps when Continue watching appears. The navigation bar shows only for slow page loads, and the Settings popover grows from its button (#33).
+
 ## 1.0.0-alpha.2
 
 ### Brand
