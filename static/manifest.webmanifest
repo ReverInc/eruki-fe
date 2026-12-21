@@ -1,6 +1,11 @@
 {
+	"id": "/",
 	"name": "Eruki",
 	"short_name": "Eruki",
+	"description": "Watch TV anime, follow what airs this week and pick up where you left off.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
 	"icons": [
 		{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
 		{ "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
