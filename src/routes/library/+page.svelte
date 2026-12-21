@@ -3,7 +3,7 @@
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { DownloadSimpleIcon, TrashIcon, XIcon } from 'phosphor-svelte';
+	import { DownloadSimpleIcon, TrashIcon, UploadSimpleIcon, XIcon } from 'phosphor-svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import Art from '#lib/ui/Art.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -13,8 +13,23 @@
 	import { addToast } from '#lib/ui/toasts.svelte.ts';
 	import ContinueCard from '#lib/ui/cards/ContinueCard.svelte';
 	import Poster from '#lib/ui/cards/Poster.svelte';
-	import { clearLocalHistory, readLocalHistory, removeLocalHistory, restoreLocalHistory } from '#lib/features/history/local-history.ts';
-	import { clearSaved, loadSaved, restoreSaved, saved, unsave as unsaveTitle } from '#lib/features/library/saved.svelte.ts';
+	import {
+		clearLocalHistory,
+		importLocalHistory,
+		readLocalHistory,
+		removeLocalHistory,
+		replaceLocalHistory,
+		restoreLocalHistory
+	} from '#lib/features/history/local-history.ts';
+	import {
+		clearSaved,
+		importSaved,
+		loadSaved,
+		replaceSaved,
+		restoreSaved,
+		saved,
+		unsave as unsaveTitle
+	} from '#lib/features/library/saved.svelte.ts';
 	import { formatAgo } from '#lib/domain/airing.ts';
 	import { displayTitle, watchHref, type HistoryEntry } from '#lib/domain/progress.ts';
 	import { slugify } from '#lib/domain/slug.ts';
@@ -88,6 +103,47 @@
 		setTimeout(() => URL.revokeObjectURL(url));
 	}
 
+	let fileInput = $state<HTMLInputElement>();
+
+	const plural = (n: number) => `${n} ${n === 1 ? 'title' : 'titles'}`;
+
+	/** Reads a file from Export back in. Merges rather than replaces, and offers Undo. */
+	async function importFile(e: Event & { currentTarget: HTMLInputElement }): Promise<void> {
+		const file = e.currentTarget.files?.[0];
+		e.currentTarget.value = '';
+		if (!file) return;
+		let data: unknown;
+		try {
+			data = JSON.parse(await file.text());
+		} catch {
+			data = null;
+		}
+		const lists = data as { history?: unknown; saved?: unknown } | null;
+		if (!lists || typeof lists !== 'object' || (!Array.isArray(lists.history) && !Array.isArray(lists.saved))) {
+			addToast('That file isn’t a library export from Eruki', 'error');
+			return;
+		}
+		const history = importLocalHistory(Array.isArray(lists.history) ? lists.history : []);
+		const kept = importSaved(Array.isArray(lists.saved) ? lists.saved : []);
+		entries = readLocalHistory();
+		if (history.changed === 0 && kept.changed === 0) {
+			addToast('Your library already has everything in that file', 'info');
+			return;
+		}
+		const parts = [
+			history.changed > 0 ? `${plural(history.changed)} to History` : '',
+			kept.changed > 0 ? `${plural(kept.changed)} to Saved` : ''
+		].filter(Boolean);
+		addToast(`Added ${parts.join(' and ')}`, 'success', {
+			label: 'Undo',
+			run: () => {
+				replaceLocalHistory(history.before);
+				replaceSaved(kept.before);
+				entries = readLocalHistory();
+			}
+		});
+	}
+
 	function clearTab(): void {
 		if (tab === 'history') {
 			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can’t undo this, so export first if you want a copy.")) return;
@@ -114,7 +170,7 @@
 		<div>
 			<p class="eyebrow mb-item">Library</p>
 			<h1 class="font-display text-display">Your library</h1>
-			<p class="mt-item text-label text-ink-3">Kept in this browser only. Export it to keep a copy.</p>
+			<p class="mt-item text-label text-ink-3">Kept in this browser only. Export it to keep a copy, and import that copy in any browser.</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
@@ -131,11 +187,17 @@
 					>
 				{/each}
 			</nav>
-			{#if ready && (entries.length > 0 || saved.items.length > 0)}
+			{#if ready}
 				<div class="ml-auto flex items-center gap-2">
-					<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={exportAll}
-						><DownloadSimpleIcon aria-hidden="true" />Export</button
+					<input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={importFile} />
+					<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={() => fileInput?.click()}
+						><UploadSimpleIcon aria-hidden="true" />Import</button
 					>
+					{#if entries.length > 0 || saved.items.length > 0}
+						<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={exportAll}
+							><DownloadSimpleIcon aria-hidden="true" />Export</button
+						>
+					{/if}
 					{#if !empty}
 						<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={clearTab}
 							><TrashIcon aria-hidden="true" />{tab === 'history' ? 'Clear history' : 'Clear saved titles'}</button

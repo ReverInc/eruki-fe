@@ -95,6 +95,33 @@ export function restoreSaved(title: SavedTitle, index: number): void {
 	write(items.slice(0, MAX_SAVED));
 }
 
+/**
+ * Adds titles from an Export file that aren't saved here yet. A title already
+ * saved keeps its own row. Returns the list from before, for an Undo, and how
+ * many titles were added.
+ */
+export function importSaved(rows: unknown[]): { before: SavedTitle[]; changed: number } {
+	const before = readSaved();
+	const have = new Set(before.map((s) => s.animeId));
+	const added: SavedTitle[] = [];
+	for (const row of rows) {
+		const r = SavedSchema.safeParse(row);
+		if (!r.success || have.has(r.data.animeId)) continue;
+		have.add(r.data.animeId);
+		added.push(r.data);
+	}
+	if (added.length > 0) {
+		const merged = [...before, ...added].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
+		write(merged.slice(0, MAX_SAVED));
+	}
+	return { before, changed: added.length };
+}
+
+/** Puts back a whole list, for an Undo after an import. */
+export function replaceSaved(items: SavedTitle[]): void {
+	write(items.slice(0, MAX_SAVED));
+}
+
 export function clearSaved(): void {
 	write([]);
 }
