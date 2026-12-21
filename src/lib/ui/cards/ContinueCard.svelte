@@ -5,7 +5,8 @@
 	import type { HistoryEntry } from '#lib/domain/progress.ts';
 
 	/**
-	 * Resumes an episode. History stores only the cover, so the 16:9 frame
+	 * Resumes an episode, or starts the next one once it has aired
+	 * (`newEpisode`). History stores only the cover, so the 16:9 frame
 	 * shows it as quiet art behind the tint rather than a crop of the poster.
 	 */
 	let {
@@ -13,7 +14,7 @@
 		tint = null,
 		onremove
 	}: {
-		entry: HistoryEntry;
+		entry: HistoryEntry & { newEpisode?: boolean };
 		/** coverColor when the page already has it; history doesn't store one. */
 		tint?: string | null;
 		onremove?: (animeId: number) => void;
@@ -24,7 +25,7 @@
 </script>
 
 <div class="card group relative" style:--tint-raw={tint ?? undefined}>
-	<a href={watchHref(entry)} class="block" aria-label="Continue {name}, episode {entry.episodeNumber}">
+	<a href={watchHref(entry)} class="block" aria-label="{entry.newEpisode ? 'Watch' : 'Continue'} {name}, {entry.newEpisode ? 'new ' : ''}episode {entry.episodeNumber}">
 		<span class="art relative block overflow-hidden">
 			<Art src={entry.coverImage} title={name} {tint} quiet class="aspect-video [&>img]:object-[50%_25%]" />
 			<span class="progress absolute inset-x-0 bottom-0 rounded-none" style:--p={watchedShare(entry)}
@@ -33,7 +34,7 @@
 		</span>
 		<p class="clamp-1 mt-3 pr-8 text-card text-ink">{name}</p>
 		<p class="dot-sep num mt-1 text-label text-ink-3">
-			<span>Ep {entry.episodeNumber}</span>{#if left}<span>{left}</span>{/if}
+			<span>Ep {entry.episodeNumber}</span>{#if entry.newEpisode}<span class="font-semibold text-ink-2">New episode</span>{:else if left}<span>{left}</span>{/if}
 		</p>
 	</a>
 	{#if onremove}

@@ -120,3 +120,44 @@ export function nextUp(entry: { episodeNumber: number; completed: boolean } | nu
 	if (!entry) return null;
 	return entry.completed ? entry.episodeNumber + 1 : entry.episodeNumber;
 }
+
+/** A Continue watching card: an unfinished episode, or the next one of a finished episode once it has aired. */
+export type ContinueEntry = HistoryEntry & { newEpisode: boolean };
+
+/**
+ * Unfinished episodes, plus the episode after each finished one that the
+ * airings show is out, newest activity first. A finished weekly show would
+ * otherwise drop off home the moment its episode ends, and never come back
+ * when the next one airs.
+ */
+export function continueEntries(
+	history: HistoryEntry[],
+	aired: { anime: { id: number }; episode: number; airingAt: number }[],
+	nowSec: number
+): ContinueEntry[] {
+	const byAnime = new Map<number, { episode: number; airingAt: number }[]>();
+	for (const a of aired) {
+		if (a.airingAt > nowSec) continue;
+		const list = byAnime.get(a.anime.id) ?? [];
+		list.push(a);
+		byAnime.set(a.anime.id, list);
+	}
+	const ranked = history.flatMap((e) => {
+		const watched = Date.parse(e.watchedAt) / 1000;
+		if (!e.completed) return [{ entry: { ...e, newEpisode: false }, at: watched }];
+		const later = (byAnime.get(e.animeId) ?? []).filter((a) => a.episode > e.episodeNumber);
+		if (later.length === 0) return [];
+		// Episodes air in order, so the one after the last watched is out whenever a later one is.
+		const next = later.reduce((a, b) => (b.episode < a.episode ? b : a));
+		const entry: ContinueEntry = {
+			...e,
+			episodeNumber: e.episodeNumber + 1,
+			progressSec: 0,
+			durationSec: null,
+			completed: false,
+			newEpisode: true
+		};
+		return [{ entry, at: Math.max(watched, next.airingAt) }];
+	});
+	return ranked.sort((a, b) => b.at - a.at).map((r) => r.entry);
+}

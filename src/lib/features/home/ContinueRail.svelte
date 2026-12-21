@@ -8,20 +8,22 @@
 	import { focusFirst, holdsFocus, neighbourId, removeButton } from '#lib/ui/list-focus.ts';
 	import { easeInOut, motionMs } from '#lib/ui/motion.ts';
 	import { addToast } from '#lib/ui/toasts.svelte.ts';
-	import { displayTitle } from '#lib/domain/progress.ts';
-	import type { HistoryEntry } from '#lib/domain/progress.ts';
-	import type { Anime } from '#lib/api/schemas/anime.ts';
+	import { continueEntries, displayTitle, type ContinueEntry } from '#lib/domain/progress.ts';
+	import type { Anime, ScheduleItem } from '#lib/api/schemas/anime.ts';
 
 	// History lives only in this browser, so it is read after mount and the
 	// section stays hidden on a first visit. Storage keeps it newest first.
 	// Until then the server's placeholder holds the section's space, shown only
 	// when app.html's script found unfinished history (data-continue on <html>).
-	/** Titles the page already loaded, to colour cards whose history has no tint. */
-	let { known = [] }: { known?: Anime[] } = $props();
+	/**
+	 * `known`: titles the page already loaded, to colour cards whose history has no tint.
+	 * `aired`: recent airings, so a finished show comes back when its next episode is out.
+	 */
+	let { known = [], aired = [] }: { known?: Anime[]; aired?: ScheduleItem[] } = $props();
 	const tints = $derived(new Map(known.map((a) => [a.id, a.coverColor])));
 
 	const MAX = 8;
-	let entries = $state<HistoryEntry[]>([]);
+	let entries = $state<ContinueEntry[]>([]);
 	let ready = $state(false);
 
 	let list = $state<HTMLElement>();
@@ -29,7 +31,7 @@
 	const glide = { duration: motionMs('slow'), easing: easeInOut };
 	const leave = { duration: motionMs('fast') };
 
-	const read = () => readLocalHistory().filter((e) => !e.completed);
+	const read = () => continueEntries(readLocalHistory(), aired, Date.now() / 1000);
 
 	onMount(() => {
 		entries = read();

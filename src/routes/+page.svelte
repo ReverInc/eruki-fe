@@ -22,7 +22,7 @@
 <Hero items={data.hero} />
 
 <div class="wrap relative z-raised -mt-2 grid grid-cols-1 gap-section pb-page">
-	<ContinueRail known={[...data.hero, ...data.seasonal, ...data.latest.map((l) => l.anime)]} />
+	<ContinueRail known={[...data.hero, ...data.seasonal, ...data.latest.map((l) => l.anime)]} aired={data.latest} />
 
 	{#if data.latest.length > 0}
 		<Rail id="latest" title="Latest episodes" kind="episodes">
