@@ -4,8 +4,9 @@
 	import { ArrowClockwiseIcon, CalendarBlankIcon, CaretDownIcon, HashIcon } from 'phosphor-svelte';
 	import EpisodeRow from '#lib/ui/EpisodeRow.svelte';
 	import { episodeRanges, isUpcoming, rangeForEpisode } from '#lib/domain/episodes.ts';
-	import { formatDay, formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { formatCount } from '#lib/domain/text.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
 
@@ -104,11 +105,12 @@
 		const n = Number(jump);
 		const target = episodes.find((e) => e.number === n);
 		if (!target) {
-			jumpError = `There's no episode ${jump.trim() || 'with that number'}.`;
+			const numbers = episodes.map((e) => e.number);
+			jumpError = `Enter an episode from ${Math.min(...numbers)} to ${Math.max(...numbers)}.`;
 			return;
 		}
 		if (isUpcoming(target, next)) {
-			jumpError = `Episode ${n} hasn't aired yet.`;
+			jumpError = `Episode ${n} hasn’t aired yet.`;
 			return;
 		}
 		jumpError = '';
@@ -125,7 +127,7 @@
 		<div class="min-w-0">
 			<h2 id="eps" class="font-display text-heading">Episodes</h2>
 			{#if episodes.length}
-				<p class="num text-label text-ink-3">{total ? `${aired} of ${total} aired` : `${aired} aired`}</p>
+				<p class="num text-label text-ink-3">{total ? `${formatCount(aired)} of ${formatCount(total)} aired` : `${formatCount(aired)} aired`}</p>
 			{/if}
 		</div>
 		{#if episodes.length > 24}
@@ -169,7 +171,7 @@
 	{#if failed || provisional}
 		<div class="mx-2 mb-2 flex items-center gap-3 rounded-md bg-surface-2 p-3">
 			<p class="min-w-0 text-small text-ink-2">
-				{failed ? "The episode list didn't load." : 'Episode titles are still on their way.'}
+				{failed ? 'Episodes didn’t load.' : 'Episode titles are still on their way.'}
 			</p>
 			<button
 				type="button"
@@ -178,7 +180,7 @@
 				onclick={onretry}
 			>
 				<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
-				{retrying ? 'Checking' : 'Try again'}
+				{retrying ? 'Retrying…' : 'Try again'}
 			</button>
 		</div>
 	{/if}
@@ -218,7 +220,7 @@
 	{#if next && mounted}
 		<p class="num flex items-center gap-item border-t border-line px-4 py-3 text-small text-ink-2">
 			<CalendarBlankIcon class="size-4.5 shrink-0 text-accent" aria-hidden="true" />
-			<span>Ep {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}</span>
+			<span>Ep {next.episode} airs {formatDayTimeZone(next.airingAt)}</span>
 		</p>
 	{/if}
 </section>

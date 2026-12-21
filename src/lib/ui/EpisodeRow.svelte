@@ -62,7 +62,7 @@
 	{#if withStill}
 		<span class="relative w-28 overflow-hidden rounded-sm sm:w-40">
 			<Art src={ep.image} title={name} quiet class="spoil aspect-video" />
-			<span class="ep-badge num absolute top-1.5 left-1.5 sm:hidden" aria-hidden="true">EP {ep.number}</span>
+			<span class="ep-badge num absolute top-1.5 left-1.5 sm:hidden" aria-hidden="true">Ep {ep.number}</span>
 		</span>
 	{/if}
 	<span class="min-w-0">

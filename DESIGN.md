@@ -383,6 +383,17 @@ Rules:
 
 `pnpm check:z-index` fails on numeric z utilities like `z-50` or `z-[60]` and on raw numbers in CSS `z-index`.
 
+## Copy
+
+Interface words follow the same rules on every screen.
+
+- Buttons name the action and the thing: "Report this server", "Clear history". Episode actions keep the short form: "Watch Ep 1".
+- Errors say what failed, then what to do: "Couldn’t send the report. Try again in a moment." Never show a raw error message or status code as the message.
+- Empty states say what goes there and link the next step.
+- Loading and retrying labels end in an ellipsis: "Finding servers…", "Retrying…".
+- Write sentence case with contractions and typographic apostrophes ("isn’t", "can’t"). No "please", no "Oops", no "Are you sure?".
+- One word per thing: title (not show), catalogue (where the data comes from), episode, server, Sub and Dub, and Library with its History and Saved tabs.
+
 ## Do's and don'ts
 
 **Do**

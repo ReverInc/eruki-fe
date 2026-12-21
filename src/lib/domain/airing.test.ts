@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayWindow, formatAbsolute, formatAgo, formatCountdown, formatDay, formatDayTime, groupByHour, latestWindow, newestFirst, zoneLabel } from './airing';
+import { dayWindow, formatAbsolute, formatAgo, formatCountdown, formatDay, formatDayTime, formatDayTimeZone, groupByHour, latestWindow, newestFirst, zoneLabel } from './airing';
 
 const local = (h: number, min = 0) => Math.floor(new Date(2026, 6, 10, h, min).getTime() / 1000);
 
@@ -88,18 +88,32 @@ describe('formatAgo', () => {
 		[at(14 * 60_000), '14m ago'],
 		[at(14 * 3_600_000), '14h ago'],
 		[at(25 * 3_600_000), '1 day ago'],
-		[at(3 * 86_400_000), '3 days ago']
+		[at(3 * 86_400_000), '3 days ago'],
+		[at(6 * 86_400_000), '6 days ago']
 	])('%s -> %s', (sec, label) => expect(formatAgo(sec, now)).toBe(label));
+
+	// Local noon, so the runner's zone never moves the day.
+	it('shows the date from a week back, day first and on one line', () => {
+		expect(formatAgo(at(7 * 86_400_000), now)).toMatch(/^\d{1,2}\u00a0Dec$/);
+		expect(formatAgo(new Date(2026, 7, 12, 12).getTime() / 1000, now)).toBe('12\u00a0Aug');
+	});
+
+	it('adds the year when it is not the year of now', () => {
+		expect(formatAgo(new Date(2025, 7, 12, 12).getTime() / 1000, now)).toBe('12\u00a0Aug\u00a02025');
+	});
 });
 
 describe('formatDay and formatDayTime', () => {
 	// Asserted on shape only: the runner's zone decides the date and hour.
 	const t = Date.UTC(2026, 11, 22, 12, 0) / 1000;
 	it('reads weekday, day and month without a comma', () => {
-		expect(formatDay(t)).toMatch(/^(Mon|Tue|Wed) \d{1,2} Dec$/);
+		expect(formatDay(t)).toMatch(/^(Mon|Tue|Wed)\u00a0\d{1,2}\u00a0Dec$/);
 	});
 	it('adds a 24-hour time', () => {
-		expect(formatDayTime(t)).toMatch(/^\w{3} \d{1,2} Dec, \d{2}:\d{2}$/);
+		expect(formatDayTime(t)).toMatch(/^\w{3}\u00a0\d{1,2}\u00a0Dec, \d{2}:\d{2}$/);
+	});
+	it('keeps the time with its zone', () => {
+		expect(formatDayTimeZone(t)).toMatch(/^\w{3}\u00a0\d{1,2}\u00a0Dec, \d{2}:\d{2}\u00a0GMT/);
 	});
 });
 

@@ -4,6 +4,7 @@ import {
 	clearLocalHistory,
 	readLocalHistory,
 	removeLocalHistory,
+	restoreLocalHistory,
 	upsertLocalHistory
 } from './local-history';
 
@@ -45,6 +46,31 @@ describe('local history', () => {
 		upsertLocalHistory(entry({ animeId: 5 }));
 		removeLocalHistory(5);
 		expect(readLocalHistory()).toEqual([]);
+	});
+	it('restores a removed entry where it was', () => {
+		for (const id of [3, 2, 1]) upsertLocalHistory(entry({ animeId: id }));
+		const removed = removeLocalHistory(2);
+		expect(removed).toEqual({ entry: entry({ animeId: 2 }), index: 1 });
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([1, 3]);
+		restoreLocalHistory(removed!.entry, removed!.index);
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([1, 2, 3]);
+	});
+	it('reports nothing removed for an unknown title', () => {
+		expect(removeLocalHistory(9)).toBeUndefined();
+	});
+	it('restores at the end when the list got shorter', () => {
+		for (const id of [3, 2, 1]) upsertLocalHistory(entry({ animeId: id }));
+		const removed = removeLocalHistory(3)!;
+		removeLocalHistory(1);
+		restoreLocalHistory(removed.entry, removed.index);
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([2, 3]);
+	});
+	it('keeps a newer entry over the one being restored', () => {
+		upsertLocalHistory(entry({ animeId: 4, episodeNumber: 1 }));
+		const removed = removeLocalHistory(4)!;
+		upsertLocalHistory(entry({ animeId: 4, episodeNumber: 2 }));
+		restoreLocalHistory(removed.entry, removed.index);
+		expect(readLocalHistory().map((e) => e.episodeNumber)).toEqual([2]);
 	});
 	it('survives corrupt storage', () => {
 		localStorage.setItem('eruki:history:v1', '{nope');

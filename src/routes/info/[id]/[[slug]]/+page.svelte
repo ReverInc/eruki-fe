@@ -16,10 +16,10 @@
 	import { readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
-	import { formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { slugify } from '#lib/domain/slug.ts';
 	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
-	import { metaDescription } from '#lib/domain/text.ts';
+	import { formatCount, metaDescription } from '#lib/domain/text.ts';
 	import { mainTitle } from '#lib/domain/title.ts';
 	import { timeLeft, type HistoryEntry } from '#lib/domain/progress.ts';
 	import type { PageData } from './$types';
@@ -164,7 +164,7 @@
 				<div>
 					<dt class="text-label font-medium text-ink-3">Episodes</dt>
 					<dd class="num font-semibold">
-						{#if lastAired !== null && anime.status === 'RELEASING'}{lastAired}{anime.episodes ? ` of ${anime.episodes}` : ''} aired{:else if anime.episodes}{anime.episodes}{:else}Not announced{/if}{#if anime.duration}&nbsp;· {anime.duration} min{/if}
+						{#if lastAired !== null && anime.status === 'RELEASING'}{formatCount(lastAired)}{anime.episodes ? ` of ${formatCount(anime.episodes)}` : ''} aired{:else if anime.episodes}{formatCount(anime.episodes)}{:else}Not announced{/if}{#if anime.duration}&nbsp;· {anime.duration} min{/if}
 					</dd>
 				</div>
 			</dl>
@@ -194,8 +194,7 @@
 					<span class="num text-small text-ink-2">{resumeNote} in episode {entry.episodeNumber}</span>
 				{:else if !action && anime.nextAiringEpisode && mounted}
 					<span class="num text-small text-ink-2"
-						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTime(anime.nextAiringEpisode.airingAt)}
-						{zoneLabel()}</span
+						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTimeZone(anime.nextAiringEpisode.airingAt)}</span
 					>
 				{/if}
 			</div>

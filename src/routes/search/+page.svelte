@@ -88,7 +88,7 @@
 		<div>
 			<p class="eyebrow mb-item">Search</p>
 			<h1 class="font-display text-display break-words">
-				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a show{/if}
+				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a title{/if}
 			</h1>
 		</div>
 
@@ -105,7 +105,7 @@
 					type="search"
 					autocomplete="off"
 					enterkeyhint="search"
-					placeholder="Search by title"
+					placeholder="Search titles, romaji or 日本語"
 					class="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
 				/>
 				{#if query}
@@ -126,7 +126,7 @@
 			/>
 		{:else if mounted && search.recent.length > 0}
 			<div class="flex flex-wrap items-center gap-2">
-				<h2 class="mr-1 text-label font-semibold text-ink-3">Recent</h2>
+				<h2 class="mr-1 text-label font-semibold text-ink-3">Recent searches</h2>
 				<ul class="contents">
 					{#each search.recent as term (term)}
 						<li><a class="chip hover:text-ink" href={href({ q: term })}>{term}</a></li>
@@ -138,7 +138,7 @@
 	</header>
 
 	{#if data.failed}
-		<Notice title="Search isn't responding" body="The anime list didn't answer. This is usually brief." alert>
+		<Notice title="Search isn’t responding" body="The catalogue didn’t answer. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"
@@ -146,17 +146,17 @@
 					disabled={retrying}
 					onclick={retry}
 					><ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />{retrying
-						? 'Checking'
+						? 'Retrying…'
 						: 'Try again'}</button
 				>
 			{/snippet}
 		</Notice>
 	{:else if data.items.length === 0}
 		<Notice
-			title={data.mode === 'search' ? `No shows match “${data.q}”` : 'Nothing to show yet'}
+			title={data.mode === 'search' ? `No titles match “${data.q}”` : 'Nothing to show yet'}
 			body={data.page > 1
 				? 'That was the last page.'
-				: 'Try the English or Japanese title, or fewer words. Only TV series are listed.'}
+				: 'Try the English, romaji or Japanese title, or fewer words. Only TV series are listed.'}
 		/>
 	{:else}
 		<section aria-labelledby="results-title" class="grid gap-group">

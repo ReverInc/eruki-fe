@@ -4,8 +4,9 @@
 	import EpisodeRow from '#lib/ui/EpisodeRow.svelte';
 	import { Segmented } from '#lib/components/ui/segmented/index.ts';
 	import { autoView, episodeRanges, isUpcoming, rangeForEpisode, type EpView } from '#lib/domain/episodes.ts';
-	import { formatDay, formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDay, formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { nextUp, timeLeft, watchedShare, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { formatCount } from '#lib/domain/text.ts';
 	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
 	import { spoilers } from '#lib/features/watch/spoilers.svelte.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
@@ -92,8 +93,8 @@
 
 	const summary = $derived.by(() => {
 		const parts: string[] = [];
-		if (episodes.length) parts.push(total ? `${aired} of ${total} aired` : `${aired} aired`);
-		if (next && mounted) parts.push(`Ep ${next.episode} airs ${formatDayTime(next.airingAt)} ${zoneLabel()}`);
+		if (episodes.length) parts.push(total ? `${formatCount(aired)} of ${formatCount(total)} aired` : `${formatCount(aired)} aired`);
+		if (next && mounted) parts.push(`Ep ${next.episode} airs ${formatDayTimeZone(next.airingAt)}`);
 		return parts.join(' · ');
 	});
 
@@ -129,7 +130,8 @@
 		const n = Number(jump);
 		const target = episodes.find((e) => e.number === n);
 		if (!target) {
-			jumpError = `There's no episode ${jump.trim() || 'with that number'}.`;
+			const numbers = episodes.map((e) => e.number);
+			jumpError = `Enter an episode from ${Math.min(...numbers)} to ${Math.max(...numbers)}.`;
 			return;
 		}
 		jumpError = '';
@@ -182,10 +184,10 @@
 	{#if failed || provisional}
 		<div class="mb-4 flex flex-col items-start gap-3 rounded-md bg-surface-1 p-4 inset-ring inset-ring-line sm:flex-row sm:items-center">
 			<div class="min-w-0">
-				<p class="font-semibold">{failed ? "Episodes didn't load" : 'Episode titles are still on their way'}</p>
+				<p class="font-semibold">{failed ? 'Episodes didn’t load' : 'Episode titles are still on their way'}</p>
 				<p class="mt-0.5 text-small text-ink-2">
 					{failed
-						? 'The episode source is not responding. This is usually brief.'
+						? 'The episode source isn’t responding. This is usually brief.'
 						: 'Numbers are shown for now. Titles usually arrive within a minute.'}
 				</p>
 			</div>
@@ -196,7 +198,7 @@
 				onclick={onretry}
 			>
 				<ArrowClockwiseIcon aria-hidden="true" class={retrying ? 'animate-spin' : ''} />
-				{retrying ? 'Checking' : 'Try again'}
+				{retrying ? 'Retrying…' : 'Try again'}
 			</button>
 		</div>
 	{/if}
@@ -223,7 +225,7 @@
 		</ol>
 	{:else if episodes.length === 0 && !failed}
 		<p class="rounded-md bg-surface-1 p-4 text-ink-2 inset-ring inset-ring-line">
-			{#if next && mounted}Episode {next.episode} airs {formatDayTime(next.airingAt)} {zoneLabel()}.
+			{#if next && mounted}Episode {next.episode} airs {formatDayTimeZone(next.airingAt)}.
 			{:else}No episodes have aired yet.{/if}
 		</p>
 	{:else if episodes.length}

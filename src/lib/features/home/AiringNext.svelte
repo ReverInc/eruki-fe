@@ -40,7 +40,7 @@
 	<section aria-labelledby="airing-next" class="rounded-lg bg-surface-1 p-5 ring ring-line md:p-6 lg:p-7">
 		<div class="mb-5 flex flex-wrap items-end gap-x-6 gap-y-1">
 			<h2 id="airing-next" class="font-display text-heading">Airing next</h2>
-			{#if zone}<p class="order-last basis-full text-label text-ink-3 sm:order-none sm:basis-auto">Times in your zone ({zone})</p>{/if}
+			{#if zone}<p class="order-last basis-full text-label text-ink-3 sm:order-none sm:basis-auto">Times in your time zone ({zone})</p>{/if}
 			<a class="see-all -mb-2 ml-auto" href="/schedule">Full schedule</a>
 		</div>
 		<ol

@@ -46,7 +46,8 @@
 
 <SiteHeader {wide} />
 <div class="flex min-h-dvh flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
-	<main id="main" class={['flex-1', !bleed && 'pt-16']}>
+	<!-- Focusable from script, for when the part of the page that held focus goes away. -->
+	<main id="main" class={['flex-1 outline-none', !bleed && 'pt-16']} tabindex="-1">
 		{@render children()}
 	</main>
 	<SiteFooter />

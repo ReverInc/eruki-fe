@@ -77,8 +77,22 @@ export function save(title: Omit<SavedTitle, 'savedAt'>): void {
 	write([{ ...title, savedAt: new Date().toISOString() }, ...rest].slice(0, MAX_SAVED));
 }
 
-export function unsave(animeId: number): void {
-	write(readSaved().filter((s) => s.animeId !== animeId));
+/** Returns what was removed and where, so an Undo can put it back. */
+export function unsave(animeId: number): { title: SavedTitle; index: number } | undefined {
+	const items = readSaved();
+	const index = items.findIndex((s) => s.animeId === animeId);
+	if (index === -1) return undefined;
+	const [title] = items.splice(index, 1);
+	write(items);
+	return { title, index };
+}
+
+/** Puts a removed title back where it was, unless it was saved again in the meantime. */
+export function restoreSaved(title: SavedTitle, index: number): void {
+	const items = readSaved();
+	if (items.some((s) => s.animeId === title.animeId)) return;
+	items.splice(index, 0, title);
+	write(items.slice(0, MAX_SAVED));
 }
 
 export function clearSaved(): void {

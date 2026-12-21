@@ -1,15 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { DownloadSimpleIcon, TrashIcon, XIcon } from 'phosphor-svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import Art from '#lib/ui/Art.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
+	import { focusFirst, holdsFocus, neighbourId, removeButton } from '#lib/ui/list-focus.ts';
+	import { easeInOut, motionMs } from '#lib/ui/motion.ts';
+	import { addToast } from '#lib/ui/toasts.svelte.ts';
 	import ContinueCard from '#lib/ui/cards/ContinueCard.svelte';
 	import Poster from '#lib/ui/cards/Poster.svelte';
-	import { clearLocalHistory, readLocalHistory, removeLocalHistory } from '#lib/features/history/local-history.ts';
-	import { clearSaved, loadSaved, saved, unsave } from '#lib/features/library/saved.svelte.ts';
+	import { clearLocalHistory, readLocalHistory, removeLocalHistory, restoreLocalHistory } from '#lib/features/history/local-history.ts';
+	import { clearSaved, loadSaved, restoreSaved, saved, unsave as unsaveTitle } from '#lib/features/library/saved.svelte.ts';
 	import { formatAgo } from '#lib/domain/airing.ts';
 	import { displayTitle, watchHref, type HistoryEntry } from '#lib/domain/progress.ts';
 	import { slugify } from '#lib/domain/slug.ts';
@@ -31,9 +36,47 @@
 	const continuing = $derived(entries.filter((e) => !e.completed));
 	const finished = $derived(entries.filter((e) => e.completed));
 
+	let pageEl = $state<HTMLElement>();
+	/** The empty state, once the last item in a tab is gone (Notice is focusable for this). */
+	const NOTICE = ':scope > [tabindex="-1"]';
+	// Removed cards fade where they stand while the rest glide into the gap.
+	const glide = { duration: motionMs('slow'), easing: easeInOut };
+	const leave = { duration: motionMs('fast') };
+
 	function removeEntry(animeId: number): void {
-		removeLocalHistory(animeId);
+		const done = finished.some((e) => e.animeId === animeId);
+		const next = neighbourId(done ? finished : continuing, animeId);
+		const focused = holdsFocus(pageEl, animeId);
+		const removed = removeLocalHistory(animeId);
 		entries = entries.filter((e) => e.animeId !== animeId);
+		if (focused) {
+			const headings = done ? ['#finished-title', '#continue-title'] : ['#continue-title', '#finished-title'];
+			focusFirst(pageEl, [...(next === undefined ? [] : [removeButton(next)]), ...headings, NOTICE]);
+		}
+		if (!removed) return;
+		addToast(`${displayTitle(removed.entry)} removed from History`, 'info', {
+			label: 'Undo',
+			run: () => {
+				restoreLocalHistory(removed.entry, removed.index);
+				entries = readLocalHistory();
+				focusFirst(pageEl, [removeButton(animeId)]);
+			}
+		});
+	}
+
+	function unsave(animeId: number): void {
+		const next = neighbourId(saved.items, animeId);
+		const focused = holdsFocus(pageEl, animeId);
+		const removed = unsaveTitle(animeId);
+		if (focused) focusFirst(pageEl, [...(next === undefined ? [] : [removeButton(next)]), NOTICE]);
+		if (!removed) return;
+		addToast(`${removed.title.name} removed from Saved`, 'info', {
+			label: 'Undo',
+			run: () => {
+				restoreSaved(removed.title, removed.index);
+				focusFirst(pageEl, [removeButton(animeId)]);
+			}
+		});
 	}
 
 	function exportAll(): void {
@@ -47,11 +90,11 @@
 
 	function clearTab(): void {
 		if (tab === 'history') {
-			if (!confirm('Clear your watch history from this browser? This cannot be undone.')) return;
+			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can’t undo this, so export first if you want a copy.")) return;
 			clearLocalHistory();
 			entries = [];
 		} else {
-			if (!confirm('Remove every saved title from this browser? This cannot be undone.')) return;
+			if (!confirm("Clear your saved titles?\n\nThis removes every title in Saved from this browser. You can’t undo this, so export first if you want a copy.")) return;
 			clearSaved();
 		}
 	}
@@ -66,7 +109,7 @@
 <!-- Somebody's own viewing: never indexed. -->
 <Seo title="Library" description="Your watch history and saved titles, kept in this browser." noindex />
 
-<div class="wrap grid gap-block pt-8 pb-page md:pt-12">
+<div class="wrap grid gap-block pt-8 pb-page md:pt-12" bind:this={pageEl}>
 	<header class="grid gap-group">
 		<div>
 			<p class="eyebrow mb-item">Library</p>
@@ -95,7 +138,7 @@
 					>
 					{#if !empty}
 						<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={clearTab}
-							><TrashIcon aria-hidden="true" />Clear {tab}</button
+							><TrashIcon aria-hidden="true" />{tab === 'history' ? 'Clear history' : 'Clear saved titles'}</button
 						>
 					{/if}
 				</div>
@@ -139,10 +182,12 @@
 			<div class="grid gap-section">
 				{#if continuing.length > 0}
 					<section aria-labelledby="continue-title" class="grid gap-group">
-						<h2 id="continue-title" class="font-display text-heading">Continue watching</h2>
+						<h2 id="continue-title" class="font-display text-heading" tabindex="-1">Continue watching</h2>
 						<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
 							{#each continuing as entry (entry.animeId)}
-								<li><ContinueCard {entry} onremove={removeEntry} /></li>
+								<li data-anime-id={entry.animeId} animate:flip={glide} out:fade={leave}>
+									<ContinueCard {entry} onremove={removeEntry} />
+								</li>
 							{/each}
 						</ul>
 					</section>
@@ -150,11 +195,16 @@
 
 				{#if finished.length > 0}
 					<section aria-labelledby="finished-title" class="grid gap-group">
-						<h2 id="finished-title" class="font-display text-heading">Finished</h2>
+						<h2 id="finished-title" class="font-display text-heading" tabindex="-1">Finished</h2>
 						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 ring ring-line', finished.length > 1 && 'lg:grid-cols-2']}>
 							{#each finished as entry (entry.animeId)}
 								{@const name = displayTitle(entry)}
-								<li class="group relative flex items-center border-b border-line transition-colors hover:bg-surface-2">
+								<li
+									class="group relative flex items-center border-b border-line bg-surface-1 transition-colors hover:bg-surface-2"
+									data-anime-id={entry.animeId}
+									animate:flip={glide}
+									out:fade={leave}
+								>
 									<a href={watchHref(entry)} class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-14 pl-3">
 										<Art src={entry.coverImage} title={name} quiet class="aspect-poster w-11 shrink-0 rounded-sm" />
 										<span class="min-w-0">
@@ -179,20 +229,20 @@
 			</div>
 		{/if}
 	{:else if saved.items.length === 0}
-		<Notice title="Nothing saved yet" body="Press Save on a title's page to keep it here for later.">
+		<Notice title="Nothing saved yet" body="Press Save on a title’s page to keep it here for later.">
 			{#snippet action()}<a class="see-all bg-surface-2" href="/seasonal">Browse this season</a>{/snippet}
 		</Notice>
 	{:else}
 		<ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
 			{#each saved.items as s (s.animeId)}
-				<li class="relative">
+				<li class="relative" data-anime-id={s.animeId} animate:flip={glide} out:fade={leave}>
 					<Poster href="/info/{s.animeId}/{slugify(s.romaji)}" title={s.name} src={s.coverImage} tint={s.coverColor}>
 						{#snippet meta()}<span>Saved {formatAgo(Math.floor(Date.parse(s.savedAt) / 1000), nowMs)}</span>{/snippet}
 					</Poster>
 					<button
 						type="button"
 						class="icon-btn absolute top-2 right-2 bg-canvas/70 backdrop-blur-sm"
-						aria-label="Remove {s.name} from saved"
+						aria-label="Remove {s.name} from Saved"
 						onclick={() => unsave(s.animeId)}><XIcon size={16} aria-hidden="true" /></button
 					>
 				</li>

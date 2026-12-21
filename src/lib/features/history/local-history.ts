@@ -56,8 +56,22 @@ export function upsertLocalHistory(entry: HistoryEntry): void {
 	writeLocalHistory([entry, ...rest].slice(0, MAX_ENTRIES));
 }
 
-export function removeLocalHistory(animeId: number): void {
-	writeLocalHistory(readLocalHistory().filter((e) => e.animeId !== animeId));
+/** Returns what was removed and where, so an Undo can put it back. */
+export function removeLocalHistory(animeId: number): { entry: HistoryEntry; index: number } | undefined {
+	const entries = readLocalHistory();
+	const index = entries.findIndex((e) => e.animeId === animeId);
+	if (index === -1) return undefined;
+	const [entry] = entries.splice(index, 1);
+	writeLocalHistory(entries);
+	return { entry, index };
+}
+
+/** Puts a removed entry back where it was, unless the title was watched again in the meantime. */
+export function restoreLocalHistory(entry: HistoryEntry, index: number): void {
+	const entries = readLocalHistory();
+	if (entries.some((e) => e.animeId === entry.animeId)) return;
+	entries.splice(index, 0, entry);
+	writeLocalHistory(entries.slice(0, MAX_ENTRIES));
 }
 
 export function clearLocalHistory(): void {
