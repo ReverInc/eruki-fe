@@ -10,9 +10,11 @@
 	}: { title: string; body?: string; action?: Snippet; alert?: boolean } = $props();
 </script>
 
+<!-- Focusable from script, so focus can land here when the last item of a list is removed. -->
 <div
 	class="flex flex-col items-start gap-3 rounded-lg bg-surface-1 p-5 ring ring-line sm:flex-row sm:items-center sm:p-6"
 	role={alert ? 'alert' : undefined}
+	tabindex="-1"
 >
 	<div class="min-w-0">
 		<p class="font-semibold text-ink">{title}</p>

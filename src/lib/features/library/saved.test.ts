@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearSaved, isSaved, loadSaved, readSaved, save, saved, unsave } from './saved.svelte.ts';
+import { clearSaved, isSaved, loadSaved, readSaved, restoreSaved, save, saved, unsave } from './saved.svelte.ts';
 
 const one = { animeId: 21, romaji: 'One Piece', name: 'ONE PIECE', coverImage: null, coverColor: '#e4a15d' };
 
@@ -32,6 +32,28 @@ describe('saved titles', () => {
 		save(one);
 		clearSaved();
 		expect(readSaved()).toEqual([]);
+	});
+
+	it('restores an unsaved title where it was', () => {
+		for (const id of [23, 22, 21]) save({ ...one, animeId: id });
+		const removed = unsave(22);
+		expect(removed?.index).toBe(1);
+		expect(removed?.title.animeId).toBe(22);
+		expect(saved.items.map((s) => s.animeId)).toEqual([21, 23]);
+		restoreSaved(removed!.title, removed!.index);
+		expect(readSaved()).toEqual(saved.items);
+		expect(saved.items.map((s) => s.animeId)).toEqual([21, 22, 23]);
+	});
+
+	it('does not restore over a title saved again', () => {
+		save(one);
+		const removed = unsave(21)!;
+		save(one);
+		const again = readSaved()[0].savedAt;
+		restoreSaved(removed.title, removed.index);
+		expect(readSaved()).toHaveLength(1);
+		expect(readSaved()[0].savedAt).toBe(again);
+		expect(unsave(99)).toBeUndefined();
 	});
 
 	it('drops bad rows instead of the whole list', () => {
