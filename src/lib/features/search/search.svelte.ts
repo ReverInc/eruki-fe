@@ -1,4 +1,4 @@
-import { searchAnime } from '#lib/api/endpoints/anime.ts';
+import { DEFAULT_SORT, searchAnime } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
 
 /**
@@ -66,7 +66,7 @@ async function run(term: string): Promise<void> {
 	const token = ++searchToken;
 	search.loading = true;
 	try {
-		const res = await searchAnime({ fetch: window.fetch }, { q: term, page: 1 });
+		const res = await searchAnime({ fetch: window.fetch }, { q: term, page: 1, sort: DEFAULT_SORT });
 		if (token !== searchToken) return;
 		search.results = res.items.slice(0, 6);
 		resultsFor = term;

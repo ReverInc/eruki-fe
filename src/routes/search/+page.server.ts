@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
+import { DEFAULT_SORT, getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
 import { SEASONS, type Season } from '#lib/domain/season.ts';
 
@@ -17,7 +17,7 @@ import { SEASONS, type Season } from '#lib/domain/season.ts';
  * format control could offer exactly one working setting.
  */
 
-const SORTS = ['POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const satisfies readonly SearchSort[];
+const SORTS = ['SEARCH_MATCH', 'POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const satisfies readonly SearchSort[];
 export type { SearchSort };
 export type SearchSeason = Season;
 
@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const sortParam = url.searchParams.get('sort');
 	const sort: SearchSort = (SORTS as readonly string[]).includes(sortParam ?? '')
 		? (sortParam as SearchSort)
-		: 'POPULARITY_DESC';
+		: DEFAULT_SORT;
 
 	const seasonParam = url.searchParams.get('season');
 	const season: SearchSeason | undefined = (SEASONS as readonly string[]).includes(seasonParam ?? '')

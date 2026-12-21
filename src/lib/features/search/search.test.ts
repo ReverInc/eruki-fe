@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const searchAnime = vi.fn();
 vi.mock("#lib/api/endpoints/anime.ts", () => ({
   searchAnime: (...args: unknown[]) => searchAnime(...args),
+  DEFAULT_SORT: "SEARCH_MATCH",
 }));
 
 const { queryChanged, search } = await import("./search.svelte.ts");
