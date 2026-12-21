@@ -294,3 +294,12 @@ test('shared links carry a real preview card', async ({ page }) => {
 	await page.goto('/library');
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
+
+test('a title page names one canonical address whatever the slug', async ({ page }) => {
+	// Continue cards slug the English title, the episode list the romaji one;
+	// both must point search engines at the same address.
+	await page.goto('/info/1535/some-other-slug');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/info\/1535\/death-note$/);
+	await page.goto('/watch/1535?ep=2');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/watch\/1535\/death-note$/);
+});
