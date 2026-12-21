@@ -33,6 +33,9 @@ export const SEARCH_SORTS = [
 ] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
 
+/** Best match by default: a popularity sort ranks a famous near-miss above the title that was typed. */
+export const DEFAULT_SORT: SearchSort = 'SEARCH_MATCH';
+
 /**
  * `format` is deliberately absent. The platform serves `format: TV` only and
  * enforces it server-side, so `TV` is the sole accepted value and anything else
