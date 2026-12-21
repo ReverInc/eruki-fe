@@ -13,6 +13,19 @@
 	const wide = $derived(page.route.id?.startsWith('/watch') ?? false);
 	// Pages whose art runs under the transparent header skip the header's padding.
 	const bleed = $derived(page.route.id === '/' || page.route.id === '/info/[id]/[[slug]]');
+
+	// The bar waits 300ms, so fast navigations (most, with hover preload) never
+	// flash it. A timer, not a CSS delay: reduced motion zeroes those delays.
+	const PROGRESS_DELAY_MS = 300;
+	let slow = $state(false);
+	$effect(() => {
+		if (!navigating.to) {
+			slow = false;
+			return;
+		}
+		const timer = setTimeout(() => (slow = true), PROGRESS_DELAY_MS);
+		return () => clearTimeout(timer);
+	});
 </script>
 
 <svelte:head>
@@ -25,7 +38,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 
-{#if navigating.to}
+{#if navigating.to && slow}
 	<!-- SvelteKit keeps the old page painted until the next load resolves, so
 	     without this a click on a slow route looks like a no-op. -->
 	<div class="nav-progress fixed inset-x-0 top-0 z-top h-0.5 bg-accent" aria-hidden="true"></div>

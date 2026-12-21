@@ -56,13 +56,48 @@
 </Popover.Root>
 
 <style>
+	/* Grows from the trigger, using bits-ui's origin for the placed side, the way the
+	   header search panel does, and leaves faster than it came. bits-ui keeps the
+	   content mounted until the exit animation ends. */
+	:global(.settings) {
+		transform-origin: var(--bits-floating-transform-origin);
+	}
 	:global(.settings[data-state='open']) {
 		animation: settings-in var(--duration-base) var(--ease-out);
+	}
+	:global(.settings[data-state='closed']) {
+		animation: settings-out var(--duration-fast) var(--ease-out) forwards;
 	}
 	@keyframes settings-in {
 		from {
 			opacity: 0;
 			transform: translateY(-6px) scale(0.985);
+		}
+	}
+	@keyframes settings-out {
+		to {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.985);
+		}
+	}
+
+	/* Reduced motion: a fade only, no scale or shift. */
+	@media (prefers-reduced-motion: reduce) {
+		:global(.settings[data-state='open']) {
+			animation-name: settings-fade-in;
+		}
+		:global(.settings[data-state='closed']) {
+			animation-name: settings-fade-out;
+		}
+	}
+	@keyframes settings-fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes settings-fade-out {
+		to {
+			opacity: 0;
 		}
 	}
 </style>
