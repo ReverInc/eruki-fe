@@ -74,6 +74,35 @@ export function restoreLocalHistory(entry: HistoryEntry, index: number): void {
 	writeLocalHistory(entries.slice(0, MAX_ENTRIES));
 }
 
+/**
+ * Folds rows from an Export file into this browser's history. Each title keeps
+ * whichever copy was watched last, so an older file never rolls progress back.
+ * Returns the history from before, for an Undo, and how many titles changed.
+ */
+export function importLocalHistory(rows: unknown[]): { before: HistoryEntry[]; changed: number } {
+	const before = readLocalHistory();
+	const byId = new Map(before.map((e) => [e.animeId, e]));
+	let changed = 0;
+	for (const row of rows) {
+		const result = EntrySchema.safeParse(row);
+		if (!result.success) continue;
+		const mine = byId.get(result.data.animeId);
+		if (mine && Date.parse(mine.watchedAt) >= Date.parse(result.data.watchedAt)) continue;
+		byId.set(result.data.animeId, result.data);
+		changed++;
+	}
+	if (changed > 0) {
+		const merged = [...byId.values()].sort((a, b) => Date.parse(b.watchedAt) - Date.parse(a.watchedAt));
+		writeLocalHistory(merged.slice(0, MAX_ENTRIES));
+	}
+	return { before, changed };
+}
+
+/** Puts back a whole history, for an Undo after an import. */
+export function replaceLocalHistory(entries: HistoryEntry[]): void {
+	writeLocalHistory(entries.slice(0, MAX_ENTRIES));
+}
+
 export function clearLocalHistory(): void {
 	try {
 		storage()?.removeItem(STORAGE_KEY);
