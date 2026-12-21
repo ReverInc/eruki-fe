@@ -189,7 +189,7 @@
 			</nav>
 			{#if ready}
 				<div class="ml-auto flex items-center gap-2">
-					<input bind:this={fileInput} type="file" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true" onchange={importFile} />
+					<input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={importFile} />
 					<button type="button" class={buttonVariants({ variant: 'quiet', size: 'sm' })} onclick={() => fileInput?.click()}
 						><UploadSimpleIcon aria-hidden="true" />Import</button
 					>
