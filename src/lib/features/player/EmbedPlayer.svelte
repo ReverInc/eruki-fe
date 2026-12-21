@@ -161,7 +161,7 @@
 	{:else if loading}
 		<div class="player-note" aria-busy="true">
 			<span class="player-spinner" aria-hidden="true"></span>
-			<p class="text-small text-ink-2">Finding servers</p>
+			<p class="text-small text-ink-2">Finding servers…</p>
 		</div>
 	{:else if servers.length === 0}
 		<div class="player-note">
@@ -171,7 +171,7 @@
 			<p class="text-small text-ink-2">
 				{category === 'dub'
 					? 'Switch back to Sub to keep watching.'
-					: 'Every provider turned this episode down. Try again later.'}
+					: 'None of the providers has it right now. Try again later.'}
 			</p>
 		</div>
 	{:else if selected}

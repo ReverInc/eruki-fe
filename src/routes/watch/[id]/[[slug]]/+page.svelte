@@ -92,7 +92,7 @@
 		if (!upcoming || !currentEpisode) return null;
 		const at = currentEpisode.airingAt ?? (next?.episode === ep ? next.airingAt : null);
 		return {
-			title: `Episode ${ep} hasn't aired yet`,
+			title: `Episode ${ep} hasn’t aired yet`,
 			body:
 				at && mounted
 					? `It airs ${formatDayTime(at)} ${zoneLabel()}.`
@@ -157,7 +157,7 @@
 			.catch(() => {
 				if (cancelled) return;
 				servers = [];
-				addToast("Couldn't load the servers");
+				addToast('Couldn’t load servers. Reload the page to try again.', 'error');
 			})
 			.finally(() => {
 				if (!cancelled) loading = false;
@@ -239,7 +239,7 @@
 			);
 			addToast('Report sent, thanks', 'success');
 		} catch {
-			addToast("Couldn't send the report", 'error');
+			addToast('Couldn’t send the report. Try again in a moment.', 'error');
 		} finally {
 			reporting = false;
 		}
@@ -267,7 +267,7 @@
 </script>
 
 <Seo
-	title="Watch {name} Episode {ep}"
+	title="Watch {name} episode {ep}"
 	{description}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
@@ -398,7 +398,7 @@
 					{/if}
 					{#if autoNext && selected && !canAutoNext}
 						<p id="autonext-note" class="basis-full text-label text-ink-3">
-							This server doesn't say when an episode ends, so auto-next can't follow it.
+							This server doesn’t say when an episode ends, so auto-next can’t follow it.
 						</p>
 					{/if}
 					{#if labels.length}
@@ -413,13 +413,13 @@
 						<p class="text-ink-2" role="status">This server reported a playback error. Try another server, or report it.</p>
 					{/if}
 					{#if untracked}
-						<p>This server doesn't report progress, so your place in the episode isn't saved.</p>
+						<p>This server doesn’t report progress, so your place in the episode isn’t saved.</p>
 					{:else if selected && !selected.capabilities.resume && startAt > 0}
 						<p>This server always starts from the beginning.</p>
 					{/if}
 					{#if servers.length > 1 && !panelOpen}
 						<p>
-							Not playing, or can't pause? <button
+							Not playing, or can’t pause? <button
 								type="button"
 								class="min-h-11 font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
 								onclick={openServers}>Try another server</button
