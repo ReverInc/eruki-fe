@@ -298,6 +298,8 @@
 						{category}
 						title={name}
 						coverImage={anime.coverImage}
+						onnext={nextEp === null ? undefined : () => goto(watchHref(nextEp), { reset: false })}
+						onprevious={prevEp === null ? undefined : () => goto(watchHref(prevEp), { reset: false })}
 						{startAt}
 						onended={handleEnded}
 					/>
@@ -309,6 +311,8 @@
 							class={buttonVariants({ variant: 'ghost', size: 'sm' })}
 							href={watchHref(prevEp)}
 							data-sveltekit-reset="false"
+							aria-keyshortcuts="Shift+P"
+							title="Previous episode (Shift+P)"
 							aria-label="Previous: episode {prevEp}"><CaretLeftIcon aria-hidden="true" />Ep {prevEp}</a
 						>
 					{:else}<span class="md:hidden"></span>{/if}
@@ -317,6 +321,8 @@
 							class={buttonVariants({ variant: 'ghost', size: 'sm' })}
 							href={watchHref(nextEp)}
 							data-sveltekit-reset="false"
+							aria-keyshortcuts="Shift+N"
+							title="Next episode (Shift+N)"
 							aria-label="Next: episode {nextEp}">Ep {nextEp}<CaretRightIcon aria-hidden="true" /></a
 						>
 					{/if}
