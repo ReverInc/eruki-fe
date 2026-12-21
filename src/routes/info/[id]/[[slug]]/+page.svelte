@@ -131,7 +131,10 @@
 		</div>
 		<div class="self-end md:self-auto md:pt-10 xl:pt-16">
 			<p class="eyebrow dot-sep mb-item">
-				{#if season}<span>{season}</span>{/if}
+				{#if season && anime.season && anime.seasonYear}<a
+						class="underline-offset-4 hover:underline"
+						href="/seasonal?season={anime.season}&year={anime.seasonYear}">{season}</a
+					>{:else if season}<span>{season}</span>{/if}
 				<span>{statusLabel(anime.status)}</span>
 			</p>
 			<h1 class="font-display text-display text-balance">{name}</h1>
