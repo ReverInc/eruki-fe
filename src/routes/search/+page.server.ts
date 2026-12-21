@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { DEFAULT_SORT, getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
 import { SEASONS, type Season } from '#lib/domain/season.ts';
+import { rankByMatch } from '#lib/features/search/rank.ts';
 
 /**
  * Which filters survive depends on the route that can serve them:
@@ -66,7 +67,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 			season,
 			year,
 			page,
-			items: res.items,
+			items: mode === 'search' && sort === 'SEARCH_MATCH' ? rankByMatch(res.items, q) : res.items,
 			hasNextPage: res.pageInfo.hasNextPage,
 			mode,
 			failed: false
