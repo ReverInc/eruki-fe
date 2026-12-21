@@ -1,8 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
+import { DEFAULT_SORT, getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
 import { parseGenre } from '#lib/domain/genres.ts';
 import { SEASONS, type Season } from '#lib/domain/season.ts';
+import { rankByMatch } from '#lib/features/search/rank.ts';
 
 /**
  * Which filters survive depends on the route that can serve them:
@@ -18,7 +19,7 @@ import { SEASONS, type Season } from '#lib/domain/season.ts';
  * format control could offer exactly one working setting.
  */
 
-const SORTS = ['POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const satisfies readonly SearchSort[];
+const SORTS = ['SEARCH_MATCH', 'POPULARITY_DESC', 'SCORE_DESC', 'START_DATE_DESC'] as const satisfies readonly SearchSort[];
 export type { SearchSort };
 export type SearchSeason = Season;
 
@@ -30,7 +31,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	const sortParam = url.searchParams.get('sort');
 	const sort: SearchSort = (SORTS as readonly string[]).includes(sortParam ?? '')
 		? (sortParam as SearchSort)
-		: 'POPULARITY_DESC';
+		: DEFAULT_SORT;
 
 	// Only search takes a genre, so it is dropped when there is no query.
 	const genre = q ? parseGenre(url.searchParams.get('genre')) : undefined;
@@ -71,7 +72,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 			season,
 			year,
 			page,
-			items: res.items,
+			items: mode === 'search' && sort === 'SEARCH_MATCH' ? rankByMatch(res.items, q) : res.items,
 			hasNextPage: res.pageInfo.hasNextPage,
 			mode,
 			failed: false

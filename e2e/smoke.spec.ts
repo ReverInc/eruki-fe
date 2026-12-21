@@ -240,7 +240,7 @@ test('search offers sorting only for a query', async ({ page }) => {
 	await page.goto('/search?q=frieren');
 	const sort = page.getByRole('group', { name: 'Sort results' });
 	await expect(sort).toBeVisible();
-	await expect(sort.getByRole('radio', { name: 'Popular' })).toHaveAttribute('aria-checked', 'true');
+	await expect(sort.getByRole('radio', { name: 'Best match' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('info page shows key facts, more details and the episode list', async ({ page }) => {

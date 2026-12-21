@@ -9,6 +9,7 @@
 	import Seo from '#lib/ui/Seo.svelte';
 	import { GENRES, type Genre } from '#lib/domain/genres.ts';
 	import { clearRecent, loadRecent, rememberQuery, search } from '#lib/features/search/search.svelte.ts';
+	import { DEFAULT_SORT } from '#lib/api/endpoints/anime.ts';
 	import type { SearchSort } from './+page.server.ts';
 	import type { PageData } from './$types';
 
@@ -34,6 +35,7 @@
 	});
 
 	const SORTS: { value: SearchSort; label: string }[] = [
+		{ value: 'SEARCH_MATCH', label: 'Best match' },
 		{ value: 'POPULARITY_DESC', label: 'Popular' },
 		{ value: 'SCORE_DESC', label: 'Top rated' },
 		{ value: 'START_DATE_DESC', label: 'Newest' }
@@ -46,7 +48,7 @@
 		const page = over.page ?? 1;
 		const params = new URLSearchParams();
 		if (q) params.set('q', q);
-		if (q && sort !== 'POPULARITY_DESC') params.set('sort', sort);
+		if (q && sort !== DEFAULT_SORT) params.set('sort', sort);
 		if (q && genre) params.set('genre', genre);
 		if (!q && data.season && data.year) {
 			params.set('season', data.season);
