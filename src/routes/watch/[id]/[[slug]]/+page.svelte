@@ -276,6 +276,7 @@
 	{description}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
+	path="/watch/{anime.id}/{slug}"
 />
 
 <div class="watch-stage relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>

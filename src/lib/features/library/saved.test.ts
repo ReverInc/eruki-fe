@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearSaved, isSaved, loadSaved, readSaved, restoreSaved, save, saved, unsave } from './saved.svelte.ts';
+import { clearSaved, importSaved, isSaved, loadSaved, readSaved, replaceSaved, restoreSaved, save, saved, unsave } from './saved.svelte.ts';
 
 const one = { animeId: 21, romaji: 'One Piece', name: 'ONE PIECE', coverImage: null, coverColor: '#e4a15d' };
 
@@ -64,5 +64,27 @@ describe('saved titles', () => {
 	it('survives unreadable storage', () => {
 		localStorage.setItem('eruki:saved:v1', '{not json');
 		expect(readSaved()).toEqual([]);
+	});
+});
+
+describe('importing saved titles', () => {
+	beforeEach(() => {
+		(globalThis as Record<string, unknown>).localStorage = new MemStorage();
+		loadSaved();
+	});
+
+	it('adds only titles not saved yet, newest first, and can be undone', () => {
+		save(one);
+		const mine = readSaved();
+		const { before, changed } = importSaved([
+			{ ...one, savedAt: '2020-01-01T00:00:00Z' },
+			{ ...one, animeId: 22, name: 'Two', savedAt: '2026-01-01T00:00:00Z' },
+			{ animeId: 'bad' }
+		]);
+		expect(changed).toBe(1);
+		expect(readSaved().map((s) => s.animeId)).toEqual([21, 22]);
+		expect(readSaved()[0]).toEqual(mine[0]);
+		replaceSaved(before);
+		expect(saved.items.map((s) => s.animeId)).toEqual([21]);
 	});
 });

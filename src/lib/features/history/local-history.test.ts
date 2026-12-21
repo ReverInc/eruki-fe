@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { HistoryEntry } from '#lib/domain/progress.ts';
 import {
 	clearLocalHistory,
+	importLocalHistory,
 	readLocalHistory,
+	replaceLocalHistory,
 	removeLocalHistory,
 	restoreLocalHistory,
 	upsertLocalHistory
@@ -117,5 +119,33 @@ describe('local history', () => {
 		delete (globalThis as Record<string, unknown>).localStorage;
 		expect(readLocalHistory()).toEqual([]);
 		expect(() => upsertLocalHistory(entry({}))).not.toThrow();
+	});
+});
+
+describe('importing an export file', () => {
+	it('adds new titles and keeps the newer copy of a title in both', () => {
+		upsertLocalHistory(entry({ animeId: 1, episodeNumber: 5, watchedAt: '2026-08-01T00:00:00Z' }));
+		upsertLocalHistory(entry({ animeId: 2, episodeNumber: 1, watchedAt: '2026-07-01T00:00:00Z' }));
+		const { changed } = importLocalHistory([
+			entry({ animeId: 1, episodeNumber: 2, watchedAt: '2026-06-01T00:00:00Z' }),
+			entry({ animeId: 2, episodeNumber: 4, watchedAt: '2026-09-01T00:00:00Z' }),
+			entry({ animeId: 3, watchedAt: '2026-07-15T00:00:00Z' })
+		]);
+		expect(changed).toBe(2);
+		const h = readLocalHistory();
+		expect(h.map((e) => e.animeId)).toEqual([2, 1, 3]);
+		expect(h.find((e) => e.animeId === 1)?.episodeNumber).toBe(5);
+		expect(h.find((e) => e.animeId === 2)?.episodeNumber).toBe(4);
+	});
+	it('skips rows that are not history entries', () => {
+		const { changed } = importLocalHistory([{ animeId: 'x' }, null, 'nope', entry({ animeId: 9 })]);
+		expect(changed).toBe(1);
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([9]);
+	});
+	it('gives back the old history for an Undo', () => {
+		upsertLocalHistory(entry({ animeId: 1 }));
+		const { before } = importLocalHistory([entry({ animeId: 2 })]);
+		replaceLocalHistory(before);
+		expect(readLocalHistory().map((e) => e.animeId)).toEqual([1]);
 	});
 });

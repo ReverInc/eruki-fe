@@ -113,6 +113,7 @@
 		`${name}, a ${humanizeFormat(anime.format) || 'TV'} anime on Eruki.`}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
+	path="/info/{anime.id}/{slug}"
 />
 
 <div class="relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
