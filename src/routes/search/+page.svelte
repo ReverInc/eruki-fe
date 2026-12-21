@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { goto, refreshAll } from '$app/navigation';
-	import { ArrowClockwiseIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
+	import { ArrowClockwiseIcon, CaretDownIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
 	import { Segmented } from '#lib/components/ui/segmented/index.ts';
 	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import PageLinks from '#lib/ui/PageLinks.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
+	import { GENRES, type Genre } from '#lib/domain/genres.ts';
 	import { clearRecent, loadRecent, rememberQuery, search } from '#lib/features/search/search.svelte.ts';
 	import type { SearchSort } from './+page.server.ts';
 	import type { PageData } from './$types';
@@ -38,13 +39,15 @@
 		{ value: 'START_DATE_DESC', label: 'Newest' }
 	];
 
-	function href(over: { q?: string; sort?: SearchSort; page?: number }): string {
+	function href(over: { q?: string; sort?: SearchSort; genre?: Genre | null; page?: number }): string {
 		const q = over.q ?? data.q;
 		const sort = over.sort ?? data.sort;
+		const genre = over.genre === undefined ? data.genre : over.genre;
 		const page = over.page ?? 1;
 		const params = new URLSearchParams();
 		if (q) params.set('q', q);
 		if (q && sort !== 'POPULARITY_DESC') params.set('sort', sort);
+		if (q && genre) params.set('genre', genre);
 		if (!q && data.season && data.year) {
 			params.set('season', data.season);
 			params.set('year', String(data.year));
@@ -117,13 +120,27 @@
 		</form>
 
 		{#if data.mode === 'search'}
-			<Segmented
-				value={data.sort}
-				options={SORTS}
-				label="Sort results"
-				class="w-fit"
-				onchange={(sort) => goto(href({ sort }), { reset: false })}
-			/>
+			<div class="flex flex-wrap items-center gap-3">
+				<Segmented
+					value={data.sort}
+					options={SORTS}
+					label="Sort results"
+					class="w-fit"
+					onchange={(sort) => goto(href({ sort }), { reset: false })}
+				/>
+				<label class="relative">
+					<span class="sr-only">Genre</span>
+					<select
+						class="select"
+						value={data.genre ?? ''}
+						onchange={(e) => goto(href({ genre: (e.currentTarget.value || null) as Genre | null }), { reset: false })}
+					>
+						<option value="">All genres</option>
+						{#each GENRES as g (g)}<option value={g}>{g}</option>{/each}
+					</select>
+					<CaretDownIcon class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+				</label>
+			</div>
 		{:else if mounted && search.recent.length > 0}
 			<div class="flex flex-wrap items-center gap-2">
 				<h2 class="mr-1 text-label font-semibold text-ink-3">Recent searches</h2>
@@ -153,7 +170,9 @@
 		</Notice>
 	{:else if data.items.length === 0}
 		<Notice
-			title={data.mode === 'search' ? `No titles match “${data.q}”` : 'Nothing to show yet'}
+			title={data.mode === 'search'
+				? `No titles match “${data.q}”${data.genre ? ` in ${data.genre}` : ''}`
+				: 'Nothing to show yet'}
 			body={data.page > 1
 				? 'That was the last page.'
 				: 'Try the English, romaji or Japanese title, or fewer words. Only TV series are listed.'}

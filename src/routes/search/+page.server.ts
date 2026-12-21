@@ -1,12 +1,13 @@
 import type { PageServerLoad } from './$types';
 import { getSeasonal, getTrending, searchAnime, type SearchSort } from '#lib/api/endpoints/anime.ts';
 import type { Anime } from '#lib/api/schemas/anime.ts';
+import { parseGenre } from '#lib/domain/genres.ts';
 import { SEASONS, type Season } from '#lib/domain/season.ts';
 
 /**
  * Which filters survive depends on the route that can serve them:
  *
- * - `q` present  -> `/api/anime/search`, which supports `sort` and `genre`, and
+ * - `q` present  -> `/api/anime/search`, which supports `sort` and `genre` (one), and
  *   rejects anything outside its enums with a 400.
  * - `q` empty    -> `/api/anime/seasonal` when both season and year are set,
  *   otherwise plain `/api/anime/trending`. Neither takes a sort.
@@ -31,6 +32,9 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 		? (sortParam as SearchSort)
 		: 'POPULARITY_DESC';
 
+	// Only search takes a genre, so it is dropped when there is no query.
+	const genre = q ? parseGenre(url.searchParams.get('genre')) : undefined;
+
 	const seasonParam = url.searchParams.get('season');
 	const season: SearchSeason | undefined = (SEASONS as readonly string[]).includes(seasonParam ?? '')
 		? (seasonParam as SearchSeason)
@@ -52,7 +56,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 	try {
 		let res;
 		if (mode === 'search') {
-			res = await searchAnime(ctx, { q, page, perPage: 24, sort });
+			res = await searchAnime(ctx, { q, page, perPage: 24, sort, genre });
 		} else if (season !== undefined && year !== undefined) {
 			res = await getSeasonal(ctx, { season, year, page, perPage: 24 });
 		} else {
@@ -63,6 +67,7 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 		return {
 			q,
 			sort,
+			genre,
 			season,
 			year,
 			page,
@@ -72,6 +77,6 @@ export const load: PageServerLoad = async ({ url, fetch, setHeaders }) => {
 			failed: false
 		};
 	} catch {
-		return { q, sort, season, year, page, items: EMPTY, hasNextPage: false, mode, failed: true };
+		return { q, sort, genre, season, year, page, items: EMPTY, hasNextPage: false, mode, failed: true };
 	}
 };
