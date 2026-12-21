@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	continueEntries,
 	formatClock,
 	nextUp,
 	progressFraction,
@@ -98,4 +99,49 @@ describe('nextUp', () => {
 	it('null without history', () => expect(nextUp(null)).toBeNull());
 	it('the episode part way through', () => expect(nextUp({ episodeNumber: 4, completed: false })).toBe(4));
 	it('the one after a finished episode', () => expect(nextUp({ episodeNumber: 4, completed: true })).toBe(5));
+});
+
+describe('continueEntries', () => {
+	const h = (over: Record<string, unknown>) => ({
+		animeId: 1, episodeNumber: 3, progressSec: 600, durationSec: 1400, completed: false,
+		category: 'sub' as const, watchedAt: '2026-12-01T00:00:00Z', title: 'X', coverImage: null, ...over
+	});
+	const at = (iso: string) => Date.parse(iso) / 1000;
+	const now = at('2026-12-21T00:00:00Z');
+
+	it('keeps unfinished episodes and drops finished ones with nothing new', () => {
+		const out = continueEntries([h({ animeId: 1 }), h({ animeId: 2, completed: true })], [], now);
+		expect(out.map((e) => [e.animeId, e.newEpisode])).toEqual([[1, false]]);
+	});
+
+	it('offers the next episode of a finished one once a later episode has aired', () => {
+		const out = continueEntries(
+			[h({ animeId: 2, episodeNumber: 10, completed: true, progressSec: 1400 })],
+			[{ anime: { id: 2 }, episode: 12, airingAt: at('2026-12-20T00:00:00Z') }, { anime: { id: 2 }, episode: 11, airingAt: at('2026-12-13T00:00:00Z') }],
+			now
+		);
+		expect(out).toHaveLength(1);
+		expect(out[0]).toMatchObject({ episodeNumber: 11, progressSec: 0, durationSec: null, completed: false, newEpisode: true });
+	});
+
+	it('ignores airings in the future and episodes already watched', () => {
+		const out = continueEntries(
+			[h({ animeId: 2, episodeNumber: 10, completed: true })],
+			[{ anime: { id: 2 }, episode: 10, airingAt: at('2026-12-10T00:00:00Z') }, { anime: { id: 2 }, episode: 11, airingAt: at('2026-12-28T00:00:00Z') }],
+			now
+		);
+		expect(out).toEqual([]);
+	});
+
+	it('orders by the later of the last watch and the new airing', () => {
+		const out = continueEntries(
+			[
+				h({ animeId: 1, watchedAt: '2026-12-15T00:00:00Z' }),
+				h({ animeId: 2, episodeNumber: 4, completed: true, watchedAt: '2026-12-01T00:00:00Z' })
+			],
+			[{ anime: { id: 2 }, episode: 5, airingAt: at('2026-12-18T00:00:00Z') }],
+			now
+		);
+		expect(out.map((e) => e.animeId)).toEqual([2, 1]);
+	});
 });
