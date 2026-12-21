@@ -213,7 +213,7 @@
 												<span class="clamp-2 text-card {aired ? 'text-ink-2' : 'text-ink'}"
 													>{name}</span
 												>
-												<span class="dot-sep mt-0.5 block text-label text-ink-3"
+												<span class="dot-sep num mt-0.5 block text-label text-ink-3"
 													><span>Episode {item.episode}</span>{#if aired}<span class="text-accent">Watch now</span
 														>{:else}<span>{startsIn(slot.at * 1000 - nowMs)}</span>{/if}</span
 												>

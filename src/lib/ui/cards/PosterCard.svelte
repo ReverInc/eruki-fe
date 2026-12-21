@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { StarIcon } from 'phosphor-svelte';
 	import Poster from './Poster.svelte';
+	import { episodeCount } from '#lib/domain/episodes.ts';
 	import { infoHref, mainTitle } from '#lib/domain/title.ts';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 
@@ -8,7 +9,7 @@
 	let { anime, eager = false }: { anime: Anime; eager?: boolean } = $props();
 
 	const length = $derived(
-		anime.episodes ? `${anime.episodes} eps` : anime.status === 'RELEASING' ? 'Ongoing' : null
+		anime.episodes ? episodeCount(anime.episodes) : anime.status === 'RELEASING' ? 'Ongoing' : null
 	);
 </script>
 

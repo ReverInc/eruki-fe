@@ -31,7 +31,7 @@
 	import { skipLabels } from '#lib/features/player/skip.ts';
 	import { resumePoint, type HistoryEntry } from '#lib/domain/progress.ts';
 	import { airedDate, airedOnly, isUpcoming } from '#lib/domain/episodes.ts';
-	import { formatDayTime, zoneLabel } from '#lib/domain/airing.ts';
+	import { formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { humanizeFormat, humanizeRelation, isVideoFormat } from '#lib/domain/status.ts';
 	import { metaDescription } from '#lib/domain/text.ts';
 	import { mainTitle } from '#lib/domain/title.ts';
@@ -95,7 +95,7 @@
 			title: `Episode ${ep} hasn’t aired yet`,
 			body:
 				at && mounted
-					? `It airs ${formatDayTime(at)} ${zoneLabel()}.`
+					? `It airs ${formatDayTimeZone(at)}.`
 					: prevEp
 						? `Episode ${prevEp} is the latest one out.`
 						: 'Check back once it airs.'

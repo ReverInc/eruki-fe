@@ -89,7 +89,16 @@ export function newestFirst<T extends { airingAt: number }>(items: T[], limit: n
 	return [...items].sort((a, b) => b.airingAt - a.airingAt).slice(0, limit);
 }
 
-/** "just now", "14m ago", "14h ago", "1 day ago", "3 days ago". For times already past. */
+/** No-break spaces, so a date, or a time and its zone, never wraps apart. */
+const keepTogether = (text: string): string => text.replace(/\s+/g, '\u00a0');
+
+const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+const DATE_YEAR_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/**
+ * "just now", "14m ago", "14h ago", "1 day ago", "6 days ago", then the date:
+ * "12 Aug", or "12 Aug 2025" outside the year of `nowMs`. For times already past.
+ */
 export function formatAgo(unixSec: number, nowMs: number): string {
 	const minutes = Math.floor((nowMs - unixSec * 1000) / 60_000);
 	if (minutes < 1) return 'just now';
@@ -97,7 +106,10 @@ export function formatAgo(unixSec: number, nowMs: number): string {
 	const hours = Math.floor(minutes / 60);
 	if (hours < 24) return `${hours}h ago`;
 	const days = Math.floor(hours / 24);
-	return days === 1 ? '1 day ago' : `${days} days ago`;
+	if (days < 7) return days === 1 ? '1 day ago' : `${days} days ago`;
+	const at = new Date(unixSec * 1000);
+	const fmt = at.getFullYear() === new Date(nowMs).getFullYear() ? DATE_FMT : DATE_YEAR_FMT;
+	return keepTogether(fmt.format(at));
 }
 
 const DAY_FMT = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -105,12 +117,17 @@ const TIME_FMT = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-
 
 /** "Tue 22 Dec" in the runtime's zone. Call it only in the browser. */
 export function formatDay(unixSec: number): string {
-	return DAY_FMT.format(unixSec * 1000).replace(',', '');
+	return keepTogether(DAY_FMT.format(unixSec * 1000).replace(',', ''));
 }
 
 /** "Tue 22 Dec, 14:00" in the runtime's zone. Call it only in the browser. */
 export function formatDayTime(unixSec: number): string {
 	return `${formatDay(unixSec)}, ${TIME_FMT.format(unixSec * 1000)}`;
+}
+
+/** "Tue 22 Dec, 14:00 GMT+7": an air time with the runtime's zone. Call it only in the browser. */
+export function formatDayTimeZone(unixSec: number): string {
+	return `${formatDayTime(unixSec)}\u00a0${zoneLabel()}`;
 }
 
 /** The runtime's zone as an offset, "GMT+7". */

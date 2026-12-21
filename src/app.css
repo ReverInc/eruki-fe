@@ -177,6 +177,16 @@
 		scrollbar-color: var(--color-surface-3) transparent;
 	}
 
+	/* Headings break into lines of even length; paragraphs never end on one short word. */
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+
 	input,
 	textarea {
 		caret-color: var(--color-accent);
@@ -610,7 +620,6 @@
 		border-radius: 999px;
 		padding: 4px 8px;
 		font: 600 var(--text-caption) / 1 var(--font-sans);
-		letter-spacing: 0.02em;
 		color: var(--color-ink);
 		background: color-mix(in srgb, var(--color-canvas) 78%, transparent);
 		backdrop-filter: blur(6px);
