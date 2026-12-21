@@ -89,6 +89,7 @@
 	});
 
 	const unavailable = $derived.by(() => {
+		if (serversFailed) return { title: 'Couldn’t load servers', body: 'Reload the page to try again.' };
 		if (!upcoming || !currentEpisode) return null;
 		const at = currentEpisode.airingAt ?? (next?.episode === ep ? next.airingAt : null);
 		return {
@@ -133,6 +134,8 @@
 	// Starts true: the first paint happens before the embeds effect runs, and a
 	// flash of "No servers" reads as a failure that has not happened yet.
 	let loading = $state(true);
+	// A failed request is not an empty list, so it gets its own message.
+	let serversFailed = $state(false);
 
 	// Category is a provider-list filter applied server-side, so it has to be
 	// resolved into a server list before any iframe exists.
@@ -143,6 +146,7 @@
 		const resume = startAt;
 		let cancelled = false;
 		servers = [];
+		serversFailed = false;
 		if (upcoming) {
 			loading = false;
 			return;
@@ -157,7 +161,7 @@
 			.catch(() => {
 				if (cancelled) return;
 				servers = [];
-				addToast('Couldn’t load servers. Reload the page to try again.', 'error');
+				serversFailed = true;
 			})
 			.finally(() => {
 				if (!cancelled) loading = false;
