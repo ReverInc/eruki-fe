@@ -18,7 +18,8 @@
 		description,
 		image = null,
 		noindex = false,
-		type = 'website'
+		type = 'website',
+		jsonLd = null
 	}: {
 		title: string;
 		description: string;
@@ -26,6 +27,8 @@
 		image?: string | null;
 		noindex?: boolean;
 		type?: 'website' | 'video.tv_show';
+		/** Already escaped by `jsonLdScript`, so it can go into a script tag as is. */
+		jsonLd?: string | null;
 	} = $props();
 
 	const fullTitle = $derived(title === 'Eruki' ? title : `${title} | Eruki`);
@@ -54,5 +57,8 @@
 	<meta name="twitter:description" content={description} />
 	{#if image}
 		<meta name="twitter:image" content={image} />
+	{/if}
+	{#if jsonLd}
+		{@html `<script type="application/ld+json">${jsonLd}</script>`}
 	{/if}
 </svelte:head>
