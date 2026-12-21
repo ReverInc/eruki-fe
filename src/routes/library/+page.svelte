@@ -88,14 +88,26 @@
 		setTimeout(() => URL.revokeObjectURL(url));
 	}
 
+	/** Clears the open tab at once and offers Undo, the same as removing one title. */
 	function clearTab(): void {
 		if (tab === 'history') {
-			if (!confirm("Clear your watch history?\n\nThis removes every title in History from this browser. You can’t undo this, so export first if you want a copy.")) return;
+			const before = entries;
 			clearLocalHistory();
 			entries = [];
+			addToast('History cleared', 'info', {
+				label: 'Undo',
+				run: () => {
+					before.forEach((e, i) => restoreLocalHistory(e, i));
+					entries = readLocalHistory();
+				}
+			});
 		} else {
-			if (!confirm("Clear your saved titles?\n\nThis removes every title in Saved from this browser. You can’t undo this, so export first if you want a copy.")) return;
+			const before = saved.items;
 			clearSaved();
+			addToast('Saved titles cleared', 'info', {
+				label: 'Undo',
+				run: () => before.forEach((t, i) => restoreSaved(t, i))
+			});
 		}
 	}
 
