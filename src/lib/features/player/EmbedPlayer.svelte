@@ -3,6 +3,7 @@
 	import { XIcon } from 'phosphor-svelte';
 	import { isTrustedOrigin, parsePlayerMessage } from './messages';
 	import { ProgressWriter } from './progress-writer';
+	import { playerShortcut } from './shortcuts';
 	import { recordProgress } from '#lib/features/history/history-service.ts';
 	import type { EmbedServer } from '#lib/api/schemas/embeds.ts';
 
@@ -26,6 +27,7 @@
 		startAt = 0,
 		embedFailed = $bindable(false),
 		isFullscreen = $bindable(false),
+		theaterMode = $bindable(false),
 		onended
 	}: {
 		servers: EmbedServer[];
@@ -41,12 +43,12 @@
 		startAt?: number;
 		embedFailed?: boolean;
 		isFullscreen?: boolean;
+		theaterMode?: boolean;
 		/** The provider said the episode finished. Fires once per episode and server. */
 		onended?: () => void;
 	} = $props();
 
 	let containerEl: HTMLDivElement | undefined = $state();
-	let theaterMode = $state(false);
 	let endedFired = false;
 
 	const selected = $derived(servers[selectedIndex] ?? servers[0] ?? null);
@@ -105,9 +107,48 @@
 		isFullscreen = document.fullscreenElement === containerEl;
 	}
 
-	export function toggleTheater(): void {
+	// Theater mode covers the page, so it behaves like a modal dialog: the page
+	// outside the player is inert, focus moves into the player, and leaving
+	// hands focus back to the control that opened it.
+	let theaterOpener: HTMLElement | null = null;
+	let inertPage: HTMLElement[] = [];
+
+	export function toggleTheater(opener?: HTMLElement): void {
+		if (!containerEl) return;
 		theaterMode = !theaterMode;
-		if (typeof document !== 'undefined') document.body.dataset.theater = theaterMode ? 'true' : 'false';
+		document.body.dataset.theater = theaterMode ? 'true' : 'false';
+		if (theaterMode) enterTheater(containerEl, opener);
+		else leaveTheater(containerEl);
+	}
+
+	function enterTheater(player: HTMLElement, opener?: HTMLElement): void {
+		const active = document.activeElement;
+		theaterOpener = opener ?? (active instanceof HTMLElement && active !== document.body ? active : null);
+		// Before the inert pass, which would otherwise take focus off the Theater button and drop it on <body>.
+		player.focus({ preventScroll: true });
+		// The siblings of the player and of each ancestor, up to <body>. Live
+		// regions stay live so toasts are still announced.
+		for (let el: HTMLElement = player; el.parentElement && el !== document.body; el = el.parentElement) {
+			for (const sibling of el.parentElement.children) {
+				if (sibling === el || !(sibling instanceof HTMLElement) || sibling.inert) continue;
+				if (sibling.matches('[aria-live], [role="status"], [role="alert"]')) continue;
+				sibling.inert = true;
+				inertPage.push(sibling);
+			}
+		}
+	}
+
+	function restorePage(): void {
+		for (const el of inertPage) el.inert = false;
+		inertPage = [];
+	}
+
+	function leaveTheater(player: HTMLElement): void {
+		restorePage();
+		// The opener can be gone or hidden by now (the Theater button is hidden below lg).
+		const back = theaterOpener?.isConnected && theaterOpener.getClientRects().length > 0 ? theaterOpener : player;
+		theaterOpener = null;
+		back.focus();
 	}
 
 	// Only the shortcuts that act on our own container survive the embed model.
@@ -120,20 +161,23 @@
 		) {
 			return;
 		}
-		if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-		else if (e.key === 't' || e.key === 'T') toggleTheater();
-		else if (e.key === 'Escape' && theaterMode) toggleTheater();
+		const shortcut = playerShortcut(e);
+		if (shortcut === 'fullscreen') toggleFullscreen();
+		else if (shortcut === 'theater') toggleTheater();
 	}
 
 	function handleWindowKeydown(e: KeyboardEvent): void {
-		// The container only receives keys while focused, and entering theater
-		// mode does not move focus there.
+		// On the window, not the container: a click on the dimmed page behind
+		// the player takes focus off it, and Escape should still leave.
 		if (e.key === 'Escape' && theaterMode) toggleTheater();
 	}
 
 	onDestroy(() => {
 		writer.flush();
-		if (theaterMode && typeof document !== 'undefined') document.body.dataset.theater = 'false';
+		if (theaterMode && typeof document !== 'undefined') {
+			document.body.dataset.theater = 'false';
+			restorePage();
+		}
 	});
 </script>
 
@@ -226,7 +270,7 @@
 			type="button"
 			class="absolute top-3 right-3 z-raised grid size-11 place-items-center rounded-full bg-scrim text-ink transition-colors duration-(--duration-fast) hover:bg-canvas"
 			aria-label="Exit theater mode"
-			onclick={toggleTheater}
+			onclick={() => toggleTheater()}
 		>
 			<XIcon class="size-5" aria-hidden="true" />
 		</button>

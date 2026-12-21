@@ -357,7 +357,8 @@
 	.icon-btn:active {
 		transform: scale(0.92);
 	}
-	.icon-btn:disabled {
+	/* aria-disabled keeps focus on an arrow that disables itself when pressed (Rail). */
+	.icon-btn:is(:disabled, [aria-disabled='true']) {
 		opacity: 0.4;
 		pointer-events: none;
 	}

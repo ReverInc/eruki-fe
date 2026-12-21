@@ -37,7 +37,7 @@
 	}
 
 	function page(dir: 1 | -1): void {
-		if (!list) return;
+		if (!list || (dir === 1 ? atEnd : atStart)) return;
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		list.scrollBy({ left: dir * list.clientWidth * 0.85, behavior: reduce ? 'auto' : 'smooth' });
 	}
@@ -59,7 +59,7 @@
 				class="icon-btn hidden md:inline-grid"
 				aria-label="Scroll {title} back"
 				aria-controls="{id}-list"
-				disabled={atStart}
+				aria-disabled={atStart}
 				onclick={() => page(-1)}><CaretLeftIcon aria-hidden="true" /></button
 			>
 			<button
@@ -67,7 +67,7 @@
 				class="icon-btn hidden md:inline-grid"
 				aria-label="Scroll {title} forward"
 				aria-controls="{id}-list"
-				disabled={atEnd}
+				aria-disabled={atEnd}
 				onclick={() => page(1)}><CaretRightIcon aria-hidden="true" /></button
 			>
 		{/snippet}

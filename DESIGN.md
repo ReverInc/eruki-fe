@@ -356,11 +356,11 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 | Hover | Tailwind's `hover:`, which only applies on devices that can hover. In CSS, `:hover` goes inside `@media (hover: hover)`, or a tapped card stays lifted on a phone. Hover is never the only way to reach something: the Continue card's remove button is always visible on touch. |
 | Focus | The global 2px `accent` outline, 3px outside the element; elements with square corners get `rounded-sm` on it. Text fields and the select use a 2px `accent` ring inside their edge instead (`focus:ring-2 focus:ring-inset focus:ring-accent`), since an outline around a field reads as a second border. The player draws a 2px `accent` ring on its edge. |
 | Press | Buttons scale to 0.97, round icon buttons and tab bar items to 0.92, cards to 0.985: the bigger the thing, the less it moves. The primary button also darkens to `accent-press`. |
-| Disabled | 40% opacity, with no hover change. |
+| Disabled | 40% opacity, with no hover change. A control that can disable itself while focused, like a rail arrow at the end of its row, uses `aria-disabled="true"` and ignores the press instead of `disabled`, so keyboard focus stays on it. |
 
 Targets are at least 44px on coarse pointers and 24px with a mouse. A control drawn smaller adds a touch size: `size-8 pointer-coarse:size-11`.
 
-`pnpm check:states` fails on `:hover` outside `@media (hover: hover)`, on buttons and links sized under 44px by `size-*` or `h-*` with no `pointer-coarse:` size, and on a disabled opacity other than 40%. Targets sized only by padding aren't measured, so check those by eye.
+`pnpm check:states` fails on `:hover` outside `@media (hover: hover)`, on buttons and links sized under 44px by `size-*` or `h-*` with no `pointer-coarse:` size, and on a disabled or `aria-disabled` opacity other than 40%. Targets sized only by padding aren't measured, so check those by eye.
 
 ## Layers
 
