@@ -240,7 +240,7 @@ test('search offers sorting only for a query', async ({ page }) => {
 	await page.goto('/search?q=frieren');
 	const sort = page.getByRole('group', { name: 'Sort results' });
 	await expect(sort).toBeVisible();
-	await expect(sort.getByRole('radio', { name: 'Popular' })).toHaveAttribute('aria-checked', 'true');
+	await expect(sort.getByRole('radio', { name: 'Best match' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('info page shows key facts, more details and the episode list', async ({ page }) => {
@@ -293,4 +293,13 @@ test('shared links carry a real preview card', async ({ page }) => {
 	// Per-browser routes stay out of the index.
 	await page.goto('/library');
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
+
+test('a title page names one canonical address whatever the slug', async ({ page }) => {
+	// Continue cards slug the English title, the episode list the romaji one;
+	// both must point search engines at the same address.
+	await page.goto('/info/1535/some-other-slug');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/info\/1535\/death-note$/);
+	await page.goto('/watch/1535?ep=2');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/watch\/1535\/death-note$/);
 });

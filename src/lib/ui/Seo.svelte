@@ -19,6 +19,7 @@
 		image = null,
 		noindex = false,
 		type = 'website',
+		path = null,
 		jsonLd = null
 	}: {
 		title: string;
@@ -27,12 +28,18 @@
 		image?: string | null;
 		noindex?: boolean;
 		type?: 'website' | 'video.tv_show';
+		/**
+		 * The one address for this page, when several resolve to it. A title is
+		 * reachable under any slug (English, romaji, none), so its pages pass the
+		 * romaji one here; otherwise each variant would name itself canonical.
+		 */
+		path?: string | null;
 		/** Already escaped by `jsonLdScript`, so it can go into a script tag as is. */
 		jsonLd?: string | null;
 	} = $props();
 
 	const fullTitle = $derived(title === 'Eruki' ? title : `${title} | Eruki`);
-	const canonical = $derived(`${page.url.origin}${page.url.pathname}`);
+	const canonical = $derived(`${page.url.origin}${path ?? page.url.pathname}`);
 </script>
 
 <svelte:head>

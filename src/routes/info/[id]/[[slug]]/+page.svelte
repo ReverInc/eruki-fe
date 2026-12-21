@@ -115,6 +115,7 @@
 		`${name}, a ${humanizeFormat(anime.format) || 'TV'} anime on Eruki.`}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
+	path="/info/{anime.id}/{slug}"
 	jsonLd={jsonLdScript(titleJsonLd(anime, `${page.url.origin}/info/${anime.id}/${slug}`))}
 />
 
