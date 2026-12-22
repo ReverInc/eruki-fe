@@ -3,7 +3,7 @@
 	import { XIcon } from 'phosphor-svelte';
 	import { isTrustedOrigin, parsePlayerMessage } from './messages';
 	import { ProgressWriter } from './progress-writer';
-	import { playerShortcut } from './shortcuts';
+	import { isTypingTarget, playerShortcut } from './shortcuts';
 	import { recordProgress } from '#lib/features/history/history-service.ts';
 	import type { EmbedServer } from '#lib/api/schemas/embeds.ts';
 
@@ -156,27 +156,21 @@
 		back.focus();
 	}
 
-	// Only the shortcuts that act on our own container survive the embed model.
-	function handleKeydown(e: KeyboardEvent): void {
-		const target = e.target;
-		if (
-			target instanceof HTMLInputElement ||
-			target instanceof HTMLSelectElement ||
-			target instanceof HTMLTextAreaElement
-		) {
+	// On the window, not the container: the keys should work with focus anywhere
+	// on the watch page, and a click on the dimmed page behind theater mode takes
+	// focus off the player while Escape should still leave. Keys pressed inside
+	// the provider's iframe never reach us; that is the embed model, not a bug.
+	function handleWindowKeydown(e: KeyboardEvent): void {
+		if (e.key === 'Escape' && theaterMode) {
+			toggleTheater();
 			return;
 		}
+		if (e.defaultPrevented || isTypingTarget(e.target)) return;
 		const shortcut = playerShortcut(e);
 		if (shortcut === 'fullscreen') toggleFullscreen();
 		else if (shortcut === 'theater') toggleTheater();
 		else if (shortcut === 'next') onnext?.();
 		else if (shortcut === 'previous') onprevious?.();
-	}
-
-	function handleWindowKeydown(e: KeyboardEvent): void {
-		// On the window, not the container: a click on the dimmed page behind
-		// the player takes focus off it, and Escape should still leave.
-		if (e.key === 'Escape' && theaterMode) toggleTheater();
 	}
 
 	onDestroy(() => {
@@ -191,7 +185,7 @@
 <svelte:window onmessage={handleMessage} onkeydown={handleWindowKeydown} />
 <svelte:document onfullscreenchange={handleFullscreenChange} />
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -- the container is focusable so f/t reach it; the video itself is inside a cross-origin iframe and exposes no controls to us -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -- the container takes focus in theater mode, which behaves like a dialog; the video itself is inside a cross-origin iframe and exposes no controls to us -->
 <div
 	bind:this={containerEl}
 	class={[
@@ -202,7 +196,6 @@
 	role="region"
 	aria-label="Video player, episode {episodeNumber}"
 	tabindex="0"
-	onkeydown={handleKeydown}
 >
 	{#if unavailable}
 		<div class="player-note">
