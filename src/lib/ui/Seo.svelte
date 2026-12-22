@@ -19,7 +19,8 @@
 		image = null,
 		noindex = false,
 		type = 'website',
-		path = null
+		path = null,
+		jsonLd = null
 	}: {
 		title: string;
 		description: string;
@@ -33,6 +34,8 @@
 		 * romaji one here; otherwise each variant would name itself canonical.
 		 */
 		path?: string | null;
+		/** Already escaped by `jsonLdScript`, so it can go into a script tag as is. */
+		jsonLd?: string | null;
 	} = $props();
 
 	const fullTitle = $derived(title === 'Eruki' ? title : `${title} | Eruki`);
@@ -61,5 +64,8 @@
 	<meta name="twitter:description" content={description} />
 	{#if image}
 		<meta name="twitter:image" content={image} />
+	{/if}
+	{#if jsonLd}
+		{@html `<script type="application/ld+json">${jsonLd}</script>`}
 	{/if}
 </svelte:head>

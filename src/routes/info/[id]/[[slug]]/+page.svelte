@@ -7,6 +7,8 @@
 	import Art from '#lib/ui/Art.svelte';
 	import Rail from '#lib/ui/Rail.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
+	import { jsonLdScript, titleJsonLd } from '#lib/domain/structured-data.ts';
+	import { page } from '$app/state';
 	import Poster from '#lib/ui/cards/Poster.svelte';
 	import EpisodesSection from '#lib/features/info/EpisodesSection.svelte';
 	import RelatedList from '#lib/features/info/RelatedList.svelte';
@@ -114,6 +116,7 @@
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
 	path="/info/{anime.id}/{slug}"
+	jsonLd={jsonLdScript(titleJsonLd(anime, `${page.url.origin}/info/${anime.id}/${slug}`))}
 />
 
 <div class="relative isolate overflow-x-clip" style:--tint-raw={tint ?? undefined}>
