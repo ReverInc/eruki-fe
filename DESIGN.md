@@ -238,6 +238,7 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Continue card | custom | 16:9 art (the title's banner, else its cover behind the tint), progress bar along the bottom edge, opens `/watch`; the line under the name says the time left, or what comes next: "Next episode", "New episode", "2 new episodes", "Next season"; the remove button shows on hover or focus with a mouse and is always visible on touch |
 | Episode row | custom | Number in the display face, title, date; current row is `surface-3` with a 3px accent bar; unaired row has a lock and is not a link |
 | Hero | custom | 440px desktop, 380px phone; up to 4 discovery slides, only titles with a banner (a cover stands in only when none has one), titles already in Continue watching go last; advances every 8s while the active pager segment fills, pauses on mouse hover, focus inside or a hidden tab, and stops once the viewer uses the pager, arrow keys or a swipe; reduced motion never rotates; 400ms crossfade |
+| Title list | custom | Watch order and Related on the title page: rows of cover, name and a meta line, each opening a title page. In Watch order the current title is `surface-3` and not a link, a film or special that isn't on Eruki is an outlined row with no arrow, and a long series opens on the six titles around the current one |
 | Disclosure | `Collapsible` | "Read more" on synopses over 4 lines, "More details", cast, playback options; caret turns on open |
 | Episode jump | `Input` | Only for series over 24 episodes |
 | Header | custom | Transparent over the hero, `surface-1` at 92% with blur after 24px of scroll |
@@ -269,7 +270,7 @@ Four corner shapes. `pnpm check:radius` fails on any other: arbitrary `rounded-[
 - Anything that bleeds to the screen edge, like a rail, uses `margin-inline: calc(-1 * var(--gutter))` and pads by `var(--gutter)`. It reads `--gutter` from the `.wrap` it sits in and never sets its own, so it lines up in both frames.
 - A grid that holds rails or long text sets its column with `grid-cols-1` (`minmax(0, 1fr)`), so a wide child can't stretch it past the screen.
 - Home order: hero, Continue watching (only with history), Latest episodes, Airing next, Popular this season. Continue watching starts above the fold at 1440×900.
-- Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button, synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Related; cast is collapsed; recommendations last.
+- Title page: cover, title, one other title (romaji), score, studio and episodes, genres, one primary button (a later season adds which part it is and links the first one, for someone new to the series), synopsis (4 lines, then "Read more"), "More details" (Japanese title, season, length, tags). Then episodes, with the next air time in their heading, beside Watch order, the trailer and Related; cast is collapsed; recommendations last.
 - Watch page: the player column is capped at `(100dvh − 172px) × 16/9`, with the episode list to its right at the same height, opened scrolled to the current episode. Under the player: previous and next episode, Sub/Dub and a Playback button that opens auto-next, skip intro and server. A "Not playing, or can't pause? Try another server" link opens the same panel, and the server picked there is remembered for later episodes. Details and recommendations sit below the fold.
 - Skip intro and the next-episode prompt appear on the player only when the API gives intro or outro times; don't fake them.
 - Sections are separated by space (`section`, 56px, 40px on phones), not borders or boxes.
@@ -335,7 +336,7 @@ Three steps, from low to high: canvas, surface-1, surface-2 and 3. Use colour fo
 
 | Utility | Ratio | Use |
 |---|---|---|
-| `aspect-poster` | 2:3 (`--aspect-poster`) | Covers: poster cards, the title and watch page covers, and every list thumbnail (`aspect-poster w-11` in rows, `w-14` in Related). |
+| `aspect-poster` | 2:3 (`--aspect-poster`) | Covers: poster cards, the title and watch page covers, and every list thumbnail (`aspect-poster w-11` in rows, `w-14` in Watch order and Related). |
 | `aspect-video` | 16:9 | Banners and stills: episode and Continue cards, title page episode rows, the trailer, the player. |
 
 - Size art by width and a shape token, never a fixed height and width, so a cover is never cropped out of shape. Art that fills a box sits `absolute inset-0`; cast photos are square (`size-14`).

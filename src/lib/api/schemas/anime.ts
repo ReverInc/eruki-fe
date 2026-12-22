@@ -137,6 +137,23 @@ export const EpisodesResponseSchema = z.looseObject({
 	provisional: z.boolean()
 });
 
+/** One title of a series, in watch order. */
+export const SeriesEntrySchema = z.looseObject({
+	id: z.number(),
+	title: AnimeSchema.shape.title,
+	coverImage: z.string().nullable(),
+	coverColor: z.string().nullable(),
+	format: z.string().nullable(),
+	status: z.string().nullable(),
+	season: z.string().nullable(),
+	seasonYear: z.number().nullable(),
+	episodes: z.number().nullable(),
+	/** False for a film or special: it belongs in the order, but has no page here. */
+	available: z.boolean()
+});
+
+export const SeriesResponseSchema = z.looseObject({ items: z.array(SeriesEntrySchema) });
+
 export const ScheduleItemSchema = z.looseObject({
 	episode: z.number(),
 	airingAt: z.number(),
@@ -177,6 +194,7 @@ export type AnimeListResponse = z.infer<typeof AnimeListResponseSchema>;
 export type AnimeDetail = z.infer<typeof AnimeDetailSchema>;
 export type Relation = z.infer<typeof RelationSchema>;
 export type Recommendation = z.infer<typeof RecommendationSchema>;
+export type SeriesEntry = z.infer<typeof SeriesEntrySchema>;
 export type Character = z.infer<typeof CharacterSchema>;
 export type Episode = z.infer<typeof EpisodeSchema>;
 export type EpisodesResponse = z.infer<typeof EpisodesResponseSchema>;
