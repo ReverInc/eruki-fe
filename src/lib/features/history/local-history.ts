@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { HistoryEntry } from '#lib/domain/progress.ts';
+import { isNearEnd, type HistoryEntry } from '#lib/domain/progress.ts';
 
 const STORAGE_KEY = 'eruki:history:v1';
 const MAX_ENTRIES = 100;
@@ -13,7 +13,8 @@ const EntrySchema = z.object({
 	category: z.enum(['sub', 'dub']),
 	watchedAt: z.string(),
 	title: z.string().nullable(),
-	coverImage: z.string().nullable()
+	coverImage: z.string().nullable(),
+	hidden: z.boolean().optional()
 }) satisfies z.ZodType<HistoryEntry>;
 
 // SSR has no localStorage, and blocked storage (private mode, disabled
@@ -26,7 +27,11 @@ function storage(): Storage | null {
 	}
 }
 
-/** Invalid entries are dropped one by one, so one bad row does not cost the rest. */
+/**
+ * Invalid entries are dropped one by one, so one bad row does not cost the rest.
+ * An episode left in its closing credits reads as finished, whether or not the
+ * player said so.
+ */
 export function readLocalHistory(): HistoryEntry[] {
 	let parsed: unknown;
 	try {
@@ -39,7 +44,7 @@ export function readLocalHistory(): HistoryEntry[] {
 	if (!Array.isArray(parsed)) return [];
 	return parsed.flatMap((item) => {
 		const result = EntrySchema.safeParse(item);
-		return result.success ? [result.data] : [];
+		return result.success ? [{ ...result.data, completed: result.data.completed || isNearEnd(result.data) }] : [];
 	});
 }
 
@@ -54,6 +59,15 @@ function writeLocalHistory(entries: HistoryEntry[]): void {
 export function upsertLocalHistory(entry: HistoryEntry): void {
 	const rest = readLocalHistory().filter((e) => e.animeId !== entry.animeId);
 	writeLocalHistory([entry, ...rest].slice(0, MAX_ENTRIES));
+}
+
+/**
+ * Keeps a title in history but off Continue watching until it is watched again.
+ * Deleting it instead would bring a second season straight back, offered as
+ * what follows the first.
+ */
+export function hideFromContinue(animeId: number, hidden = true): void {
+	writeLocalHistory(readLocalHistory().map((e) => (e.animeId === animeId ? { ...e, hidden } : e)));
 }
 
 /** Returns what was removed and where, so an Undo can put it back. */

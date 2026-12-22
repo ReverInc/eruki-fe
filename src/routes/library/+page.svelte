@@ -15,6 +15,7 @@
 	import Poster from '#lib/ui/cards/Poster.svelte';
 	import {
 		clearLocalHistory,
+		hideFromContinue,
 		importLocalHistory,
 		readLocalHistory,
 		removeLocalHistory,
@@ -31,25 +32,30 @@
 		unsave as unsaveTitle
 	} from '#lib/features/library/saved.svelte.ts';
 	import { formatAgo } from '#lib/domain/airing.ts';
-	import { displayTitle, watchHref, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { continueEntries, displayTitle, watchHref, type ContinueEntry, type HistoryEntry } from '#lib/domain/progress.ts';
+	import { readTitleUpdates, refreshTitleUpdates } from '#lib/features/history/title-updates.ts';
+	import type { TitleUpdate } from '#lib/api/schemas/anime.ts';
 	import { slugify } from '#lib/domain/slug.ts';
 
 	/** Everything here lives in this browser only, so the page fills in after mount. */
 	let entries = $state<HistoryEntry[]>([]);
 	let ready = $state(false);
 	let nowMs = $state(0);
+	let updates = $state.raw(new Map<number, TitleUpdate>());
 
 	onMount(() => {
 		entries = readLocalHistory();
+		updates = readTitleUpdates();
+		void refreshTitleUpdates(entries.map((e) => e.animeId)).then((latest) => (updates = latest));
 		loadSaved();
 		nowMs = Date.now();
 		ready = true;
 	});
 
 	const tab = $derived(page.url.searchParams.get('tab') === 'saved' ? 'saved' : 'history');
-	// In-progress episodes are cards; finished ones a compact list, so nothing shows twice.
-	const continuing = $derived(entries.filter((e) => !e.completed));
-	const finished = $derived(entries.filter((e) => e.completed));
+	// A title with more to watch is a card and the rest a compact list, so nothing shows twice.
+	const continuing = $derived(continueEntries(entries, updates, [], nowMs / 1000));
+	const watched = $derived(entries.filter((e) => !continuing.some((c) => c.animeId === e.animeId)));
 
 	let pageEl = $state<HTMLElement>();
 	/** The empty state, once the last item in a tab is gone (Notice is focusable for this). */
@@ -58,16 +64,33 @@
 	const glide = { duration: motionMs('slow'), easing: easeInOut };
 	const leave = { duration: motionMs('fast') };
 
+	/** Focus after a removal: the neighbour, else a heading, else the empty state. */
+	function focusAfter(next: number | undefined, headings: string[]): void {
+		focusFirst(pageEl, [...(next === undefined ? [] : [removeButton(next)]), ...headings, NOTICE]);
+	}
+
+	function removeCard(card: ContinueEntry): void {
+		const next = neighbourId(continuing, card.animeId);
+		const focused = holdsFocus(pageEl, card.animeId);
+		hideFromContinue(card.historyId);
+		entries = readLocalHistory();
+		if (focused) focusAfter(next, ['#continue-title', '#watched-title']);
+		addToast(`${displayTitle(card)} removed from Continue watching`, 'info', {
+			label: 'Undo',
+			run: () => {
+				hideFromContinue(card.historyId, false);
+				entries = readLocalHistory();
+				focusFirst(pageEl, [removeButton(card.animeId)]);
+			}
+		});
+	}
+
 	function removeEntry(animeId: number): void {
-		const done = finished.some((e) => e.animeId === animeId);
-		const next = neighbourId(done ? finished : continuing, animeId);
+		const next = neighbourId(watched, animeId);
 		const focused = holdsFocus(pageEl, animeId);
 		const removed = removeLocalHistory(animeId);
-		entries = entries.filter((e) => e.animeId !== animeId);
-		if (focused) {
-			const headings = done ? ['#finished-title', '#continue-title'] : ['#continue-title', '#finished-title'];
-			focusFirst(pageEl, [...(next === undefined ? [] : [removeButton(next)]), ...headings, NOTICE]);
-		}
+		entries = readLocalHistory();
+		if (focused) focusAfter(next, ['#watched-title', '#continue-title']);
 		if (!removed) return;
 		addToast(`${displayTitle(removed.entry)} removed from History`, 'info', {
 			label: 'Undo',
@@ -182,7 +205,7 @@
 		<div>
 			<p class="eyebrow mb-item">Library</p>
 			<h1 class="font-display text-display">Your library</h1>
-			<p class="mt-item text-label text-ink-3">Kept in this browser only. Export it to keep a copy, and import that copy in any browser.</p>
+			<p class="mt-item text-label text-ink-3">Kept in this browser. Eruki checks these titles for new episodes and suggestions without storing your list. Export it to keep a copy, and import that copy in any browser.</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
@@ -260,18 +283,18 @@
 						<ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
 							{#each continuing as entry (entry.animeId)}
 								<li data-anime-id={entry.animeId} animate:flip={glide} out:fade={leave}>
-									<ContinueCard {entry} onremove={removeEntry} />
+									<ContinueCard {entry} onremove={removeCard} />
 								</li>
 							{/each}
 						</ul>
 					</section>
 				{/if}
 
-				{#if finished.length > 0}
-					<section aria-labelledby="finished-title" class="grid gap-group">
-						<h2 id="finished-title" class="font-display text-heading" tabindex="-1">Finished</h2>
-						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 ring ring-line', finished.length > 1 && 'lg:grid-cols-2']}>
-							{#each finished as entry (entry.animeId)}
+				{#if watched.length > 0}
+					<section aria-labelledby="watched-title" class="grid gap-group">
+						<h2 id="watched-title" class="font-display text-heading" tabindex="-1">Watched</h2>
+						<ul class={['grid overflow-hidden rounded-lg bg-surface-1 ring ring-line', watched.length > 1 && 'lg:grid-cols-2']}>
+							{#each watched as entry (entry.animeId)}
 								{@const name = displayTitle(entry)}
 								<li
 									class="group relative flex items-center border-b border-line bg-surface-1 transition-colors hover:bg-surface-2"
@@ -284,7 +307,7 @@
 										<span class="min-w-0">
 											<span class="clamp-1 text-card {entry.title ? 'text-ink' : 'text-ink-2 italic'}">{name}</span>
 											<span class="dot-sep num mt-0.5 block text-label text-ink-3"
-												><span>Watched Ep {entry.episodeNumber}</span><span>{entry.category === 'dub' ? 'Dub' : 'Sub'}</span
+												><span>{entry.completed ? 'Watched' : 'Stopped at'} Ep {entry.episodeNumber}</span><span>{entry.category === 'dub' ? 'Dub' : 'Sub'}</span
 												><span>{formatAgo(Math.floor(Date.parse(entry.watchedAt) / 1000), nowMs)}</span></span
 											>
 										</span>

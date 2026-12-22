@@ -1,9 +1,10 @@
-import { apiGet, type Ctx } from '../client';
+import { apiGet, apiSend, type Ctx } from '../client';
 import {
 	AnimeDetailSchema,
 	AnimeListResponseSchema,
 	EpisodesResponseSchema,
-	ScheduleResponseSchema
+	ScheduleResponseSchema,
+	TitleUpdatesResponseSchema
 } from '../schemas/anime';
 
 /**
@@ -99,4 +100,9 @@ export function getAnimeDetail(ctx: Ctx, id: number) {
 
 export function getEpisodes(ctx: Ctx, id: number, init?: RequestInit) {
 	return apiGet(ctx, `/api/anime/${id}/episodes`, EpisodesResponseSchema, { init });
+}
+
+/** What is out for each title, 100 ids at most. A POST, so the ids stay out of server logs. */
+export function getTitleUpdates(ctx: Ctx, ids: number[]) {
+	return apiSend(ctx, '/api/anime/updates', TitleUpdatesResponseSchema, { method: 'POST', body: { ids } });
 }

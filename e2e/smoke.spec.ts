@@ -38,7 +38,7 @@ test('continue watching reads unfinished history from this browser', async ({ pa
 			'eruki:history:v1',
 			JSON.stringify([
 				{ ...base, animeId: 1535, title: 'Death Note', completed: false },
-				{ ...base, animeId: 21, title: 'One Piece', completed: true }
+				{ ...base, animeId: 1, title: 'Cowboy Bebop', episodeNumber: 26, completed: true }
 			])
 		);
 	});
@@ -46,7 +46,8 @@ test('continue watching reads unfinished history from this browser', async ({ pa
 
 	const section = page.locator('section', { hasText: 'Continue watching' });
 	await expect(section.locator('a[href^="/watch/1535/"]')).toBeVisible();
-	await expect(section.locator('a[href^="/watch/21/"]')).toHaveCount(0);
+	// Watched to its last episode, with no next season.
+	await expect(section.locator('a[href^="/watch/1/"]')).toHaveCount(0);
 
 	// Removing the last item hides the rail, and the removal survives a reload.
 	await section.getByRole('button', { name: 'Remove Death Note from Continue watching' }).click();

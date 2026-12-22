@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { HistoryEntry } from '#lib/domain/progress.ts';
 import {
 	clearLocalHistory,
+	hideFromContinue,
 	importLocalHistory,
 	readLocalHistory,
 	replaceLocalHistory,
@@ -31,6 +32,11 @@ describe('local history', () => {
 		upsertLocalHistory(entry({ animeId: 7 }));
 		expect(readLocalHistory()).toHaveLength(1);
 		expect(readLocalHistory()[0].animeId).toBe(7);
+	});
+	it('reads an episode left in its closing credits as finished', () => {
+		upsertLocalHistory(entry({ animeId: 1, progressSec: 1300 }));
+		upsertLocalHistory(entry({ animeId: 2, progressSec: 1200 }));
+		expect(readLocalHistory().map((e) => [e.animeId, e.completed])).toEqual([[2, false], [1, true]]);
 	});
 	it('replaces same anime, newest first', () => {
 		upsertLocalHistory(entry({ animeId: 1, episodeNumber: 1 }));
@@ -120,6 +126,17 @@ describe('local history', () => {
 		expect(readLocalHistory()).toEqual([]);
 		expect(() => upsertLocalHistory(entry({}))).not.toThrow();
 	});
+});
+
+it('hiding keeps a title in history until it is watched again', () => {
+	upsertLocalHistory(entry({ animeId: 1 }));
+	hideFromContinue(1);
+	expect(readLocalHistory()).toMatchObject([{ animeId: 1, hidden: true }]);
+	hideFromContinue(1, false);
+	expect(readLocalHistory()[0]!.hidden).toBe(false);
+	hideFromContinue(1);
+	upsertLocalHistory(entry({ animeId: 1, episodeNumber: 9 }));
+	expect(readLocalHistory()[0]!.hidden).toBeUndefined();
 });
 
 describe('importing an export file', () => {
