@@ -1,3 +1,5 @@
+import type { TitleUpdate } from '#lib/api/schemas/anime.ts';
+import { mainTitle } from './title.ts';
 import { slugify } from './slug';
 
 export interface HistoryEntry {
@@ -11,6 +13,8 @@ export interface HistoryEntry {
 	/** `null` when the player had no title to record; never a fabricated name. */
 	title: string | null;
 	coverImage: string | null;
+	/** Taken off Continue watching. Watching the title again brings it back. */
+	hidden?: boolean;
 }
 
 /** Shown for an entry stored without a title, rather than inventing one. */
@@ -29,14 +33,19 @@ export function watchHref(entry: HistoryEntry): string {
 	return `/watch/${entry.animeId}${slug}?ep=${entry.episodeNumber}&cat=${entry.category}`;
 }
 
+/**
+ * True in the last stretch of an episode: the closing credits and the preview
+ * after them. Most people leave there, and only some players report an end.
+ */
+export function isNearEnd(e: { progressSec: number; durationSec: number | null }): boolean {
+	if (e.durationSec === null) return false;
+	const stretch = Math.max(e.durationSec * 0.05, Math.min(120, e.durationSec * 0.1));
+	return e.durationSec - e.progressSec <= stretch;
+}
+
 export function resumePoint(e: { progressSec: number; durationSec: number | null; completed: boolean }): number {
-	if (e.completed) return 0;
+	if (e.completed || isNearEnd(e)) return 0;
 	if (e.progressSec < 15) return 0;
-	if (e.durationSec !== null) {
-		const remaining = e.durationSec - e.progressSec;
-		const nearEndThreshold = Math.max(e.durationSec * 0.05, 60);
-		if (remaining <= nearEndThreshold) return 0;
-	}
 	return Math.max(0, e.progressSec - 3);
 }
 
@@ -121,43 +130,87 @@ export function nextUp(entry: { episodeNumber: number; completed: boolean } | nu
 	return entry.completed ? entry.episodeNumber + 1 : entry.episodeNumber;
 }
 
-/** A Continue watching card: an unfinished episode, or the next one of a finished episode once it has aired. */
-export type ContinueEntry = HistoryEntry & { newEpisode: boolean };
+type Airing = { anime: { id: number }; episode: number; airingAt: number };
+
+/** A Continue watching card: an unfinished episode, or what comes after a finished one. */
+export type ContinueEntry = HistoryEntry & {
+	/** The history entry the card stands for. The card's own `animeId` differs when it offers the next season. */
+	historyId: number;
+	/** What the card offers, in words, when it isn't an unfinished episode. */
+	cue: string | null;
+	/** Wide art and colour, when the catalogue has told us. History stores only the cover. */
+	bannerImage: string | null;
+	coverColor: string | null;
+};
 
 /**
- * Unfinished episodes, plus the episode after each finished one that the
- * airings show is out, newest activity first. A finished weekly show would
- * otherwise drop off home the moment its episode ends, and never come back
- * when the next one airs.
+ * The titles to pick up again, newest activity first: unfinished episodes, the
+ * next episode of a finished one, and the next season after a last episode.
+ *
+ * `updates` says what is out for each title. A title without one falls back to
+ * `aired`, the recent airings a page already holds, which only knows about
+ * titles that aired in the last few days.
  */
 export function continueEntries(
 	history: HistoryEntry[],
-	aired: { anime: { id: number }; episode: number; airingAt: number }[],
+	updates: Map<number, TitleUpdate>,
+	aired: Airing[],
 	nowSec: number
 ): ContinueEntry[] {
-	const byAnime = new Map<number, { episode: number; airingAt: number }[]>();
-	for (const a of aired) {
-		if (a.airingAt > nowSec) continue;
-		const list = byAnime.get(a.anime.id) ?? [];
-		list.push(a);
-		byAnime.set(a.anime.id, list);
-	}
-	const ranked = history.flatMap((e) => {
-		const watched = Date.parse(e.watchedAt) / 1000;
-		if (!e.completed) return [{ entry: { ...e, newEpisode: false }, at: watched }];
-		const later = (byAnime.get(e.animeId) ?? []).filter((a) => a.episode > e.episodeNumber);
-		if (later.length === 0) return [];
-		// Episodes air in order, so the one after the last watched is out whenever a later one is.
-		const next = later.reduce((a, b) => (b.episode < a.episode ? b : a));
-		const entry: ContinueEntry = {
+	// Titles with a card or history of their own; a sequel is offered once, and only when it's not among them.
+	const started = new Set(history.map((e) => e.animeId));
+	const ranked = history.flatMap((e): { card: ContinueEntry; at: number }[] => {
+		if (e.hidden) return [];
+		const update = updates.get(e.animeId);
+		const at = Date.parse(e.watchedAt) / 1000;
+		const card: ContinueEntry = {
 			...e,
-			episodeNumber: e.episodeNumber + 1,
-			progressSec: 0,
-			durationSec: null,
-			completed: false,
-			newEpisode: true
+			historyId: e.animeId,
+			cue: null,
+			bannerImage: update?.bannerImage ?? null,
+			coverColor: update?.coverColor ?? null
 		};
-		return [{ entry, at: Math.max(watched, next.airingAt) }];
+		if (!e.completed) return [{ card, at }];
+
+		const newest = update ? { episode: update.aired, airingAt: update.airedAt } : newestIn(aired, e.animeId, nowSec);
+		const fresh = { progressSec: 0, durationSec: null, completed: false };
+		if (newest && newest.episode > e.episodeNumber) {
+			const waiting = newest.episode - e.episodeNumber;
+			// News is for a viewer who had seen all there was: a long show left at episode 3 airs every week too.
+			const isNews = waiting <= 2 && newest.airingAt !== null && newest.airingAt > at;
+			const cue = !isNews ? 'Next episode' : waiting === 1 ? 'New episode' : '2 new episodes';
+			return [
+				{
+					card: { ...card, ...fresh, episodeNumber: e.episodeNumber + 1, cue },
+					at: isNews ? newest.airingAt! : at
+				}
+			];
+		}
+
+		const sequel = update?.sequel;
+		if (!sequel || sequel.aired === 0 || started.has(sequel.id)) return [];
+		started.add(sequel.id);
+		return [
+			{
+				card: {
+					...card,
+					...fresh,
+					animeId: sequel.id,
+					episodeNumber: 1,
+					title: mainTitle(sequel.title),
+					coverImage: sequel.coverImage,
+					bannerImage: sequel.bannerImage,
+					coverColor: sequel.coverColor,
+					cue: 'Next season'
+				},
+				at
+			}
+		];
 	});
-	return ranked.sort((a, b) => b.at - a.at).map((r) => r.entry);
+	return ranked.sort((a, b) => b.at - a.at).map((r) => r.card);
+}
+
+function newestIn(aired: Airing[], animeId: number, nowSec: number): Airing | null {
+	const out = aired.filter((a) => a.anime.id === animeId && a.airingAt <= nowSec);
+	return out.length > 0 ? out.reduce((a, b) => (b.episode > a.episode ? b : a)) : null;
 }

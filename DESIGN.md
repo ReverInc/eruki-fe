@@ -235,7 +235,7 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Segmented control | `ToggleGroup` | `rounded-full` track, for Sub/Dub and similar two- or three-way choices |
 | Toggle | `Switch` | Auto-next, skip intro; track turns `accent` when on; lives in the watch page's Playback panel |
 | Poster card | custom | 2:3 art, `rounded-md`, lifts 4px on hover, title and meta below the art |
-| Continue card | custom | 16:9 art, progress bar along the bottom edge, opens `/watch`; the remove button shows on hover or focus with a mouse and is always visible on touch |
+| Continue card | custom | 16:9 art (the title's banner, else its cover behind the tint), progress bar along the bottom edge, opens `/watch`; the line under the name says the time left, or what comes next: "Next episode", "New episode", "2 new episodes", "Next season"; the remove button shows on hover or focus with a mouse and is always visible on touch |
 | Episode row | custom | Number in the display face, title, date; current row is `surface-3` with a 3px accent bar; unaired row has a lock and is not a link |
 | Hero | custom | 440px desktop, 380px phone; up to 4 discovery slides, only titles with a banner (a cover stands in only when none has one), titles already in Continue watching go last; advances every 8s while the active pager segment fills, pauses on mouse hover, focus inside or a hidden tab, and stops once the viewer uses the pager, arrow keys or a swipe; reduced motion never rotates; 400ms crossfade |
 | Disclosure | `Collapsible` | "Read more" on synopses over 4 lines, "More details", cast, playback options; caret turns on open |

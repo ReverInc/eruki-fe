@@ -2,14 +2,15 @@
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
-	import { readLocalHistory, removeLocalHistory, restoreLocalHistory } from '#lib/features/history/local-history.ts';
+	import { hideFromContinue, readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { readTitleUpdates, refreshTitleUpdates, rememberCardCount } from '#lib/features/history/title-updates.ts';
 	import ContinueCard from '#lib/ui/cards/ContinueCard.svelte';
 	import SectionHead from '#lib/ui/SectionHead.svelte';
 	import { focusFirst, holdsFocus, neighbourId, removeButton } from '#lib/ui/list-focus.ts';
 	import { easeInOut, motionMs } from '#lib/ui/motion.ts';
 	import { addToast } from '#lib/ui/toasts.svelte.ts';
 	import { continueEntries, displayTitle, type ContinueEntry } from '#lib/domain/progress.ts';
-	import type { Anime, ScheduleItem } from '#lib/api/schemas/anime.ts';
+	import type { Anime, ScheduleItem, TitleUpdate } from '#lib/api/schemas/anime.ts';
 
 	// History lives only in this browser, so it is read after mount and the
 	// section stays hidden on a first visit. Storage keeps it newest first.
@@ -17,7 +18,7 @@
 	// when app.html's script found unfinished history (data-continue on <html>).
 	/**
 	 * `known`: titles the page already loaded, to colour cards whose history has no tint.
-	 * `aired`: recent airings, so a finished show comes back when its next episode is out.
+	 * `aired`: recent airings, for a title the updates endpoint hasn't answered for.
 	 */
 	let { known = [], aired = [] }: { known?: Anime[]; aired?: ScheduleItem[] } = $props();
 	const tints = $derived(new Map(known.map((a) => [a.id, a.coverColor])));
@@ -31,27 +32,35 @@
 	const glide = { duration: motionMs('slow'), easing: easeInOut };
 	const leave = { duration: motionMs('fast') };
 
-	const read = () => continueEntries(readLocalHistory(), aired, Date.now() / 1000);
+	let updates = new Map<number, TitleUpdate>();
+	function read(): void {
+		entries = continueEntries(readLocalHistory(), updates, aired, Date.now() / 1000);
+		rememberCardCount(entries.length);
+	}
 
 	onMount(() => {
-		entries = read();
+		updates = readTitleUpdates();
+		read();
 		ready = true;
+		void refreshTitleUpdates(readLocalHistory().map((e) => e.animeId)).then((latest) => {
+			updates = latest;
+			read();
+		});
 	});
 
-	function remove(animeId: number): void {
-		const next = neighbourId(entries, animeId);
-		const focused = holdsFocus(list, animeId);
-		const removed = removeLocalHistory(animeId);
-		entries = entries.filter((e) => e.animeId !== animeId);
+	function remove(card: ContinueEntry): void {
+		const next = neighbourId(entries, card.animeId);
+		const focused = holdsFocus(list, card.animeId);
+		hideFromContinue(card.historyId);
+		read();
 		// With the last card gone the section hides, so focus goes to the page's main landmark.
 		if (focused) focusFirst(document, [...(next === undefined ? [] : [removeButton(next)]), '#main']);
-		if (!removed) return;
-		addToast(`${displayTitle(removed.entry)} removed from Continue watching`, 'info', {
+		addToast(`${displayTitle(card)} removed from Continue watching`, 'info', {
 			label: 'Undo',
 			run: () => {
-				restoreLocalHistory(removed.entry, removed.index);
-				entries = read();
-				focusFirst(document, [removeButton(animeId)]);
+				hideFromContinue(card.historyId, false);
+				read();
+				focusFirst(document, [removeButton(card.animeId)]);
 			}
 		});
 	}

@@ -5,11 +5,14 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script>
-			// Marks unfinished history before first paint, so the edge-cached home page
-			// can hold Continue watching's space (ContinueRail.svelte). Key: local-history.ts.
+			// Marks how many Continue watching cards to expect before first paint, so the
+			// edge-cached home page can hold their space (ContinueRail.svelte): what the
+			// rail last showed, or the unfinished history if that is more. Keys:
+			// local-history.ts, title-updates.ts.
 			try {
 				var h = JSON.parse(localStorage.getItem('eruki:history:v1') || '[]');
 				var n = Array.isArray(h) ? h.filter(function (e) { return e && e.completed === false; }).length : 0;
+				if (Array.isArray(h)) n = Math.min(h.length, Math.max(n, Number(localStorage.getItem('eruki:continue:v1')) || 0));
 				if (n) document.documentElement.setAttribute('data-continue', String(Math.min(n, 8)));
 			} catch (e) {}
 		</script>

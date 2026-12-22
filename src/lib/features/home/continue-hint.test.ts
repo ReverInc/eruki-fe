@@ -49,6 +49,19 @@ describe('app.html Continue watching hint', () => {
 		upsertLocalHistory(entry({ completed: true }));
 		expect(run(storage)).toBeUndefined();
 	});
+	it('takes the count the rail last showed when it held more, such as next episodes', () => {
+		for (let i = 0; i < 4; i++) upsertLocalHistory(entry({ animeId: i, completed: i > 0 }));
+		storage.setItem('eruki:continue:v1', '3');
+		expect(run(storage)).toBe('3');
+		storage.setItem('eruki:continue:v1', '0');
+		expect(run(storage)).toBe('1');
+	});
+	it('never holds more cards than there are titles in history', () => {
+		storage.setItem('eruki:continue:v1', '5');
+		expect(run(storage)).toBeUndefined();
+		upsertLocalHistory(entry({}));
+		expect(run(storage)).toBe('1');
+	});
 	it('survives corrupt or blocked storage', () => {
 		storage.setItem('eruki:history:v1', '{nope');
 		expect(run(storage)).toBeUndefined();

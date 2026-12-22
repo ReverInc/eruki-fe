@@ -147,6 +147,30 @@ export const ScheduleResponseSchema = z.looseObject({
 	items: z.array(ScheduleItemSchema)
 });
 
+/** What is out for a title already in this browser's history. */
+export const TitleUpdateSchema = z.looseObject({
+	id: z.number(),
+	status: z.string().nullable(),
+	/** The newest episode out, 0 when none is. */
+	aired: z.number(),
+	airedAt: z.number().nullable(),
+	coverColor: z.string().nullable(),
+	bannerImage: z.string().nullable(),
+	sequel: z
+		.looseObject({
+			id: z.number(),
+			title: AnimeSchema.shape.title,
+			coverImage: z.string().nullable(),
+			coverColor: z.string().nullable(),
+			bannerImage: z.string().nullable(),
+			aired: z.number(),
+			nextAiringEpisode: AnimeSchema.shape.nextAiringEpisode
+		})
+		.nullable()
+});
+
+export const TitleUpdatesResponseSchema = z.looseObject({ items: z.array(TitleUpdateSchema) });
+
 export type PageInfo = z.infer<typeof PageInfoSchema>;
 export type Anime = z.infer<typeof AnimeSchema>;
 export type AnimeListResponse = z.infer<typeof AnimeListResponseSchema>;
@@ -158,3 +182,4 @@ export type Episode = z.infer<typeof EpisodeSchema>;
 export type EpisodesResponse = z.infer<typeof EpisodesResponseSchema>;
 export type EpisodeSource = (typeof EPISODE_SOURCES)[number];
 export type ScheduleItem = z.infer<typeof ScheduleItemSchema>;
+export type TitleUpdate = z.infer<typeof TitleUpdateSchema>;
