@@ -85,7 +85,10 @@ test('library clears this browser\'s history after confirming', async ({ page })
 
 	await expect(page.getByRole('link', { name: 'Continue Death Note, episode 3' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
-	page.once('dialog', (dialog) => dialog.accept());
+	await page.getByRole('button', { name: 'Clear history' }).click();
+	await expect(page.getByText('Nothing watched yet', { exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('link', { name: 'Continue Death Note, episode 3' })).toBeVisible();
 	await page.getByRole('button', { name: 'Clear history' }).click();
 	await expect(page.getByText('Nothing watched yet', { exact: true })).toBeVisible();
 	await page.reload();
