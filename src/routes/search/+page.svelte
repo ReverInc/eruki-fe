@@ -56,7 +56,7 @@
 	const labels = $derived(browseLabels(browse));
 	const heading = $derived(labels[0] ?? 'Browse');
 	const eyebrow = $derived(
-		labels.length > 1 ? labels.slice(1).join(' · ') : isAiring ? 'Airing now' : browse.q ? 'Search' : 'TV anime'
+		labels.length > 1 ? labels.slice(1).join(' · ') : isAiring ? 'Airing now' : browse.q ? 'Search' : 'TV and web series'
 	);
 
 	const option = (value: string) => ({ value, label: value });
@@ -104,8 +104,8 @@
 <Seo
 	title={labels.length ? `${labels.join(', ')} anime` : 'Browse'}
 	description={labels.length
-		? `TV anime on Eruki: ${labels.join(', ')}. With scores, episode counts and genres.`
-		: 'Browse TV anime by genre, theme, season and year, or search by title.'}
+		? `Anime series on Eruki: ${labels.join(', ')}. With scores, episode counts and genres.`
+		: 'Browse anime series by genre, theme, season and year, or search by title.'}
 />
 
 <div class="wrap grid gap-block pt-8 pb-page md:pt-12">
@@ -217,8 +217,8 @@
 			body={browse.page
 				? 'That was the last page.'
 				: browse.q
-					? 'Try the English, romaji or Japanese title, or fewer words. Only TV series are listed.'
-					: 'Take a filter off to see more. Only TV series are listed.'}
+					? 'Try the English, romaji or Japanese title, or fewer words. Only TV and web series are listed.'
+					: 'Take a filter off to see more. Only TV and web series are listed.'}
 		/>
 	{:else}
 		<ul
