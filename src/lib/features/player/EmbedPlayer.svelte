@@ -28,7 +28,9 @@
 		embedFailed = $bindable(false),
 		isFullscreen = $bindable(false),
 		theaterMode = $bindable(false),
-		onended
+		onended,
+		onnext,
+		onprevious
 	}: {
 		servers: EmbedServer[];
 		selectedIndex: number;
@@ -46,6 +48,9 @@
 		theaterMode?: boolean;
 		/** The provider said the episode finished. Fires once per episode and server. */
 		onended?: () => void;
+		/** Shift+N and Shift+P; left out when there is no such episode. */
+		onnext?: () => void;
+		onprevious?: () => void;
 	} = $props();
 
 	let containerEl: HTMLDivElement | undefined = $state();
@@ -164,6 +169,8 @@
 		const shortcut = playerShortcut(e);
 		if (shortcut === 'fullscreen') toggleFullscreen();
 		else if (shortcut === 'theater') toggleTheater();
+		else if (shortcut === 'next') onnext?.();
+		else if (shortcut === 'previous') onprevious?.();
 	}
 
 	function handleWindowKeydown(e: KeyboardEvent): void {

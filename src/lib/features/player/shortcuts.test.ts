@@ -20,6 +20,13 @@ describe('playerShortcut', () => {
 		expect(playerShortcut(press('F'))).toBe('fullscreen');
 	});
 
+	it('maps Shift+N and Shift+P to the next and previous episode', () => {
+		expect(playerShortcut(press('N', { shiftKey: true }))).toBe('next');
+		expect(playerShortcut(press('P', { shiftKey: true }))).toBe('previous');
+		expect(playerShortcut(press('n'))).toBeNull();
+		expect(playerShortcut(press('N', { shiftKey: true, repeat: true }))).toBeNull();
+	});
+
 	it('ignores other keys', () => {
 		expect(playerShortcut(press('g'))).toBeNull();
 		expect(playerShortcut(press('Escape'))).toBeNull();
