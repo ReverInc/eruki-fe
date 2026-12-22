@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Hero from '#lib/features/home/Hero.svelte';
 	import ContinueRail from '#lib/features/home/ContinueRail.svelte';
+	import ForYouRail from '#lib/features/home/ForYouRail.svelte';
 	import AiringNext from '#lib/features/home/AiringNext.svelte';
 	import EpisodeCard from '#lib/ui/cards/EpisodeCard.svelte';
 	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
@@ -38,6 +39,8 @@
 	{/if}
 
 	<AiringNext items={data.schedule} />
+
+	<ForYouRail />
 
 	{#if data.seasonal.length > 0}
 		<Rail

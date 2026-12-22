@@ -182,7 +182,7 @@
 		<div>
 			<p class="eyebrow mb-item">Library</p>
 			<h1 class="font-display text-display">Your library</h1>
-			<p class="mt-item text-label text-ink-3">Kept in this browser only. Export it to keep a copy, and import that copy in any browser.</p>
+			<p class="mt-item text-label text-ink-3">Kept in this browser. Eruki checks these titles for new episodes and suggestions without storing your list. Export it to keep a copy, and import that copy in any browser.</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<nav
