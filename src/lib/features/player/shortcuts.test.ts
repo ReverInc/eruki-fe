@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playerShortcut } from './shortcuts';
+import { isTypingTarget, playerShortcut } from './shortcuts';
 
 const press = (key: string, extra: Partial<KeyboardEvent> = {}) => ({
 	key,
@@ -45,5 +45,23 @@ describe('playerShortcut', () => {
 	it('ignores keys during IME composition', () => {
 		expect(playerShortcut(press('t', { isComposing: true }))).toBeNull();
 		expect(playerShortcut(press('t', { keyCode: 229 }))).toBeNull();
+	});
+});
+
+describe('isTypingTarget', () => {
+	const inside = (...matches: string[]) => ({
+		closest: (selector: string) => (selector.split(', ').some((s) => matches.includes(s)) ? {} : null)
+	});
+
+	it('stands aside for fields, the select, and open dialogs and menus', () => {
+		expect(isTypingTarget(inside('input') as unknown as EventTarget)).toBe(true);
+		expect(isTypingTarget(inside('select') as unknown as EventTarget)).toBe(true);
+		expect(isTypingTarget(inside('[role="dialog"]') as unknown as EventTarget)).toBe(true);
+	});
+
+	it('lets the keys through anywhere else on the page', () => {
+		expect(isTypingTarget(inside() as unknown as EventTarget)).toBe(false);
+		expect(isTypingTarget(null)).toBe(false);
+		expect(isTypingTarget({} as EventTarget)).toBe(false);
 	});
 });
