@@ -2,6 +2,27 @@
 
 This file lists what changed for people who use eruki.walver.dev. Versions follow [SemVer](https://semver.org) prereleases, `1.0.0-alpha.N`. A version ships when a batch of user-visible changes deploys. Changes to docs, tests, CI or repository settings don't get a version of their own.
 
+## 1.0.0-alpha.4
+
+### Search
+
+- Search sorts by best match by default: exact titles and titles that start with what you typed come first (#36).
+- Search results can be narrowed to one genre (#40).
+
+### Title and watch pages
+
+- Each title has one canonical address, so search engines no longer see its English, romaji and slugless addresses as separate pages (#37).
+- Title pages describe the title as a TV series for search engines (#43).
+- The season on a title page links to that season's list (#42).
+- Shift+N and Shift+P go to the next and previous episode (#44). The player shortcuts, T, F, Shift+N and Shift+P, work with focus anywhere on the watch page, not only on the player (#46).
+
+### Library and schedule
+
+- Continue watching shows a finished title again when its next episode has aired, marked "New episode" (#39).
+- You can import a library file from Export, in this or another browser. It adds to what you have, and Undo puts it back (#38).
+- Clearing History or Saved happens at once and offers Undo, instead of a browser dialog (#45).
+- The schedule can show only your shows, the titles in your History or Saved (#41).
+
 ## 1.0.0-alpha.3
 
 ### Title and watch pages
