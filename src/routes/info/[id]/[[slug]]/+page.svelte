@@ -127,7 +127,7 @@
 <Seo
 	title={name}
 	description={metaDescription(anime.description) ||
-		`${name}, a ${humanizeFormat(anime.format) || 'TV'} anime on Eruki.`}
+		`${name}, an anime series on Eruki.`}
 	image={anime.bannerImage ?? anime.coverImage}
 	type="video.tv_show"
 	path="/info/{anime.id}/{slug}"

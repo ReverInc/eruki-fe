@@ -7,9 +7,10 @@
 
 	/**
 	 * 404 is a routine state here, not an edge case: the platform serves TV
-	 * titles only, and a non-TV id answers with the same 404 as an id that never
-	 * existed. The API cannot tell the two apart and neither can this page, so
-	 * the copy names both possibilities instead of asserting the wrong one.
+	 * and web series only, and any other title answers with the same 404 as an
+	 * id that never existed. The API cannot tell the two apart and neither can
+	 * this page, so the copy names both possibilities instead of asserting the
+	 * wrong one.
 	 */
 	const status = $derived(page.status);
 	const isNotFound = $derived(status === 404);
@@ -23,7 +24,7 @@
 
 	const body = $derived.by(() => {
 		if (isNotFound) {
-			return 'It may have moved, or the title isn’t a TV series. Eruki only lists TV anime, so movies, OVAs and specials aren’t here.';
+			return 'It may have moved, or the title isn’t on Eruki. Movies, OVAs, specials and lesser-known web series aren’t listed.';
 		}
 		if (isUpstream) {
 			return 'Eruki gets its catalogue from AniList and Jikan, and one of them can’t be reached right now. Try again in a minute.';

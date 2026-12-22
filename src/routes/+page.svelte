@@ -16,7 +16,7 @@
 
 <Seo
 	title="Eruki"
-	description="Watch TV anime with a schedule you can read, episode lists that stay honest, and progress saved in your browser."
+	description="Watch anime series with a schedule you can read, episode lists that stay honest, and progress saved in your browser."
 />
 
 <h1 class="sr-only">Eruki home</h1>
