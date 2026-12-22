@@ -32,9 +32,8 @@
 	});
 
 	const destinations = [
-		{ href: '/seasonal', label: 'Seasonal' },
+		{ href: '/search', label: 'Browse' },
 		{ href: '/schedule', label: 'Schedule' },
-		{ href: '/search', label: 'Search' },
 		{ href: '/library', label: 'Library' }
 	];
 

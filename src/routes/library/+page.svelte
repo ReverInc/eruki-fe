@@ -250,7 +250,7 @@
 	{:else if tab === 'history'}
 		{#if entries.length === 0}
 			<Notice title="Nothing watched yet" body="Episodes you play show up here, with where you stopped.">
-				{#snippet action()}<a class="see-all bg-surface-2" href="/seasonal">Browse this season</a>{/snippet}
+				{#snippet action()}<a class="see-all bg-surface-2" href="/search">Browse titles</a>{/snippet}
 			</Notice>
 		{:else}
 			<div class="grid gap-section">
@@ -304,7 +304,7 @@
 		{/if}
 	{:else if saved.items.length === 0}
 		<Notice title="Nothing saved yet" body="Press Save on a title’s page to keep it here for later.">
-			{#snippet action()}<a class="see-all bg-surface-2" href="/seasonal">Browse this season</a>{/snippet}
+			{#snippet action()}<a class="see-all bg-surface-2" href="/search">Browse titles</a>{/snippet}
 		</Notice>
 	{:else}
 		<ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">

@@ -17,9 +17,11 @@
 	import SaveButton from '#lib/features/library/SaveButton.svelte';
 	import { readLocalHistory } from '#lib/features/history/local-history.ts';
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
+	import { browseHref } from '#lib/domain/browse.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
 	import { formatDayTimeZone } from '#lib/domain/airing.ts';
 	import { slugify } from '#lib/domain/slug.ts';
+	import { parseGenre } from '#lib/domain/genres.ts';
 	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
 	import { formatCount, metaDescription } from '#lib/domain/text.ts';
 	import { mainTitle } from '#lib/domain/title.ts';
@@ -137,7 +139,7 @@
 			<p class="eyebrow dot-sep mb-item">
 				{#if season && anime.season && anime.seasonYear}<a
 						class="underline-offset-4 hover:underline"
-						href="/seasonal?season={anime.season}&year={anime.seasonYear}">{season}</a
+						href="/search?season={anime.season}&year={anime.seasonYear}">{season}</a
 					>{:else if season}<span>{season}</span>{/if}
 				<span>{statusLabel(anime.status)}</span>
 			</p>
@@ -178,7 +180,7 @@
 
 			{#if anime.genres.length}
 				<ul class="flex flex-wrap gap-2" aria-label="Genres">
-					{#each anime.genres as g (g)}<li class="chip">{g}</li>{/each}
+					{#each anime.genres as g (g)}<li><a class="chip hover:text-ink" href={browseHref({ genre: parseGenre(g) })}>{g}</a></li>{/each}
 				</ul>
 			{/if}
 
@@ -243,7 +245,9 @@
 					{#if anime.studios.length > 1}<dt class="text-ink-3">Studios</dt>
 						<dd>{anime.studios.join(', ')}</dd>{/if}
 					{#if anime.tags.length}<dt class="text-ink-3">Tags</dt>
-						<dd>{anime.tags.slice(0, 12).join(', ')}</dd>{/if}
+						<dd>
+							{#each anime.tags.slice(0, 12) as t, i (t)}{i ? ', ' : ''}<a class="underline-offset-4 hover:underline" href={browseHref({ tag: t })}>{t}</a>{/each}
+						</dd>{/if}
 					<dt class="text-ink-3">Elsewhere</dt>
 					<dd class="flex flex-wrap gap-x-4">
 						<a class={outLink} href="https://anilist.co/anime/{anime.id}" target="_blank" rel="noopener"
