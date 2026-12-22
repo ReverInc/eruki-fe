@@ -2,12 +2,16 @@
 	import { onMount } from 'svelte';
 	import { goto, refreshAll } from '$app/navigation';
 	import { ArrowClockwiseIcon, CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
+	import { Segmented } from '#lib/components/ui/segmented/index.ts';
 	import Art from '#lib/ui/Art.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
 	import { dayWindow, formatCountdown, zoneLabel } from '#lib/domain/airing.ts';
 	import { infoHref, mainTitle } from '#lib/domain/title.ts';
 	import { slugify } from '#lib/domain/slug.ts';
+	import { readLocalHistory } from '#lib/features/history/local-history.ts';
+	import { readSaved } from '#lib/features/library/saved.svelte.ts';
+	import { getPref, setPref } from '#lib/features/watch/prefs.ts';
 	import type { ScheduleItem } from '#lib/api/schemas/anime.ts';
 	import type { PageData } from './$types';
 
@@ -20,6 +24,19 @@
 	 */
 	let nowMs = $state<number | null>(null);
 	let zone = $state('');
+
+	/** "My shows" are titles in this browser's history or Saved list. */
+	type Scope = 'all' | 'mine';
+	let scope = $state<Scope>('all');
+	let mine = $state(new Set<number>());
+	const SCOPES: { value: Scope; label: string }[] = [
+		{ value: 'all', label: 'All' },
+		{ value: 'mine', label: 'My shows' }
+	];
+	function pickScope(value: Scope): void {
+		scope = value;
+		setPref('pref:schedule', value);
+	}
 
 	const iso = (d: Date) =>
 		`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -37,6 +54,8 @@
 	const week = $derived(Array.from({ length: 7 }, (_, i) => shift(data.weekStart, i)));
 
 	onMount(() => {
+		mine = new Set([...readLocalHistory().map((e) => e.animeId), ...readSaved().map((s) => s.animeId)]);
+		scope = getPref('pref:schedule', 'all') === 'mine' ? 'mine' : 'all';
 		nowMs = Date.now();
 		zone = zoneLabel();
 		const timer = setInterval(() => (nowMs = Date.now()), 30_000);
@@ -48,7 +67,9 @@
 
 	function itemsOn(day: string): ScheduleItem[] {
 		const { from, to } = dayWindow(fromISO(day));
-		return data.items.filter((it) => it.airingAt >= from && it.airingAt < to).sort((a, b) => a.airingAt - b.airingAt);
+		return data.items
+			.filter((it) => it.airingAt >= from && it.airingAt < to && (scope === 'all' || mine.has(it.anime.id)))
+			.sort((a, b) => a.airingAt - b.airingAt);
 	}
 
 	const counts = $derived(nowMs === null ? null : new Map(week.map((d) => [d, itemsOn(d).length])));
@@ -173,9 +194,18 @@
 		</ol>
 	{:else}
 		<section aria-labelledby="day-title" class="grid gap-group">
-			<h2 id="day-title" class="font-display text-heading">{weekdayLong.format(fromISO(selected))}</h2>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 id="day-title" class="font-display text-heading">{weekdayLong.format(fromISO(selected))}</h2>
+				<Segmented value={scope} options={SCOPES} label="Show" class="w-fit" onchange={pickScope} />
+			</div>
 			{#if slots.length === 0}
-				<Notice title="Nothing airs this day" body="Pick another day, or go to next week." />
+				{#if scope === 'mine' && mine.size === 0}
+					<Notice title="No shows of yours yet" body="Titles you watch or save show up here when they air." />
+				{:else if scope === 'mine'}
+					<Notice title="None of your shows air this day" body="Pick another day, or show all airings." />
+				{:else}
+					<Notice title="Nothing airs this day" body="Pick another day, or go to next week." />
+				{/if}
 			{:else}
 				<ol class="grid gap-group">
 					{#each slots as slot, i (slot.at)}
