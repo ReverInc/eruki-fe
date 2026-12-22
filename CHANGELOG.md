@@ -2,6 +2,27 @@
 
 This file lists what changed for people who use eruki.walver.dev. Versions follow [SemVer](https://semver.org) prereleases, `1.0.0-alpha.N`. A version ships when a batch of user-visible changes deploys. Changes to docs, tests, CI or repository settings don't get a version of their own.
 
+## 1.0.0-alpha.5
+
+### Catalogue
+
+- Popular web series are listed next to TV series, so Blue Box starts at season 1 and Cyberpunk: Edgerunners has a page (#54).
+
+### Home
+
+- Continue watching keeps a title after an episode ends and offers the next episode, or the next season once it's out. A title you're caught up with waits off the row until something airs (#49).
+- A For you row suggests titles close to what this browser has watched or saved. It appears once there are at least four good matches (#51).
+- The home hero only offers episodes that are out, and leaves out titles you're caught up with (#53).
+
+### Browse
+
+- One Browse page replaces Search and Seasonal, with filters for genre, theme, season and year. Old Seasonal links open the same season there. Genres and tags on a title page open Browse with that filter (#52).
+
+### Title pages
+
+- A Watch order list shows the whole series, films and specials included, and marks the title you're on. A later season links to the first one (#50).
+- Going straight from one title page to another no longer keeps the first title's progress (#48).
+
 ## 1.0.0-alpha.4
 
 ### Search
