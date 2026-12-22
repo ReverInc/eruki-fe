@@ -104,7 +104,7 @@ test('latest episodes links carry an episode number', async ({ page }) => {
 });
 
 test('header search opens the selected title', async ({ page }) => {
-	await page.goto('/seasonal');
+	await page.goto('/schedule');
 
 	const input = page.getByRole('combobox', { name: 'Search anime' });
 	const listbox = page.getByRole('listbox', { name: 'Suggestions' });
@@ -209,13 +209,12 @@ test('theater mode toggles from our own chrome', async ({ page }) => {
 	await expect.poll(theater).toBe('false');
 });
 
-test('seasonal renders season tabs and info-linked cards', async ({ page }) => {
-	await page.goto('/seasonal');
+test('an old Seasonal link opens that season in Browse', async ({ page }) => {
+	await page.goto('/seasonal?season=SPRING&year=2009');
 
-	const seasons = page.getByRole('navigation', { name: 'Season' });
-	for (const season of ['Winter', 'Spring', 'Summer', 'Fall']) {
-		await expect(seasons.getByRole('link', { name: season, exact: true })).toBeVisible();
-	}
+	await expect(page.getByRole('heading', { name: 'Spring 2009', level: 1 })).toBeVisible();
+	await expect(page.getByLabel('Season', { exact: true })).toHaveValue('SPRING');
+	await expect(page.getByRole('link', { name: 'Next season, Summer 2009' })).toBeVisible();
 
 	const infoLinks = page.locator('a[href^="/info/"]');
 	expect(await infoLinks.count()).toBeGreaterThanOrEqual(1);
@@ -234,17 +233,14 @@ test('schedule renders a week of days and switches between them', async ({ page 
 	await expect(first).toHaveAttribute('aria-current', 'date');
 });
 
-test('search offers sorting only for a query', async ({ page }) => {
-	// Browse is served by plain trending, which takes no sort; only
-	// /api/anime/search does.
+test('browse opens on trending titles, and a query ranks by best match', async ({ page }) => {
 	await page.goto('/search');
-	await expect(page.getByRole('heading', { name: 'Find a title', level: 1 })).toBeVisible();
-	await expect(page.getByRole('group', { name: 'Sort results' })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Browse', level: 1 })).toBeVisible();
+	const sort = page.getByLabel('Sort');
+	await expect(sort).toHaveValue('TRENDING_DESC');
 
 	await page.goto('/search?q=frieren');
-	const sort = page.getByRole('group', { name: 'Sort results' });
-	await expect(sort).toBeVisible();
-	await expect(sort.getByRole('radio', { name: 'Best match' })).toHaveAttribute('aria-checked', 'true');
+	await expect(sort).toHaveValue('SEARCH_MATCH');
 });
 
 test('info page shows key facts, more details and the episode list', async ({ page }) => {

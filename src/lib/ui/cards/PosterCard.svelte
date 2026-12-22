@@ -6,10 +6,10 @@
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 
 	/** A title's poster; it opens the title page (DESIGN.md rule 4). */
-	let { anime, eager = false }: { anime: Anime; eager?: boolean } = $props();
+	let { anime, eager = false, showYear = false }: { anime: Anime; eager?: boolean; showYear?: boolean } = $props();
 
 	const length = $derived(
-		anime.episodes ? episodeCount(anime.episodes) : anime.status === 'RELEASING' ? 'Ongoing' : null
+		anime.status === 'NOT_YET_RELEASED' ? 'Upcoming' : anime.episodes ? episodeCount(anime.episodes) : anime.status === 'RELEASING' ? 'Ongoing' : null
 	);
 </script>
 
@@ -26,6 +26,10 @@
 				{anime.meanScore}</span
 			>{/if}
 		{#if length}<span>{length}</span>{/if}
-		{#if anime.genres[0]}<span class="hidden sm:inline">{anime.genres[0]}</span>{/if}
+		{#if showYear}
+			{#if anime.seasonYear}<span>{anime.seasonYear}</span>{/if}
+		{:else if anime.genres[0]}
+			<span class="hidden sm:inline">{anime.genres[0]}</span>
+		{/if}
 	{/snippet}
 </Poster>

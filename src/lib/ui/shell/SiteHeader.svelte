@@ -37,12 +37,11 @@
 			{/each}
 		</nav>
 		<div class="ml-auto flex items-center gap-2">
-			<!-- The field needs room; between md and lg a link to /search keeps search one tap away.
-			     The search page has its own field, so the header's steps aside there. -->
+			<!-- The field needs room; below lg the Browse page has its own, and from md a link to it. -->
+			<div class="hidden lg:block">
+				<HeaderSearch />
+			</div>
 			{#if page.url.pathname !== '/search'}
-				<div class="hidden lg:block">
-					<HeaderSearch />
-				</div>
 				<a
 					href="/search"
 					class={cn(buttonVariants({ variant: 'icon', size: 'icon' }), 'hidden md:inline-flex lg:hidden')}

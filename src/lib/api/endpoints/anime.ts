@@ -47,8 +47,13 @@ export const DEFAULT_SORT: SearchSort = 'SEARCH_MATCH';
  * offer a filter whose every other setting is an error.
  */
 export interface SearchParams extends PageParams {
-	q: string;
+	q?: string;
 	genre?: string;
+	tag?: string;
+	season?: SeasonalParams['season'];
+	year?: number;
+	/** `first` lists a series once, by its first season. */
+	seasons?: 'first';
 	sort?: SearchSort;
 }
 
@@ -87,6 +92,10 @@ export function searchAnime(ctx: Ctx, params: SearchParams) {
 		page: params.page,
 		perPage: params.perPage,
 		genre: params.genre,
+		tag: params.tag,
+		season: params.season,
+		year: params.year,
+		seasons: params.seasons,
 		sort: params.sort
 	});
 	return apiGet(ctx, `/api/anime/search${query}`, AnimeListResponseSchema);

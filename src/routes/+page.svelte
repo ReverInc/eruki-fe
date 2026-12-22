@@ -7,6 +7,7 @@
 	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
 	import Rail from '#lib/ui/Rail.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
+	import { browseHref } from '#lib/domain/browse.ts';
 	import { seasonLabel } from '#lib/domain/season.ts';
 	import type { PageData } from './$types';
 
@@ -48,7 +49,7 @@
 			title="Popular this season"
 			eyebrow={seasonLabel(data.season)}
 			kind="posters"
-			link={{ href: '/seasonal', label: 'Seasonal' }}
+			link={{ href: browseHref({ season: data.season.season, year: data.season.year }), label: 'See all' }}
 		>
 			{#each data.seasonal as anime (anime.id)}
 				<li><PosterCard {anime} /></li>

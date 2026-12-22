@@ -230,7 +230,8 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Primary button | `Button` | `bg-accent text-on-accent`, 48px tall (44px compact), `rounded-md`, no glow, press darkens to `accent-press` |
 | Ghost button | `Button variant="ghost"` | `bg-fill` with a 1px `line` inset, `fill-strong` on hover, same shape as primary |
 | Icon button | `Button size="icon"` | 44×44 hit area, round, `ink-2` turning `ink` with a `fill` wash on hover |
-| Search | `Command` in a `Popover` | 42px input, `rounded-md`, `/` focuses it, matches English, romaji and Japanese |
+| Search | `Command` in a `Popover` | 42px input, `rounded-md`, `/` focuses it, matches English, romaji and Japanese. Below 1024px, Browse has a field of its own |
+| Filter select | native `<select>` (`Select.svelte`) | 44px, `rounded-md`, first option is the unfiltered one ("All genres"). Every filter lives in the address, and changing one starts again from page 1 |
 | Chip | `Badge` | 30px, `rounded-full`, genres and filters only |
 | Segmented control | `ToggleGroup` | `rounded-full` track, for Sub/Dub and similar two- or three-way choices |
 | Toggle | `Switch` | Auto-next, skip intro; track turns `accent` when on; lives in the watch page's Playback panel |
@@ -242,7 +243,7 @@ Build on shadcn-svelte and bits-ui. Restyle with tokens; don't fork behaviour.
 | Disclosure | `Collapsible` | "Read more" on synopses over 4 lines, "More details", cast, playback options; caret turns on open |
 | Episode jump | `Input` | Only for series over 24 episodes |
 | Header | custom | Transparent over the hero, `surface-1` at 92% with blur after 24px of scroll |
-| Tab bar (phone) | custom | Home, Search, Schedule, History; 52px plus safe area; active item has an accent pill behind the icon |
+| Tab bar (phone) | custom | Home, Browse, Schedule, Library, as in the header; 52px plus safe area; active item has an accent pill behind the icon |
 | Dialog, sheet | `Dialog`, `Sheet` | Focus trapped, Escape closes, `surface-2` with the float shadow |
 
 Icons are Phosphor (`phosphor-svelte`) in regular weight. Use fill weight only for play, star and the active tab.

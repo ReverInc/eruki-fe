@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { isActive, TAB_NAV } from './nav.ts';
+	import { isActive, MAIN_NAV } from './nav.ts';
 
 	// Phones only (DESIGN.md: Tab bar). 52px items plus the safe area; the active icon sits in an accent pill.
 </script>
 
 <nav class="tabbar fixed inset-x-0 bottom-0 z-header grid grid-cols-4 md:hidden" aria-label="Main">
-	{#each TAB_NAV as item (item.href)}
+	{#each MAIN_NAV as item (item.href)}
 		{@const current = isActive(page.url.pathname, item.href)}
 		<a href={item.href} aria-current={current ? 'page' : undefined}>
 			<span class="pill">

@@ -1,24 +1,37 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { goto, refreshAll } from '$app/navigation';
-	import { ArrowClockwiseIcon, CaretDownIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
-	import { Segmented } from '#lib/components/ui/segmented/index.ts';
+	import { ArrowClockwiseIcon, CaretLeftIcon, CaretRightIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-svelte';
 	import PosterCard from '#lib/ui/cards/PosterCard.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import PageLinks from '#lib/ui/PageLinks.svelte';
+	import Select from '#lib/ui/Select.svelte';
 	import Seo from '#lib/ui/Seo.svelte';
-	import { GENRES, type Genre } from '#lib/domain/genres.ts';
+	import {
+		browseHref,
+		browseLabels,
+		defaultSort,
+		FIRST_YEAR,
+		isFiltered,
+		isFirstSeasonsOnly,
+		lastYear,
+		stepSeason,
+		type Browse,
+		type Sort
+	} from '#lib/domain/browse.ts';
+	import { GENRES, THEMES, type Genre } from '#lib/domain/genres.ts';
+	import { currentSeason, SEASONS, seasonLabel, type Season } from '#lib/domain/season.ts';
 	import { clearRecent, loadRecent, rememberQuery, search } from '#lib/features/search/search.svelte.ts';
-	import { DEFAULT_SORT } from '#lib/api/endpoints/anime.ts';
-	import type { SearchSort } from './+page.server.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const browse = $derived(data.browse);
+	const filtered = $derived(isFiltered(browse));
 
 	// svelte-ignore state_referenced_locally -- seeded once, then kept in step with the address below
-	let query = $state(data.q);
+	let query = $state(data.browse.q ?? '');
 	$effect(() => {
-		query = data.q;
+		query = data.browse.q ?? '';
 	});
 
 	let input = $state<HTMLInputElement>();
@@ -26,48 +39,55 @@
 	onMount(() => {
 		loadRecent();
 		mounted = true;
-		if (!data.q) input?.focus();
 	});
 	// rememberQuery reads and writes the recent list; untracked, or the effect would re-run on its own write.
 	$effect(() => {
-		const q = data.q;
+		const q = data.browse.q;
 		if (q && data.items.length > 0) untrack(() => rememberQuery(q));
 	});
 
-	const SORTS: { value: SearchSort; label: string }[] = [
-		{ value: 'SEARCH_MATCH', label: 'Best match' },
+	const now = new Date();
+	const airing = currentSeason(now);
+	const season = $derived(browse.season && browse.year ? { season: browse.season, year: browse.year } : null);
+	const isAiring = $derived(season?.season === airing.season && season.year === airing.year);
+	const prev = $derived(season && stepSeason(season, -1, now));
+	const next = $derived(season && stepSeason(season, 1, now));
+
+	const labels = $derived(browseLabels(browse));
+	const heading = $derived(labels[0] ?? 'Browse');
+	const eyebrow = $derived(
+		labels.length > 1 ? labels.slice(1).join(' · ') : isAiring ? 'Airing now' : browse.q ? 'Search' : 'TV anime'
+	);
+
+	const option = (value: string) => ({ value, label: value });
+	const genres = GENRES.map(option);
+	// A tag opened from a title page may not be one of the listed themes.
+	const themes = $derived(
+		(browse.tag && !(THEMES as readonly string[]).includes(browse.tag) ? [browse.tag, ...THEMES] : [...THEMES]).map(option)
+	);
+	const seasons = SEASONS.map((s) => ({ value: s, label: `${s[0]}${s.slice(1).toLowerCase()}` }));
+	const years = Array.from({ length: lastYear(now) - FIRST_YEAR + 1 }, (_, i) => option(String(lastYear(now) - i)));
+
+	const sorts = $derived<{ value: Sort; label: string }[]>([
+		browse.q ? { value: 'SEARCH_MATCH', label: 'Best match' } : { value: 'TRENDING_DESC', label: 'Trending' },
 		{ value: 'POPULARITY_DESC', label: 'Popular' },
 		{ value: 'SCORE_DESC', label: 'Top rated' },
 		{ value: 'START_DATE_DESC', label: 'Newest' }
-	];
+	]);
 
-	function href(over: { q?: string; sort?: SearchSort; genre?: Genre | null; page?: number }): string {
-		const q = over.q ?? data.q;
-		const sort = over.sort ?? data.sort;
-		const genre = over.genre === undefined ? data.genre : over.genre;
-		const page = over.page ?? 1;
-		const params = new URLSearchParams();
-		if (q) params.set('q', q);
-		if (q && sort !== DEFAULT_SORT) params.set('sort', sort);
-		if (q && genre) params.set('genre', genre);
-		if (!q && data.season && data.year) {
-			params.set('season', data.season);
-			params.set('year', String(data.year));
-		}
-		if (page > 1) params.set('page', String(page));
-		const qs = params.toString();
-		return qs ? `/search?${qs}` : '/search';
-	}
+	/** Any change starts again from page 1. */
+	const href = (over: Partial<Browse>) => browseHref({ ...browse, page: undefined, ...over });
+	const show = (over: Partial<Browse>) => goto(href(over), { reset: false });
 
 	function submit(e: SubmitEvent): void {
 		e.preventDefault();
-		goto(href({ q: query.trim() }));
+		show({ q: query.trim() || undefined, sort: undefined });
 	}
 
 	function clear(): void {
 		query = '';
 		input?.focus();
-		if (data.q) goto(href({ q: '' }), { replaceState: true });
+		if (browse.q) goto(href({ q: undefined, sort: undefined }), { replaceState: true });
 	}
 
 	let retrying = $state(false);
@@ -82,22 +102,39 @@
 </script>
 
 <Seo
-	title={data.mode === 'search' ? data.q : 'Search'}
-	description={data.mode === 'search'
-		? `TV anime matching “${data.q}” on Eruki.`
-		: 'Search the TV anime catalogue by title.'}
+	title={labels.length ? `${labels.join(', ')} anime` : 'Browse'}
+	description={labels.length
+		? `TV anime on Eruki: ${labels.join(', ')}. With scores, episode counts and genres.`
+		: 'Browse TV anime by genre, theme, season and year, or search by title.'}
 />
 
 <div class="wrap grid gap-block pt-8 pb-page md:pt-12">
 	<header class="grid gap-group">
-		<div>
-			<p class="eyebrow mb-item">Search</p>
-			<h1 class="font-display text-display break-words">
-				{#if data.mode === 'search'}<span class="sr-only">Results for </span>“{data.q}”{:else}Find a title{/if}
-			</h1>
+		<div class="flex items-end gap-x-6">
+			<div class="min-w-0 flex-1">
+				<p class="eyebrow mb-item">{eyebrow}</p>
+				<h1 class="font-display text-display break-words">
+					{#if browse.q}<span class="sr-only">Results for </span>{/if}{heading}
+				</h1>
+			</div>
+			{#if season}
+				<div class="flex shrink-0 items-center gap-1">
+					{#if prev}
+						<a class="icon-btn" href={href(prev)} aria-label="Previous season, {seasonLabel(prev)}"
+							><CaretLeftIcon aria-hidden="true" /></a
+						>
+					{/if}
+					{#if next}
+						<a class="icon-btn" href={href(next)} aria-label="Next season, {seasonLabel(next)}"
+							><CaretRightIcon aria-hidden="true" /></a
+						>
+					{/if}
+				</div>
+			{/if}
 		</div>
 
-		<form role="search" class="flex max-w-form gap-2" onsubmit={submit} action="/search">
+		<!-- From lg up the header's field, which also suggests titles, does this job. -->
+		<form role="search" class="flex max-w-form gap-2 lg:hidden" onsubmit={submit} action="/search">
 			<label
 				class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-md bg-surface-2 px-5 inset-ring inset-ring-line transition-shadow focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset"
 			>
@@ -121,34 +158,38 @@
 			</label>
 		</form>
 
-		{#if data.mode === 'search'}
-			<div class="flex flex-wrap items-center gap-3">
-				<Segmented
-					value={data.sort}
-					options={SORTS}
-					label="Sort results"
-					class="w-fit"
-					onchange={(sort) => goto(href({ sort }), { reset: false })}
-				/>
-				<label class="relative">
-					<span class="sr-only">Genre</span>
-					<select
-						class="select"
-						value={data.genre ?? ''}
-						onchange={(e) => goto(href({ genre: (e.currentTarget.value || null) as Genre | null }), { reset: false })}
-					>
-						<option value="">All genres</option>
-						{#each GENRES as g (g)}<option value={g}>{g}</option>{/each}
-					</select>
-					<CaretDownIcon class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-				</label>
-			</div>
-		{:else if mounted && search.recent.length > 0}
+		<div class="flex flex-wrap items-center gap-3">
+			<Select
+				label="Genre"
+				any="All genres"
+				value={browse.genre ?? ''}
+				options={genres}
+				onchange={(v) => show({ genre: (v || undefined) as Genre | undefined })}
+			/>
+			<Select label="Theme" any="All themes" value={browse.tag ?? ''} options={themes} onchange={(v) => show({ tag: v || undefined })} />
+			<Select
+				label="Season"
+				any="Any season"
+				value={browse.season ?? ''}
+				options={seasons}
+				onchange={(v) => show({ season: (v || undefined) as Season | undefined })}
+			/>
+			<Select label="Year" any="Any year" value={String(browse.year ?? '')} options={years} onchange={(v) => show({ year: Number(v) || undefined })} />
+			<Select label="Sort" value={browse.sort ?? defaultSort(browse)} options={sorts} onchange={(v) => show({ sort: v as Sort })} />
+			{#if browse.q || filtered}<a class="see-all" href="/search">Clear all</a>{/if}
+			{#if !isAiring}<a class="see-all" href={browseHref(airing)}>This season</a>{/if}
+		</div>
+
+		{#if isFirstSeasonsOnly(browse)}
+			<p class="text-label text-ink-3">Each series is listed once, by its first season.</p>
+		{/if}
+
+		{#if !browse.q && !filtered && mounted && search.recent.length > 0}
 			<div class="flex flex-wrap items-center gap-2">
 				<h2 class="mr-1 text-label font-semibold text-ink-3">Recent searches</h2>
 				<ul class="contents">
 					{#each search.recent as term (term)}
-						<li><a class="chip hover:text-ink" href={href({ q: term })}>{term}</a></li>
+						<li><a class="chip hover:text-ink" href={browseHref({ q: term })}>{term}</a></li>
 					{/each}
 				</ul>
 				<button type="button" class="see-all ml-1" onclick={clearRecent}>Clear</button>
@@ -157,7 +198,7 @@
 	</header>
 
 	{#if data.failed}
-		<Notice title="Search isn’t responding" body="The catalogue didn’t answer. This is usually brief." alert>
+		<Notice title="These titles didn’t load" body="The catalogue isn’t responding. This is usually brief." alert>
 			{#snippet action()}
 				<button
 					type="button"
@@ -172,27 +213,22 @@
 		</Notice>
 	{:else if data.items.length === 0}
 		<Notice
-			title={data.mode === 'search'
-				? `No titles match “${data.q}”${data.genre ? ` in ${data.genre}` : ''}`
-				: 'Nothing to show yet'}
-			body={data.page > 1
+			title={labels.length ? `No titles match ${labels.join(', ')}` : 'Nothing to show yet'}
+			body={browse.page
 				? 'That was the last page.'
-				: 'Try the English, romaji or Japanese title, or fewer words. Only TV series are listed.'}
+				: browse.q
+					? 'Try the English, romaji or Japanese title, or fewer words. Only TV series are listed.'
+					: 'Take a filter off to see more. Only TV series are listed.'}
 		/>
 	{:else}
-		<section aria-labelledby="results-title" class="grid gap-group">
-			<div class="flex items-end gap-4">
-				<h2 id="results-title" class="font-display text-heading">
-					{data.mode === 'search' ? 'Results' : 'Popular right now'}
-				</h2>
-				{#if data.mode === 'browse'}<a class="see-all -mb-2 ml-auto" href="/seasonal">Browse by season</a>{/if}
-			</div>
-			<ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-				{#each data.items as anime, i (anime.id)}
-					<li><PosterCard {anime} eager={i < 6} /></li>
-				{/each}
-			</ul>
-		</section>
-		<PageLinks page={data.page} hasNext={data.hasNextPage} href={(page) => href({ page })} />
+		<ul
+			aria-label="Titles"
+			class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
+		>
+			{#each data.items as anime, i (anime.id)}
+				<li><PosterCard {anime} eager={i < 6} showYear={!browse.year} /></li>
+			{/each}
+		</ul>
+		<PageLinks page={browse.page ?? 1} hasNext={data.hasNextPage} href={(page) => href({ page })} />
 	{/if}
 </div>

@@ -2,24 +2,15 @@ import {
 	BooksIcon,
 	CalendarBlankIcon,
 	HouseIcon,
-	MagnifyingGlassIcon,
-	SparkleIcon
+	MagnifyingGlassIcon
 } from 'phosphor-svelte';
 
 export type NavItem = { href: string; label: string; icon: typeof HouseIcon };
 
-/** Header links on tablet and up. */
+/** Header links on tablet and up, the bottom tab bar on phones. */
 export const MAIN_NAV: NavItem[] = [
 	{ href: '/', label: 'Home', icon: HouseIcon },
-	{ href: '/seasonal', label: 'Seasonal', icon: SparkleIcon },
-	{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
-	{ href: '/library', label: 'Library', icon: BooksIcon }
-];
-
-/** Bottom tab bar on phones. Search takes Seasonal's place; Home links to Seasonal. */
-export const TAB_NAV: NavItem[] = [
-	{ href: '/', label: 'Home', icon: HouseIcon },
-	{ href: '/search', label: 'Search', icon: MagnifyingGlassIcon },
+	{ href: '/search', label: 'Browse', icon: MagnifyingGlassIcon },
 	{ href: '/schedule', label: 'Schedule', icon: CalendarBlankIcon },
 	{ href: '/library', label: 'Library', icon: BooksIcon }
 ];
