@@ -138,7 +138,7 @@ Read this before building any screen. Tokens live in `src/app.css` (a Tailwind v
 2. **One accent, one job.** Blue is for the main action, progress, focus rings, and what is current: the current episode, today and airing now on the schedule, a saved title, and the matched letters in search. Nothing else is blue, and hover never turns anything blue.
 3. **The cover sets the mood.** Every surface that belongs to a title sets `--tint-raw` to its `coverColor`. The system clamps it, so pages never shout.
 4. **Posters open the title page.** Only episode and Continue cards go straight to `/watch`.
-5. **Unaired episodes are not links.** Show a lock and the air time in WIB.
+5. **Unaired episodes are not links.** Show a lock and the air time in WIB. The home hero follows the same rule: with nothing out it opens the title page, and a title the viewer is up to date with leaves the hero.
 6. **The watch page fits one screen** at 1440×900 and 1920×1032: player, controls and episode list, no page scroll.
 7. **Works with nothing saved.** There is no account. History and settings live in the browser, and a first visit has none: hide empty sections, start at "Watch Ep 1", and never show login, avatar or account placeholders.
 8. **Show what's needed, tuck the rest.** Secondary detail (other titles, tags, cast, playback options) sits behind a disclosure, not on the page.
