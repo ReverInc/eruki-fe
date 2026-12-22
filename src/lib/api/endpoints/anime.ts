@@ -1,6 +1,7 @@
 import { apiGet, type Ctx } from '../client';
 import {
 	AnimeDetailSchema,
+	SeriesResponseSchema,
 	AnimeListResponseSchema,
 	EpisodesResponseSchema,
 	ScheduleResponseSchema
@@ -95,6 +96,11 @@ export function getSchedule(ctx: Ctx, from: number, to: number) {
 
 export function getAnimeDetail(ctx: Ctx, id: number) {
 	return apiGet(ctx, `/api/anime/${id}`, AnimeDetailSchema);
+}
+
+/** The title's whole series in watch order, itself included. */
+export function getSeries(ctx: Ctx, id: number) {
+	return apiGet(ctx, `/api/anime/${id}/series`, SeriesResponseSchema);
 }
 
 export function getEpisodes(ctx: Ctx, id: number, init?: RequestInit) {

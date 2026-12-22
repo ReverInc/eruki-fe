@@ -5,6 +5,7 @@ import {
 	getEpisodes,
 	getSchedule,
 	getSeasonal,
+	getSeries,
 	getTrending,
 	searchAnime
 } from './anime';
@@ -53,6 +54,13 @@ describe('anime endpoints', () => {
 		const { ctx, fetchStub } = makeCtx(LIST);
 		await getTrending(ctx, { page: 2, perPage: 12 });
 		expect(fetchStub).toHaveBeenCalledWith(`${BASE}/api/anime/trending?page=2&perPage=12`, undefined);
+	});
+
+	it('getSeries accepts a film among the seasons', async () => {
+		const film = { id: 2, title: { romaji: 'Film', english: null, native: null }, coverImage: null, coverColor: null, format: 'MOVIE', status: null, season: null, seasonYear: null, episodes: null, available: false };
+		const { ctx, fetchStub } = makeCtx({ items: [film] });
+		expect((await getSeries(ctx, 1535)).items).toEqual([film]);
+		expect(fetchStub).toHaveBeenCalledWith(`${BASE}/api/anime/1535/series`, undefined);
 	});
 
 	it('getTrending with no params omits the query string', async () => {

@@ -11,7 +11,7 @@
 	import { page } from '$app/state';
 	import Poster from '#lib/ui/cards/Poster.svelte';
 	import EpisodesSection from '#lib/features/info/EpisodesSection.svelte';
-	import RelatedList from '#lib/features/info/RelatedList.svelte';
+	import TitleList from '#lib/features/info/TitleList.svelte';
 	import CastList from '#lib/features/info/CastList.svelte';
 	import TrailerEmbed from '#lib/features/info/TrailerEmbed.svelte';
 	import SaveButton from '#lib/features/library/SaveButton.svelte';
@@ -19,10 +19,11 @@
 	import { trackEpisodes } from '#lib/features/watch/episodes-state.svelte.ts';
 	import { airedOnly } from '#lib/domain/episodes.ts';
 	import { formatDayTimeZone } from '#lib/domain/airing.ts';
+	import { isSeries, placeInSeries, relatedRow, seriesRows } from '#lib/domain/series.ts';
 	import { slugify } from '#lib/domain/slug.ts';
 	import { humanizeFormat, isVideoFormat, statusLabel } from '#lib/domain/status.ts';
 	import { formatCount, metaDescription } from '#lib/domain/text.ts';
-	import { mainTitle } from '#lib/domain/title.ts';
+	import { infoHref, mainTitle } from '#lib/domain/title.ts';
 	import { timeLeft, type HistoryEntry } from '#lib/domain/progress.ts';
 	import type { PageData } from './$types';
 
@@ -47,22 +48,34 @@
 	const season = $derived(
 		anime.season ? `${anime.season[0]}${anime.season.slice(1).toLowerCase()} ${anime.seasonYear ?? ''}`.trim() : null
 	);
-	const relations = $derived(anime.relations.filter((r) => isVideoFormat(r.format)));
+	const series = $derived(isSeries(data.series) ? data.series : []);
+	const place = $derived(placeInSeries(series, anime.id));
+	// What the watch order already lists isn't repeated under Related.
+	const relations = $derived(
+		anime.relations.filter((r) => isVideoFormat(r.format) && !series.some((s) => s.id === r.id))
+	);
 	const recs = $derived(anime.recommendations.filter((r) => r.id !== anime.id));
 	const trailerId = $derived(
 		anime.trailer && anime.trailer.site.toLowerCase() === 'youtube' ? anime.trailer.id : null
 	);
 
-	const hasAside = $derived(!!trailerId || relations.length > 0);
+	const hasAside = $derived(!!trailerId || series.length > 0 || relations.length > 0);
 
 	const eps = trackEpisodes(() => data.episodes);
 	const aired = $derived(airedOnly(eps.current.items, anime.nextAiringEpisode));
 	const lastAired = $derived(aired.at(-1)?.number ?? null);
 
 	let entry = $state<HistoryEntry | null>(null);
+	let finished = $state(new Set<number>());
+	/** Someone part way through a series knows where to go on; the hint is for a newcomer. */
+	let isNewToSeries = $state(false);
 	let mounted = $state(false);
 	onMount(() => {
-		entry = readLocalHistory().find((e) => e.animeId === anime.id) ?? null;
+		const history = readLocalHistory();
+		entry = history.find((e) => e.animeId === anime.id) ?? null;
+		const lengths = new Map(data.series.map((s) => [s.id, s.episodes]));
+		finished = new Set(history.filter((e) => e.completed && e.episodeNumber === lengths.get(e.animeId)).map((e) => e.animeId));
+		isNewToSeries = !history.some((e) => lengths.has(e.animeId));
 		mounted = true;
 	});
 
@@ -203,6 +216,13 @@
 					<span class="num text-small text-ink-2"
 						>Episode {anime.nextAiringEpisode.episode} airs {formatDayTimeZone(anime.nextAiringEpisode.airingAt)}</span
 					>
+				{:else if place && isNewToSeries}
+					<span class="text-small text-ink-2"
+						>Part {place.part} of {place.of}. Start with
+						<a class="font-semibold underline decoration-line-strong underline-offset-4 hover:text-ink" href={infoHref(place.first)}
+							>{mainTitle(place.first.title)}</a
+						></span
+					>
 				{/if}
 			</div>
 
@@ -285,13 +305,16 @@
 
 	{#if hasAside}
 		<aside class="grid content-start gap-section">
+			{#if series.length}
+				<TitleList id="series" heading="Watch order" rows={seriesRows(series, anime.id, finished)} {tint} ordered />
+			{/if}
 			{#if trailerId}
 				<section aria-labelledby="trailer">
 					<h2 id="trailer" class="mb-group font-display text-heading">Trailer</h2>
 					<TrailerEmbed videoId={trailerId} poster={anime.bannerImage ?? anime.coverImage} title={name} />
 				</section>
 			{/if}
-			{#if relations.length}<RelatedList {relations} {tint} />{/if}
+			{#if relations.length}<TitleList id="related" heading="Related" rows={relations.map(relatedRow)} {tint} />{/if}
 		</aside>
 	{/if}
 
