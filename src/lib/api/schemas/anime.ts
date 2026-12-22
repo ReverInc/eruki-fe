@@ -71,6 +71,19 @@ export const RecommendationSchema = z.looseObject({
 	meanScore: z.number().nullable()
 });
 
+const { id, title, coverImage, coverColor } = AnimeSchema.shape;
+
+/** Only what a poster needs, because the browser keeps these. */
+export const SuggestionSchema = z.object({
+	anime: z.object({ id, title, coverImage, coverColor }),
+	/** The title in the visitor's library that speaks for this one most. */
+	because: z.object({ id, title })
+});
+
+export const SuggestionsResponseSchema = z.looseObject({
+	items: z.array(SuggestionSchema)
+});
+
 export const CharacterSchema = z.looseObject({
 	id: z.number(),
 	name: z.string(),
@@ -192,6 +205,7 @@ export type PageInfo = z.infer<typeof PageInfoSchema>;
 export type Anime = z.infer<typeof AnimeSchema>;
 export type AnimeListResponse = z.infer<typeof AnimeListResponseSchema>;
 export type AnimeDetail = z.infer<typeof AnimeDetailSchema>;
+export type Suggestion = z.infer<typeof SuggestionSchema>;
 export type Relation = z.infer<typeof RelationSchema>;
 export type Recommendation = z.infer<typeof RecommendationSchema>;
 export type SeriesEntry = z.infer<typeof SeriesEntrySchema>;

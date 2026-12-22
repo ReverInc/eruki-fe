@@ -3,6 +3,7 @@ import {
 	AnimeDetailSchema,
 	SeriesResponseSchema,
 	AnimeListResponseSchema,
+	SuggestionsResponseSchema,
 	EpisodesResponseSchema,
 	ScheduleResponseSchema,
 	TitleUpdatesResponseSchema
@@ -73,6 +74,11 @@ export function getSeasonal(ctx: Ctx, params: SeasonalParams) {
 		perPage: params.perPage
 	});
 	return apiGet(ctx, `/api/anime/seasonal${query}`, AnimeListResponseSchema);
+}
+
+/** Titles to try next for someone who has `ids`, 100 at most and newest first. A POST, so the ids stay out of server logs. */
+export function getSuggestions(ctx: Ctx, ids: number[], perPage: number) {
+	return apiSend(ctx, '/api/anime/suggestions', SuggestionsResponseSchema, { method: 'POST', body: { ids, perPage } });
 }
 
 export function searchAnime(ctx: Ctx, params: SearchParams) {
