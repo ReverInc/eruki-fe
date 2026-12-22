@@ -13,7 +13,8 @@
 	/**
 	 * Up to four discovery slides with a 400ms crossfade. Titles already in this
 	 * browser's history move to the end so the hero doesn't repeat Continue
-	 * watching, and their button resumes instead of starting at Ep 1.
+	 * watching, and their button resumes instead of starting at Ep 1. One the
+	 * viewer is up to date with leaves the hero, which has nothing to add.
 	 *
 	 * The hero advances every DWELL_MS. The active pager segment fills over that
 	 * time and its animationend moves to the next slide, so the bar is the timer
@@ -40,31 +41,43 @@
 	// A cover stretched across the hero is blurry, so only titles with a banner
 	// get a slide. Covers stand in only when no title has one.
 	const pool = $derived(items.some((a) => a.bannerImage) ? items.filter((a) => a.bannerImage) : items);
-	const watched = $derived(new Map(history.map((h) => [h.animeId, h])));
-	const slides = $derived(
-		[...pool.filter((a) => !watched.has(a.id)), ...pool.filter((a) => watched.has(a.id))].slice(0, MAX)
-	);
+	const watched = $derived(new Map(history.map((h) => [h.animeId, h.completed ? h.episodeNumber + 1 : h.episodeNumber])));
+	const episodesOut = (a: Anime) =>
+		a.status === 'NOT_YET_RELEASED' ? 0 : a.nextAiringEpisode ? a.nextAiringEpisode.episode - 1 : a.episodes;
+	/** The episode to go on with, or null for a title that is new to the viewer or has nothing more out yet. */
+	function continueAt(a: Anime): number | null {
+		const ep = watched.get(a.id) ?? null;
+		const out = episodesOut(a);
+		return ep !== null && (out === null || ep <= out) ? ep : null;
+	}
+	const slides = $derived.by(() => {
+		const found = [...pool.filter((a) => !watched.has(a.id)), ...pool.filter((a) => continueAt(a) !== null)];
+		return (found.length > 0 ? found : pool).slice(0, MAX);
+	});
 
 	const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
+	const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
+	/** A weekday means the coming one, so a premiere weeks away needs its date. */
+	const airDay = (ms: number) => (ms - Date.now() < 6 * 86_400_000 ? weekday : date).format(ms);
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 
 	function eyebrow(a: Anime): string {
-		const h = watched.get(a.id);
-		if (h) return `Up next for you · Episode ${h.episodeNumber}`;
+		const ep = continueAt(a);
+		if (ep !== null) return `Up next for you · Episode ${ep}`;
 		// The day depends on the viewer's zone, so it is added after mount.
 		if (a.nextAiringEpisode && mounted)
-			return `Episode ${a.nextAiringEpisode.episode} airs ${weekday.format(a.nextAiringEpisode.airingAt * 1000)}`;
+			return `Episode ${a.nextAiringEpisode.episode} airs ${airDay(a.nextAiringEpisode.airingAt * 1000)}`;
 		if (a.nextAiringEpisode) return 'Airing now';
-		return a.genres.slice(0, 2).join(', ');
+		return 'Trending';
 	}
 
 	function action(a: Anime): { href: string; label: string } {
-		const h = watched.get(a.id);
-		const ep = h && !h.completed ? h.episodeNumber : h ? h.episodeNumber + 1 : 1;
+		if (episodesOut(a) === 0) return { href: infoHref(a), label: 'See details' };
+		const ep = continueAt(a);
 		return {
-			href: `/watch/${a.id}/${slugify(a.title.romaji)}?ep=${ep}`,
-			label: h ? `Continue Ep ${ep}` : 'Watch Ep 1'
+			href: `/watch/${a.id}/${slugify(a.title.romaji)}?ep=${ep ?? 1}`,
+			label: ep !== null ? `Continue Ep ${ep}` : 'Watch Ep 1'
 		};
 	}
 
@@ -147,7 +160,7 @@
 						{/if}
 						<div class="mt-5 flex items-center gap-4">
 							<a class={buttonVariants()} href={act.href}
-								><PlayIcon weight="fill" aria-hidden="true" />{act.label}</a
+								>{#if episodesOut(a) !== 0}<PlayIcon weight="fill" aria-hidden="true" />{/if}{act.label}</a
 							>
 						</div>
 					</div>

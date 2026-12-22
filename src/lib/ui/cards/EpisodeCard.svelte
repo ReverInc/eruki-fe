@@ -23,16 +23,13 @@
 	style:--tint-raw={anime.coverColor ?? undefined}
 	aria-label="{name}, episode {episode}"
 >
-	<span class="relative block">
-		<Art
-			src={anime.bannerImage ?? anime.coverImage}
-			title={name}
-			tint={anime.coverColor}
-			quiet
-			class="art aspect-video"
-		/>
-		<span class="ep-badge absolute top-3 left-3">Ep {episode}</span>
-	</span>
+	<Art
+		src={anime.bannerImage ?? anime.coverImage}
+		title={name}
+		tint={anime.coverColor}
+		quiet
+		class="art aspect-video"
+	/>
 	<p class="clamp-1 mt-3 text-card text-ink">{name}</p>
 	<p class="dot-sep num mt-1 text-label text-ink-3">
 		<span>Episode {episode}</span>{#if now !== null && airingAt * 1000 <= now}<span
