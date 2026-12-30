@@ -25,6 +25,7 @@
 	let box: HTMLElement | undefined = $state();
 	let open = $state(false);
 	let active = $state(-1);
+	let restoringFocus = false;
 
 	const term = $derived(trimmedQuery());
 	const options: Option[] = $derived(
@@ -41,6 +42,7 @@
 	}
 
 	function onfocus(): void {
+		if (restoringFocus) return;
 		loadRecent();
 		open = true;
 		if (trimmedQuery().length >= MIN_QUERY && search.results.length === 0 && !search.loading) {
@@ -103,16 +105,36 @@
 			event.preventDefault();
 			if (active >= 0 && options[active]) choose(options[active]);
 			else seeAll();
-		} else if (event.key === 'Escape') {
-			// The first Escape closes the panel and keeps focus (and the text,
-			// which a search field clears on Escape); a second one leaves the field.
-			if (showPanel) event.preventDefault();
-			else input?.blur();
-			close();
 		}
 	}
 
+	function onfocusout(event: FocusEvent): void {
+		const to = event.relatedTarget;
+		if (to instanceof Node && box?.contains(to)) return;
+		close();
+	}
+
 	function onWindowKeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
+			if (box?.contains(event.target as Node)) {
+				// The first Escape closes the panel and keeps focus on the input (and its
+				// text, which a search field clears on Escape); a second one leaves it.
+				if (showPanel) {
+					event.preventDefault();
+					const fromPanel = document.activeElement !== input;
+					close();
+					if (fromPanel) {
+						restoringFocus = true;
+						input?.focus();
+						restoringFocus = false;
+					}
+				} else {
+					input?.blur();
+					close();
+				}
+			}
+			return;
+		}
 		if (event.key !== '/' || event.defaultPrevented) return;
 		const el = document.activeElement;
 		if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
@@ -140,7 +162,7 @@
 	{@const [a, b, c] = parts(text, term)}{a}{#if b}<mark class="bg-transparent text-accent">{b}</mark>{/if}{c}
 {/snippet}
 
-<div class="relative w-[min(420px,34vw)]" role="search" bind:this={box}>
+<div class="relative w-[min(420px,34vw)]" role="search" bind:this={box} {onfocusout}>
 	<MagnifyingGlassIcon
 		class="pointer-events-none absolute top-1/2 left-[15px] size-[18px] -translate-y-1/2 text-ink-3"
 		aria-hidden="true"
@@ -173,10 +195,18 @@
 		{#if term.length < MIN_QUERY}
 			<div class="flex items-center justify-between px-3 pt-1 pb-2 text-label text-ink-3">
 				<span>Recent searches</span>
-				<button type="button" class="rounded-full px-2 py-1 hover:text-ink" onclick={clearRecent}>Clear</button>
+				<button
+					type="button"
+					class="rounded-full px-2 py-1 hover:text-ink"
+					onclick={() => {
+						clearRecent();
+						input?.focus();
+					}}>Clear</button
+				>
 			</div>
 		{/if}
-		<ul id="header-search-list" role="listbox" aria-label="Suggestions">
+		<!-- Keep focus on the input while clicking an option so focusout does not close the panel before onclick. -->
+		<ul id="header-search-list" role="listbox" aria-label="Suggestions" onmousedown={(e) => e.preventDefault()}>
 			{#each options as option, i (option.kind === 'title' ? option.anime.id : option.term)}
 				<!-- Options are picked with the arrow keys and Enter from the input, which keeps focus. -->
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
