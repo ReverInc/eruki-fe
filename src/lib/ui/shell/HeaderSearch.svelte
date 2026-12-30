@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { MagnifyingGlassIcon, StarIcon, ClockCounterClockwiseIcon } from 'phosphor-svelte';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import Art from '#lib/ui/Art.svelte';
@@ -41,7 +43,18 @@
 	function onfocus(): void {
 		loadRecent();
 		open = true;
+		if (trimmedQuery().length >= MIN_QUERY && search.results.length === 0 && !search.loading) {
+			queryChanged();
+		}
 	}
+
+	$effect(() => {
+		if (page.route.id !== '/search') return;
+		const q = page.url.searchParams.get('q') ?? '';
+		untrack(() => {
+			if (search.query !== q) search.query = q;
+		});
+	});
 
 	function oninput(): void {
 		active = -1;
