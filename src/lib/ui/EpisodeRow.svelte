@@ -60,7 +60,7 @@
 {#snippet body()}
 	<span class={['n num', withStill && 'max-sm:hidden']} aria-hidden="true">{String(ep.number).padStart(pad, '0')}</span>
 	{#if withStill}
-		<span class="relative w-28 overflow-hidden rounded-sm sm:w-40">
+		<span class="relative w-28 self-start overflow-hidden rounded-sm sm:w-40">
 			<Art src={ep.image} title={name} quiet class="spoil aspect-video" />
 			<span class="ep-badge num absolute top-1.5 left-1.5 sm:hidden" aria-hidden="true">Ep {ep.number}</span>
 		</span>
@@ -91,11 +91,11 @@
 		{/if}
 	</span>
 	{#if state === 'upcoming'}
-		{#if airs}<span class="chip num !h-8 whitespace-nowrap"
+		{#if airs}<span class="ep-tail chip num !h-8 whitespace-nowrap"
 				><CalendarBlankIcon aria-hidden="true" />Airs {airs}</span
 			>{/if}
 	{:else if state === 'current' && left}
-		<span class="num text-small font-semibold whitespace-nowrap text-accent">{left}</span>
+		<span class="ep-tail num text-small font-semibold whitespace-nowrap text-accent">{left}</span>
 	{:else if state === 'watched'}
 		<CheckIcon class="size-4.5 text-ink-3" aria-label="Watched" />
 	{:else}
