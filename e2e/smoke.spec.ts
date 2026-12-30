@@ -213,7 +213,7 @@ test('an old Seasonal link opens that season in Browse', async ({ page }) => {
 	await page.goto('/seasonal?season=SPRING&year=2009');
 
 	await expect(page.getByRole('heading', { name: 'Spring 2009', level: 1 })).toBeVisible();
-	await expect(page.getByLabel('Season', { exact: true })).toHaveValue('SPRING');
+	await expect(page.getByRole('combobox', { name: 'Season', exact: true })).toHaveValue('SPRING');
 	await expect(page.getByRole('link', { name: 'Next season, Summer 2009' })).toBeVisible();
 
 	const infoLinks = page.locator('a[href^="/info/"]');
