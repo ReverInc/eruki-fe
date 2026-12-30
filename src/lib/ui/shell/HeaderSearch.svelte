@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { MagnifyingGlassIcon, StarIcon, ClockCounterClockwiseIcon } from 'phosphor-svelte';
 	import type { Anime } from '#lib/api/schemas/anime.ts';
 	import Art from '#lib/ui/Art.svelte';
@@ -13,6 +15,7 @@
 		queryChanged,
 		rememberQuery,
 		search,
+		syncQuery,
 		trimmedQuery
 	} from '#lib/features/search/search.svelte.ts';
 
@@ -23,6 +26,7 @@
 	let box: HTMLElement | undefined = $state();
 	let open = $state(false);
 	let active = $state(-1);
+	let restoringFocus = false;
 
 	const term = $derived(trimmedQuery());
 	const options: Option[] = $derived(
@@ -39,9 +43,19 @@
 	}
 
 	function onfocus(): void {
+		if (restoringFocus) return;
 		loadRecent();
 		open = true;
+		if (trimmedQuery().length >= MIN_QUERY && search.results.length === 0 && !search.loading) {
+			queryChanged();
+		}
 	}
+
+	$effect(() => {
+		if (page.route.id !== '/search') return;
+		const q = page.url.searchParams.get('q') ?? '';
+		untrack(() => syncQuery(q));
+	});
 
 	function oninput(): void {
 		active = -1;
@@ -90,16 +104,36 @@
 			event.preventDefault();
 			if (active >= 0 && options[active]) choose(options[active]);
 			else seeAll();
-		} else if (event.key === 'Escape') {
-			// The first Escape closes the panel and keeps focus (and the text,
-			// which a search field clears on Escape); a second one leaves the field.
-			if (showPanel) event.preventDefault();
-			else input?.blur();
-			close();
 		}
 	}
 
+	function onfocusout(event: FocusEvent): void {
+		const to = event.relatedTarget;
+		if (to instanceof Node && box?.contains(to)) return;
+		close();
+	}
+
 	function onWindowKeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
+			if (box?.contains(event.target as Node)) {
+				// The first Escape closes the panel and keeps focus on the input (and its
+				// text, which a search field clears on Escape); a second one leaves it.
+				if (showPanel) {
+					event.preventDefault();
+					const fromPanel = document.activeElement !== input;
+					close();
+					if (fromPanel) {
+						restoringFocus = true;
+						input?.focus();
+						restoringFocus = false;
+					}
+				} else {
+					input?.blur();
+					close();
+				}
+			}
+			return;
+		}
 		if (event.key !== '/' || event.defaultPrevented) return;
 		const el = document.activeElement;
 		if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
@@ -127,7 +161,7 @@
 	{@const [a, b, c] = parts(text, term)}{a}{#if b}<mark class="bg-transparent text-accent">{b}</mark>{/if}{c}
 {/snippet}
 
-<div class="relative w-[min(420px,34vw)]" role="search" bind:this={box}>
+<div class="relative w-[min(420px,34vw)]" role="search" bind:this={box} {onfocusout}>
 	<MagnifyingGlassIcon
 		class="pointer-events-none absolute top-1/2 left-[15px] size-[18px] -translate-y-1/2 text-ink-3"
 		aria-hidden="true"
@@ -152,15 +186,26 @@
 	/>
 	<kbd class="absolute top-1/2 right-[11px] -translate-y-1/2" aria-hidden="true">/</kbd>
 
+	<!-- Keep focus on the input while anything here is clicked, or focusout closes the panel before the
+	     click lands. Safari never focuses a clicked link or button, so the footer needs this too. -->
 	<div
 		class="panel absolute top-[calc(100%+10px)] right-0 w-[max(100%,460px)] rounded-lg bg-surface-2 p-2 shadow-float"
 		class:is-open={showPanel}
 		aria-hidden={!showPanel}
+		role="presentation"
+		onmousedown={(e) => e.preventDefault()}
 	>
 		{#if term.length < MIN_QUERY}
 			<div class="flex items-center justify-between px-3 pt-1 pb-2 text-label text-ink-3">
 				<span>Recent searches</span>
-				<button type="button" class="rounded-full px-2 py-1 hover:text-ink" onclick={clearRecent}>Clear</button>
+				<button
+					type="button"
+					class="rounded-full px-2 py-1 hover:text-ink"
+					onclick={() => {
+						clearRecent();
+						input?.focus();
+					}}>Clear</button
+				>
 			</div>
 		{/if}
 		<ul id="header-search-list" role="listbox" aria-label="Suggestions">

@@ -142,7 +142,7 @@
 				inert={!active}
 			>
 				<Art src={a.bannerImage ?? a.coverImage} title={name} tint={a.coverColor} quiet eager={i === 0} />
-				<div class="wrap relative z-raised flex h-full flex-col justify-end pt-20 pb-16 md:pb-14">
+				<div class="wrap relative z-raised flex h-full flex-col justify-end pt-20 pb-20 md:pb-16">
 					<div class="hero-copy max-w-hero">
 						<p class="eyebrow mb-3">{eyebrow(a)}</p>
 						<h2 class={['hero-title', name.length > 34 && 'is-long']}><a href={infoHref(a)}>{name}</a></h2>
@@ -169,9 +169,9 @@
 		{/each}
 
 		{#if slides.length > 1}
-			<div class="absolute inset-x-0 bottom-0 z-raised">
-				<div class="wrap flex items-center justify-end gap-1 pb-6">
-					<div class="pager" role="group" aria-label="Choose featured title">
+			<div class="pointer-events-none absolute inset-x-0 bottom-0 z-raised">
+				<div class="wrap flex items-center justify-end gap-1 pb-3">
+					<div class="pager pointer-events-auto" role="group" aria-label="Choose featured title">
 						{#each slides as a, i (a.id)}
 							<button
 								type="button"

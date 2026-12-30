@@ -16,13 +16,13 @@
 	bind:checked
 	data-slot="switch"
 	class={cn(
-		'group relative inline-flex h-[18px] w-[30px] shrink-0 items-center rounded-full bg-surface-3 inset-ring inset-ring-line-strong transition-colors duration-(--duration-fast) after:absolute after:-inset-x-2 after:-inset-y-[13px] data-[state=checked]:bg-accent data-[state=checked]:shadow-none data-disabled:opacity-40',
+		'group relative inline-flex h-[18px] w-[30px] shrink-0 items-center rounded-full bg-surface-3 inset-ring inset-ring-ink-4 transition-colors duration-(--duration-fast) after:absolute after:-inset-x-2 after:-inset-y-[13px] data-[state=checked]:bg-accent data-[state=checked]:shadow-none data-disabled:opacity-40',
 		className
 	)}
 	{...restProps}
 >
 	<SwitchPrimitive.Thumb
 		data-slot="switch-thumb"
-		class="pointer-events-none ml-0.5 block size-3.5 rounded-full bg-ink-2 transition-[transform,background-color] duration-(--duration-base) ease-(--ease-out) data-[state=checked]:translate-x-3 data-[state=checked]:bg-ink"
+		class="pointer-events-none ml-0.5 block size-3.5 rounded-full bg-ink-2 transition-[transform,background-color] duration-(--duration-base) ease-(--ease-out) data-[state=checked]:translate-x-3 data-[state=checked]:bg-on-accent"
 	/>
 </SwitchPrimitive.Root>

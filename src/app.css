@@ -182,6 +182,7 @@
 	h2,
 	h3 {
 		text-wrap: balance;
+		overflow-wrap: break-word;
 	}
 	p {
 		text-wrap: pretty;
@@ -384,7 +385,8 @@
 	}
 	@variant md {
 		/* Fade the last card only while more is off screen. */
-		.rail.has-more {
+		.rail.has-more,
+		.rail-fade {
 			mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
 		}
 	}
@@ -736,11 +738,23 @@
 			color-mix(in srgb, var(--color-ink) 2.5%, transparent) 10px 20px
 		);
 	}
-	/* Still between the number and the text; on phones the number moves onto the still. */
+	/* Still between the number and the text; on phones the number moves onto the still
+	   and wide status labels drop below the text so the middle column stays readable. */
 	.ep-row.has-still {
 		grid-template-columns: 52px auto minmax(0, 1fr) auto;
 		@variant max-sm {
 			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: var(--spacing-item) var(--spacing-inset);
+			padding: 12px;
+		}
+	}
+	@variant max-sm {
+		.ep-row.has-still:has(> .ep-tail) {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+		.ep-row.has-still > .ep-tail {
+			grid-column: 2;
+			justify-self: start;
 		}
 	}
 	.ep-row.is-compact {
@@ -776,6 +790,11 @@
 	a.ep-row.is-spoiler:focus-visible .spoil {
 		filter: none;
 		scale: 1;
+	}
+	@media (hover: hover) {
+		.ep-reveal {
+			display: none;
+		}
 	}
 
 	/* Long series: a grid of episode numbers, in the row's states. */

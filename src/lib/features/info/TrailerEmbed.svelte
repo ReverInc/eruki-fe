@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { PlayIcon } from 'phosphor-svelte';
 	import Art from '#lib/ui/Art.svelte';
 
@@ -20,6 +21,13 @@
 	} = $props();
 
 	let playing = $state(false);
+	let frameEl = $state<HTMLIFrameElement>();
+
+	async function play(): Promise<void> {
+		playing = true;
+		await tick();
+		frameEl?.focus();
+	}
 </script>
 
 <div
@@ -27,6 +35,7 @@
 >
 	{#if playing}
 		<iframe
+			bind:this={frameEl}
 			src="https://www.youtube-nocookie.com/embed/{videoId}?autoplay=1"
 			title="{title} trailer"
 			class="h-full w-full"
@@ -38,9 +47,13 @@
 			type="button"
 			class="group relative h-full w-full"
 			aria-label="Play the {title} trailer from YouTube"
-			onclick={() => (playing = true)}
+			onclick={play}
 		>
-			<Art src={poster} {title} quiet class="absolute inset-0 opacity-80 transition-opacity duration-(--duration-fast) group-hover:opacity-60" />
+			<Art src={poster} {title} quiet class="absolute inset-0" />
+			<span
+				class="pointer-events-none absolute inset-0 bg-scrim transition-opacity duration-(--duration-fast) group-hover:opacity-80"
+				aria-hidden="true"
+			></span>
 			<span class="relative flex h-full w-full items-center justify-center gap-3">
 				<span
 					class="grid size-12 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-(--duration-fast) group-hover:scale-105"
