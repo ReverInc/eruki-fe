@@ -384,7 +384,8 @@
 	}
 	@variant md {
 		/* Fade the last card only while more is off screen. */
-		.rail.has-more {
+		.rail.has-more,
+		.rail-fade {
 			mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
 		}
 	}

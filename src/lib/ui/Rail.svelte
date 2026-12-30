@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
+	import { createRailScroll } from './rail-scroll.svelte.ts';
 	import SectionHead from './SectionHead.svelte';
 
 	/**
@@ -26,28 +27,7 @@
 		children: Snippet;
 	} = $props();
 
-	let list: HTMLUListElement | undefined = $state();
-	let atStart = $state(true);
-	let atEnd = $state(false);
-
-	function update(): void {
-		if (!list) return;
-		atStart = list.scrollLeft <= 4;
-		atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
-	}
-
-	function page(dir: 1 | -1): void {
-		if (!list || (dir === 1 ? atEnd : atStart)) return;
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		list.scrollBy({ left: dir * list.clientWidth * 0.85, behavior: reduce ? 'auto' : 'smooth' });
-	}
-
-	$effect(() => {
-		update();
-		const ro = new ResizeObserver(update);
-		if (list) ro.observe(list);
-		return () => ro.disconnect();
-	});
+	const rail = createRailScroll();
 </script>
 
 <section aria-labelledby={id}>
@@ -59,24 +39,23 @@
 				class="icon-btn hidden md:inline-grid"
 				aria-label="Scroll {title} back"
 				aria-controls="{id}-list"
-				aria-disabled={atStart}
-				onclick={() => page(-1)}><CaretLeftIcon aria-hidden="true" /></button
+				aria-disabled={rail.atStart}
+				onclick={() => rail.page(-1)}><CaretLeftIcon aria-hidden="true" /></button
 			>
 			<button
 				type="button"
 				class="icon-btn hidden md:inline-grid"
 				aria-label="Scroll {title} forward"
 				aria-controls="{id}-list"
-				aria-disabled={atEnd}
-				onclick={() => page(1)}><CaretRightIcon aria-hidden="true" /></button
+				aria-disabled={rail.atEnd}
+				onclick={() => rail.page(1)}><CaretRightIcon aria-hidden="true" /></button
 			>
 		{/snippet}
 	</SectionHead>
 	<ul
 		id="{id}-list"
-		class={['rail', kind === 'posters' ? 'rail-posters' : 'rail-episodes', !atEnd && 'has-more']}
-		bind:this={list}
-		onscroll={update}
+		class={['rail', kind === 'posters' ? 'rail-posters' : 'rail-episodes', !rail.atEnd && 'has-more']}
+		{@attach rail.track}
 	>
 		{@render children()}
 	</ul>
