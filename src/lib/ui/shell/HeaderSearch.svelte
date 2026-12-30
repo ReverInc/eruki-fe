@@ -186,10 +186,14 @@
 	/>
 	<kbd class="absolute top-1/2 right-[11px] -translate-y-1/2" aria-hidden="true">/</kbd>
 
+	<!-- Keep focus on the input while anything here is clicked, or focusout closes the panel before the
+	     click lands. Safari never focuses a clicked link or button, so the footer needs this too. -->
 	<div
 		class="panel absolute top-[calc(100%+10px)] right-0 w-[max(100%,460px)] rounded-lg bg-surface-2 p-2 shadow-float"
 		class:is-open={showPanel}
 		aria-hidden={!showPanel}
+		role="presentation"
+		onmousedown={(e) => e.preventDefault()}
 	>
 		{#if term.length < MIN_QUERY}
 			<div class="flex items-center justify-between px-3 pt-1 pb-2 text-label text-ink-3">
@@ -204,8 +208,7 @@
 				>
 			</div>
 		{/if}
-		<!-- Keep focus on the input while clicking an option so focusout does not close the panel before onclick. -->
-		<ul id="header-search-list" role="listbox" aria-label="Suggestions" onmousedown={(e) => e.preventDefault()}>
+		<ul id="header-search-list" role="listbox" aria-label="Suggestions">
 			{#each options as option, i (option.kind === 'title' ? option.anime.id : option.term)}
 				<!-- Options are picked with the arrow keys and Enter from the input, which keeps focus. -->
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
