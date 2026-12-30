@@ -790,6 +790,11 @@
 		filter: none;
 		scale: 1;
 	}
+	@media (hover: hover) {
+		.ep-reveal {
+			display: none;
+		}
+	}
 
 	/* Long series: a grid of episode numbers, in the row's states. */
 	.ep-grid {

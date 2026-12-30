@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarBlankIcon, CheckIcon, PlayIcon } from 'phosphor-svelte';
+	import { CalendarBlankIcon, CheckIcon, EyeIcon, EyeSlashIcon, PlayIcon } from 'phosphor-svelte';
 	import Art from '#lib/ui/Art.svelte';
 	import { airedDate } from '#lib/domain/episodes.ts';
 	import type { Episode } from '#lib/api/schemas/anime.ts';
@@ -14,7 +14,7 @@
 	let {
 		ep,
 		href,
-		state = null,
+		state: rowState = null,
 		share = 0,
 		left = null,
 		airs = null,
@@ -41,19 +41,29 @@
 		pad?: number;
 	} = $props();
 
+	let revealed = $state(false);
+	let focused = $state(false);
+	$effect(() => {
+		void ep.number;
+		void spoiler;
+		revealed = false;
+	});
+
 	const name = $derived(ep.title?.trim() || `Episode ${ep.number}`);
 	const date = $derived(airedDate(ep.aired));
 	const jp = $derived(ep.titleJapanese && ep.titleJapanese !== ep.title ? ep.titleJapanese : null);
 	const tag = $derived(ep.filler === true ? 'Filler' : ep.recap === true ? 'Recap' : null);
 	const withStill = $derived(still && !compact);
+	const blurred = $derived(spoiler && !revealed);
+	const srHidden = $derived(blurred && !focused);
 	const cls = $derived([
 		'ep-row',
 		compact && 'is-compact',
 		withStill && 'has-still',
-		spoiler && 'is-spoiler',
-		state === 'watched' && 'is-watched',
-		state === 'current' && 'is-current',
-		state === 'upcoming' && 'is-upcoming'
+		blurred && 'is-spoiler',
+		rowState === 'watched' && 'is-watched',
+		rowState === 'current' && 'is-current',
+		rowState === 'upcoming' && 'is-upcoming'
 	]);
 </script>
 
@@ -66,7 +76,7 @@
 		</span>
 	{/if}
 	<span class="min-w-0">
-		{#if spoiler && ep.title}
+		{#if srHidden && ep.title}
 			<span class="clamp-1 block text-card"
 				><span class="sr-only">Episode {ep.number}</span><span class="spoil" aria-hidden="true">{name}</span></span
 			>
@@ -76,37 +86,57 @@
 			>
 		{/if}
 		<span class="dot-sep clamp-1 mt-0.5 block text-label text-ink-3">
-			{#if jp && !compact}<span class={['jp', spoiler && 'spoil']} lang="ja" aria-hidden={spoiler || undefined}>{jp}</span>{/if}
-			{#if state === 'upcoming'}<span>Not aired yet</span>
+			{#if jp && !compact}<span class={['jp', spoiler && 'spoil']} lang="ja" aria-hidden={srHidden || undefined}>{jp}</span>{/if}
+			{#if rowState === 'upcoming'}<span>Not aired yet</span>
 			{:else if date}<span class="num">{date}</span>{/if}
 			{#if tag}<span class="text-ink-2">{tag}</span>{/if}
 		</span>
 		{#if withStill && ep.overview}
-			<span class={['clamp-2 mt-1 text-small text-ink-2', spoiler && 'spoil']} aria-hidden={spoiler || undefined}
+			<span class={['clamp-2 mt-1 text-small text-ink-2', spoiler && 'spoil']} aria-hidden={srHidden || undefined}
 				>{ep.overview}</span
 			>
 		{/if}
-		{#if state === 'current' && share > 0}
+		{#if rowState === 'current' && share > 0}
 			<span class="progress mt-2 block max-w-55"><span style:--p={share}></span></span>
 		{/if}
 	</span>
-	{#if state === 'upcoming'}
+	{#if rowState === 'upcoming'}
 		{#if airs}<span class="ep-tail chip num !h-8 whitespace-nowrap"
 				><CalendarBlankIcon aria-hidden="true" />Airs {airs}</span
 			>{/if}
-	{:else if state === 'current' && left}
+	{:else if rowState === 'current' && left}
 		<span class="ep-tail num text-small font-semibold whitespace-nowrap text-accent">{left}</span>
-	{:else if state === 'watched'}
+	{:else if rowState === 'watched'}
 		<CheckIcon class="size-4.5 text-ink-3" aria-label="Watched" />
 	{:else}
 		<PlayIcon class="size-4.5 text-ink-3" aria-hidden="true" />
 	{/if}
 {/snippet}
 
-{#if state === 'upcoming'}
+{#if rowState === 'upcoming'}
 	<div class={cls} id="ep-{ep.number}">{@render body()}</div>
+{:else if spoiler}
+	<div class="flex items-center gap-1">
+		<a
+			{href}
+			class={[...cls, 'min-w-0 flex-1']}
+			id="ep-{ep.number}"
+			aria-current={rowState === 'current' ? 'true' : undefined}
+			onfocusin={() => (focused = true)}
+			onfocusout={() => (focused = false)}>{@render body()}</a
+		>
+		<button
+			type="button"
+			class="ep-reveal icon-btn shrink-0"
+			aria-label={revealed ? `Hide episode ${ep.number} spoiler` : `Show episode ${ep.number} spoiler`}
+			aria-pressed={revealed}
+			onclick={() => (revealed = !revealed)}
+		>
+			{#if revealed}<EyeSlashIcon aria-hidden="true" />{:else}<EyeIcon aria-hidden="true" />{/if}
+		</button>
+	</div>
 {:else}
-	<a {href} class={cls} id="ep-{ep.number}" aria-current={state === 'current' ? 'true' : undefined}
+	<a {href} class={cls} id="ep-{ep.number}" aria-current={rowState === 'current' ? 'true' : undefined}
 		>{@render body()}</a
 	>
 {/if}
