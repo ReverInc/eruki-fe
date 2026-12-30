@@ -36,7 +36,6 @@
 	{#if playing}
 		<iframe
 			bind:this={frameEl}
-			tabindex="-1"
 			src="https://www.youtube-nocookie.com/embed/{videoId}?autoplay=1"
 			title="{title} trailer"
 			class="h-full w-full"
