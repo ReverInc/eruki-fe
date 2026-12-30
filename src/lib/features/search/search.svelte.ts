@@ -82,6 +82,18 @@ async function run(term: string): Promise<void> {
 	}
 }
 
+/** Shows the query from the address without searching, and drops titles found for another one. */
+export function syncQuery(q: string): void {
+	if (search.query === q) return;
+	search.query = q;
+	if (debounceTimer) clearTimeout(debounceTimer);
+	searchToken++;
+	search.results = [];
+	resultsFor = '';
+	search.loading = false;
+	search.failed = false;
+}
+
 /** Debounced; safe to call on every keystroke. */
 export function queryChanged(): void {
 	if (debounceTimer) clearTimeout(debounceTimer);

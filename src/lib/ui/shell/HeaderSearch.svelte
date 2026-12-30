@@ -15,6 +15,7 @@
 		queryChanged,
 		rememberQuery,
 		search,
+		syncQuery,
 		trimmedQuery
 	} from '#lib/features/search/search.svelte.ts';
 
@@ -53,9 +54,7 @@
 	$effect(() => {
 		if (page.route.id !== '/search') return;
 		const q = page.url.searchParams.get('q') ?? '';
-		untrack(() => {
-			if (search.query !== q) search.query = q;
-		});
+		untrack(() => syncQuery(q));
 	});
 
 	function oninput(): void {
