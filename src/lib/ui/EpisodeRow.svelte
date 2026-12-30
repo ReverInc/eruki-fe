@@ -76,9 +76,13 @@
 		</span>
 	{/if}
 	<span class="min-w-0">
-		{#if srHidden && ep.title}
+		{#if spoiler && ep.title}
+			<!-- Focus lands on mousedown, so this markup must not be swapped by it: replacing the pressed node loses the click. -->
 			<span class="clamp-1 block text-card"
-				><span class="sr-only">Episode {ep.number}</span><span class="spoil" aria-hidden="true">{name}</span></span
+				><span class="sr-only">Episode {ep.number}{srHidden ? '' : ': '}</span><span
+					class="spoil"
+					aria-hidden={srHidden || undefined}>{name}</span
+				></span
 			>
 		{:else}
 			<span class={['clamp-1 block text-card', !ep.title && 'text-ink-2']}
